@@ -17,17 +17,71 @@ import '../logica/calculos_agenda.dart';
 import 'widgets/boton_tarea.dart';
 import 'widgets/estado_agenda_mixin.dart';
 
-/// Agenda de la semana (HU-10): los 7 días a la vez, una columna por día,
-/// cada uno con su color.
+/// Cuántos días y tareas caben en una página de la semana y cuántas
+/// páginas hacen falta para verlo todo.
+typedef RepartoSemana = ({
+  int filas,
+  int columnas,
+  int paginasDias,
+  int paginasTareas,
+  double anchoDia,
+  double altoFila,
+  double anchoTarjeta,
+});
+
+/// Agenda de la semana (HU-10): un día por fila, empezando por hoy, y sus
+/// tareas en columnas, por orden de hora.
 ///
-/// Para que las tareas se vean grandes, cada día enseña como mucho
-/// [_ColumnaDia.tareasPorTanda] tareas. Si tiene más, debajo hay un botón
-/// «Ver más» para pasar a las siguientes; en la última tanda el botón
-/// vuelve a las primeras. Nunca hay que desplazarse.
+/// [finDeSemana] separa la semana en dos vistas: de lunes a viernes, o
+/// sábado y domingo. Si todo no cabe con un tamaño legible, abajo a la
+/// derecha aparece «Siguiente», que pasa a las tareas siguientes (y luego a
+/// los días siguientes). Nunca hay que desplazarse.
 class PantallaAgendaSemanal extends StatefulWidget {
-  const PantallaAgendaSemanal({super.key, required this.estudiante});
+  const PantallaAgendaSemanal({
+    super.key,
+    required this.estudiante,
+    this.finDeSemana = false,
+  });
 
   final Estudiante estudiante;
+  final bool finDeSemana;
+
+  /// Reparte [dias] con [maxTareas] tareas como mucho en un hueco de
+  /// [ancho] × [alto], con la letra a escala [escalaTexto]. Si no cabe
+  /// todo con un tamaño legible, se reparte en páginas.
+  static RepartoSemana repartir({
+    required int dias,
+    required int maxTareas,
+    required double ancho,
+    required double alto,
+    required double escalaTexto,
+  }) {
+    const separacion = _PantallaAgendaSemanalState.separacion;
+    final anchoDia = 170 * escalaTexto.clamp(1.0, 1.5);
+    final anchoMinimoTarea = 190 * escalaTexto.clamp(1.0, 2.0);
+    final altoMinimoFila = 96 * escalaTexto.clamp(1.0, 1.6);
+    final totalDias = math.max(1, dias);
+    final totalTareas = math.max(1, maxTareas);
+
+    final columnas = ((ancho - anchoDia) / (anchoMinimoTarea + separacion))
+        .floor()
+        .clamp(1, totalTareas);
+    final filas = ((alto + separacion) / (altoMinimoFila + separacion))
+        .floor()
+        .clamp(1, totalDias);
+    return (
+      filas: filas,
+      columnas: columnas,
+      paginasDias: (totalDias / filas).ceil(),
+      paginasTareas: (totalTareas / columnas).ceil(),
+      anchoDia: anchoDia,
+      altoFila: math.min(
+        (alto - separacion * (filas - 1)) / filas,
+        170 * escalaTexto.clamp(1.0, 2.0),
+      ),
+      anchoTarjeta: (ancho - anchoDia - separacion * columnas) / columnas,
+    );
+  }
 
   @override
   State<PantallaAgendaSemanal> createState() => _PantallaAgendaSemanalState();
@@ -35,85 +89,61 @@ class PantallaAgendaSemanal extends StatefulWidget {
 
 class _PantallaAgendaSemanalState extends State<PantallaAgendaSemanal>
     with EstadoAgendaMixin {
-  static const _separacionDias = 8.0;
+  static const separacion = 8.0;
 
-  /// Tanda de tareas que se ve en cada día (0 = las primeras), por día.
-  final Map<DateTime, int> _tandas = {};
+  /// Página que se ve (0 = la primera).
+  int _pagina = 0;
 
   @override
   String get idEstudiante => widget.estudiante.id;
 
-  /// Tareas por tanda y letra común de todas las tarjetas de la semana: la
-  /// mayor con la que caben todas, para que ninguna se vea más pequeña por
-  /// tener un nombre más largo. Cada día enseña siempre
-  /// [_ColumnaDia.tareasPorTanda] tareas (o menos si no tiene tantas); el
-  /// resto, con «Ver más».
-  ({int porTanda, double tamanoTexto, bool conBoton}) _reparto(
-    BuildContext context, {
-    required double ancho,
-    required double alto,
-    required String? idActual,
-    required String? idSiguiente,
-  }) {
-    final maximo = math.max(
-      1,
-      agenda.diasSemana
+  String get _titulo => widget.finDeSemana ? 'Mi fin de semana' : 'Mi semana';
+
+  /// Días de esta vista, de los siete que empiezan hoy.
+  List<DateTime> get _dias => [
+    for (final dia in agenda.diasSemana)
+      if (CalculosAgenda.esFinDeSemana(dia) == widget.finDeSemana) dia,
+  ];
+
+  RepartoSemana _reparto(BuildContext context) {
+    final area = PantallaEstudiante.areaCuerpo(context);
+    final dias = _dias;
+    return PantallaAgendaSemanal.repartir(
+      dias: dias.length,
+      maxTareas: dias
           .map((dia) => agenda.tareasDelDia(dia).length)
           .fold(0, math.max),
-    );
-    final porTanda = math.min(_ColumnaDia.tareasPorTanda, maximo);
-    final conBoton = maximo > porTanda;
-    return (
-      porTanda: porTanda,
-      tamanoTexto: _tamanoTextoComun(
-        context,
-        porTanda: porTanda,
-        conBoton: conBoton,
-        ancho: ancho,
-        alto: alto,
-        idActual: idActual,
-        idSiguiente: idSiguiente,
-      ),
-      conBoton: conBoton,
+      ancho: area.width,
+      alto: area.height,
+      escalaTexto: MediaQuery.textScalerOf(context).scale(1),
     );
   }
 
-  double _tamanoTextoComun(
-    BuildContext context, {
-    required int porTanda,
-    required bool conBoton,
-    required double ancho,
-    required double alto,
+  /// Letra común a todas las tarjetas: la mayor con la que caben todas, para
+  /// que ninguna se vea más pequeña por tener un nombre más largo.
+  double _tamanoTexto(
+    BuildContext context,
+    RepartoSemana reparto, {
     required String? idActual,
     required String? idSiguiente,
   }) {
     final escala = MediaQuery.textScalerOf(context);
     final estilo = Theme.of(context).textTheme.titleLarge ?? const TextStyle();
     const relleno = 2 * Dimensiones.rellenoCompacto;
-    final anchoTarjeta = (ancho - _separacionDias * 6) / 7 - relleno;
-    final altoTarjeta =
-        _ColumnaDia.altoTarjeta(
-          alto,
-          porTanda: porTanda,
-          conBoton: conBoton,
-          escalaTexto: escala.scale(1),
-        ) -
-        relleno;
-
     return MedidaTexto.tamanoComun(
       tarjetas: [
-        for (final dia in agenda.diasSemana)
+        for (final dia in _dias)
           for (final tarea in agenda.tareasDelDia(dia))
             BotonTarea.textos(
               tarea,
-              destacado: _ColumnaDia.destacadoDe(tarea, idActual, idSiguiente),
+              destacado: _FilaDia.destacadoDe(tarea, idActual, idSiguiente),
               compacta: true,
             ),
       ],
       estilo: estilo,
       escala: escala,
-      ancho: anchoTarjeta,
-      alto: altoTarjeta,
+      ancho: reparto.anchoTarjeta - relleno,
+      alto: reparto.altoFila - relleno,
       maximo: estilo.fontSize ?? 22,
     );
   }
@@ -125,121 +155,124 @@ class _PantallaAgendaSemanalState extends State<PantallaAgendaSemanal>
 
   @override
   Widget build(BuildContext context) {
+    final reparto = _reparto(context);
+    final total = reparto.paginasDias * reparto.paginasTareas;
+    final pagina = _pagina.clamp(0, total - 1);
+    final esUltima = pagina == total - 1;
+
     return PantallaEstudiante(
-      titulo: 'Mi semana',
-      pictograma: Pictogramas.semana,
-      icono: Icons.view_week_rounded,
-      textoVoz: 'Mi semana. Toca un día para ver sus tareas.',
+      titulo: _titulo,
+      pictograma: widget.finDeSemana
+          ? Pictogramas.finDeSemana
+          : Pictogramas.semana,
+      icono: widget.finDeSemana
+          ? Icons.weekend_rounded
+          : Icons.view_week_rounded,
+      color: widget.finDeSemana ? ColorPastel.lavanda : ColorPastel.cielo,
+      textoVoz: '$_titulo. Toca un día para ver sus tareas.',
+      // «Siguiente» abajo a la derecha, como en todas las pantallas, solo si
+      // no cabe todo; en la última página vuelve al principio.
+      accion: total > 1
+          ? BotonAccesible(
+              texto: esUltima ? 'Al principio' : 'Siguiente',
+              textoSecundario: '${pagina + 1} de $total',
+              etiquetaSemantica: esUltima
+                  ? 'Volver a la primera página, ${pagina + 1} de $total'
+                  : 'Ver la página siguiente, ${pagina + 1} de $total',
+              icono: esUltima
+                  ? Icons.first_page_rounded
+                  : Icons.arrow_forward_rounded,
+              color: ColorPastel.menta,
+              disposicion: DisposicionBoton.horizontal,
+              alPulsar: () =>
+                  setState(() => _pagina = esUltima ? 0 : pagina + 1),
+            )
+          : null,
       cuerpo: VistaCarga<List<Tarea>>(
         controlador: agenda,
-        constructor: (context, _) => LayoutBuilder(
-          builder: (context, restricciones) {
-            final idActual = agenda.tareaActual?.id;
-            final idSiguiente = agenda.siguienteTarea?.id;
-            final reparto = _reparto(
-              context,
-              ancho: restricciones.maxWidth,
-              alto: restricciones.maxHeight,
-              idActual: idActual,
-              idSiguiente: idSiguiente,
-            );
+        constructor: (context, _) {
+          final idActual = agenda.tareaActual?.id;
+          final idSiguiente = agenda.siguienteTarea?.id;
+          final tamanoTexto = _tamanoTexto(
+            context,
+            reparto,
+            idActual: idActual,
+            idSiguiente: idSiguiente,
+          );
+          final grupo = pagina ~/ reparto.paginasTareas;
+          final tanda = pagina % reparto.paginasTareas;
+          final visibles = _dias
+              .skip(grupo * reparto.filas)
+              .take(reparto.filas)
+              .toList();
 
-            return Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (final (indice, dia) in agenda.diasSemana.indexed) ...[
-                  if (indice > 0) const SizedBox(width: _separacionDias),
-                  Expanded(
-                    child: _ColumnaDia(
-                      dia: dia,
-                      esHoy: CalculosAgenda.esMismoDia(dia, agenda.ahora),
-                      tareas: agenda.tareasDelDia(dia),
-                      tanda: _tandas[dia] ?? 0,
-                      porTanda: reparto.porTanda,
-                      conBoton: reparto.conBoton,
-                      idActual: idActual,
-                      idSiguiente: idSiguiente,
-                      tamanoTexto: reparto.tamanoTexto,
-                      altoColumna: restricciones.maxHeight,
-                      alPulsarDia: () => _abrirDia(dia),
-                      alPulsarTarea: abrirTarea,
-                      alCambiarTanda: (tanda) =>
-                          setState(() => _tandas[dia] = tanda),
-                    ),
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final (indice, dia) in visibles.indexed) ...[
+                if (indice > 0) const SizedBox(height: separacion),
+                SizedBox(
+                  height: reparto.altoFila,
+                  child: _FilaDia(
+                    dia: dia,
+                    esHoy: CalculosAgenda.esMismoDia(dia, agenda.ahora),
+                    tareas: agenda
+                        .tareasDelDia(dia)
+                        .skip(tanda * reparto.columnas)
+                        .take(reparto.columnas)
+                        .toList(),
+                    sinTareas: agenda.tareasDelDia(dia).isEmpty,
+                    columnas: reparto.columnas,
+                    anchoDia: reparto.anchoDia,
+                    idActual: idActual,
+                    idSiguiente: idSiguiente,
+                    tamanoTexto: tamanoTexto,
+                    alPulsarDia: () => _abrirDia(dia),
+                    alPulsarTarea: abrirTarea,
                   ),
-                ],
+                ),
               ],
-            );
-          },
-        ),
+            ],
+          );
+        },
       ),
     );
   }
 }
 
-/// Un día de la semana: su nombre, una tanda de sus tareas y, si tiene
-/// más, el botón para ver las siguientes.
-class _ColumnaDia extends StatelessWidget {
-  const _ColumnaDia({
+/// Un día: su nombre a la izquierda y sus tareas en columnas. Los huecos
+/// de las columnas se mantienen aunque falten tareas, para que las de
+/// todos los días queden alineadas.
+class _FilaDia extends StatelessWidget {
+  const _FilaDia({
     required this.dia,
     required this.esHoy,
     required this.tareas,
-    required this.tanda,
-    required this.porTanda,
-    required this.conBoton,
+    required this.sinTareas,
+    required this.columnas,
+    required this.anchoDia,
     required this.idActual,
     required this.idSiguiente,
     required this.tamanoTexto,
-    required this.altoColumna,
     required this.alPulsarDia,
     required this.alPulsarTarea,
-    required this.alCambiarTanda,
   });
-
-  /// Tareas que se ven a la vez en cada día.
-  static const tareasPorTanda = 3;
-
-  static const _altoCabecera = 112.0;
-  static const _altoMaximoTarea = 170.0;
-  static const _separacion = 8.0;
 
   final DateTime dia;
   final bool esHoy;
+
+  /// Tareas de este día que se ven en esta página.
   final List<Tarea> tareas;
 
-  /// Tanda que se ve: 0 son las primeras [porTanda] tareas.
-  final int tanda;
-  final int porTanda;
-
-  /// Si se reserva el hueco del botón «Ver más» (algún día lo necesita). Se
-  /// reserva en todos los días para que las tarjetas queden alineadas.
-  final bool conBoton;
+  /// El día no tiene ninguna tarea (en ninguna página).
+  final bool sinTareas;
+  final int columnas;
+  final double anchoDia;
   final String? idActual;
   final String? idSiguiente;
   final double tamanoTexto;
-  final double altoColumna;
   final VoidCallback alPulsarDia;
   final void Function(Tarea tarea) alPulsarTarea;
-  final ValueChanged<int> alCambiarTanda;
-
-  static double _altoBoton(double escalaTexto) =>
-      Dimensiones.objetivoTactilMinimo * escalaTexto.clamp(1.0, 1.5);
-
-  /// Alto de cada tarea cuando [porTanda] tareas se reparten la columna.
-  static double altoTarjeta(
-    double altoColumna, {
-    required int porTanda,
-    required bool conBoton,
-    required double escalaTexto,
-  }) {
-    final boton = conBoton ? _altoBoton(escalaTexto) + _separacion : 0.0;
-    final disponible =
-        altoColumna - _altoCabecera - boton - _separacion * porTanda;
-    return math.min(
-      disponible / porTanda,
-      _altoMaximoTarea * escalaTexto.clamp(1.0, 2.0),
-    );
-  }
 
   static DestacadoTarea destacadoDe(
     Tarea tarea,
@@ -253,18 +286,14 @@ class _ColumnaDia extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final escala = MediaQuery.textScalerOf(context).scale(1);
-    final nombreDia = FormatoFecha.nombreDia(dia).toLowerCase();
-    final totalTandas = math.max(1, (tareas.length / porTanda).ceil());
-    final tandaActual = tanda.clamp(0, totalTandas - 1);
-    final esUltima = tandaActual == totalTandas - 1;
-    final visibles = tareas.skip(tandaActual * porTanda).take(porTanda);
+    const separacion = _PantallaAgendaSemanalState.separacion;
+    final textos = Theme.of(context).textTheme;
 
-    return Column(
+    return Row(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SizedBox(
-          height: _altoCabecera,
+          width: anchoDia,
           child: BotonAccesible(
             texto: FormatoFecha.nombreDia(dia),
             textoSecundario: esHoy ? 'Hoy' : '${dia.day}',
@@ -275,51 +304,29 @@ class _ColumnaDia extends StatelessWidget {
             alPulsar: alPulsarDia,
           ),
         ),
-        const SizedBox(height: _separacion),
-        if (tareas.isEmpty)
+        for (var columna = 0; columna < columnas; columna++) ...[
+          const SizedBox(width: separacion),
           Expanded(
-            child: Center(
-              child: Text(
-                'Sin tareas',
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-            ),
-          )
-        else ...[
-          for (final (indice, tarea) in visibles.indexed) ...[
-            if (indice > 0) const SizedBox(height: _separacion),
-            SizedBox(
-              height: altoTarjeta(
-                altoColumna,
-                porTanda: porTanda,
-                conBoton: conBoton,
-                escalaTexto: escala,
-              ),
-              child: BotonTarea(
-                tarea: tarea,
-                compacta: true,
-                tamanoTexto: tamanoTexto,
-                disposicion: DisposicionBoton.vertical,
-                destacado: destacadoDe(tarea, idActual, idSiguiente),
-                alPulsar: () => alPulsarTarea(tarea),
-              ),
-            ),
-          ],
-          const Spacer(),
-          if (totalTandas > 1)
-            SizedBox(
-              height: _altoBoton(escala),
-              child: BotonAccesible(
-                texto: esUltima ? 'Volver' : 'Ver más',
-                etiquetaSemantica: esUltima
-                    ? 'Volver a las primeras tareas del $nombreDia'
-                    : 'Ver más tareas del $nombreDia',
-                color: ColorPastel.paraIndice(dia.weekday - 1),
-                disposicion: DisposicionBoton.vertical,
-                alPulsar: () => alCambiarTanda(esUltima ? 0 : tandaActual + 1),
-              ),
-            ),
+            child: columna < tareas.length
+                ? BotonTarea(
+                    tarea: tareas[columna],
+                    compacta: true,
+                    tamanoTexto: tamanoTexto,
+                    disposicion: DisposicionBoton.vertical,
+                    destacado: destacadoDe(
+                      tareas[columna],
+                      idActual,
+                      idSiguiente,
+                    ),
+                    alPulsar: () => alPulsarTarea(tareas[columna]),
+                  )
+                : columna == 0 && sinTareas
+                ? Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text('Sin tareas', style: textos.titleMedium),
+                  )
+                : const SizedBox.shrink(),
+          ),
         ],
       ],
     );

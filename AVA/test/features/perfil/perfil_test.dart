@@ -164,12 +164,12 @@ void main() {
       preferencias.aplicarDeEstudiante((await estudiantes.obtener('e01'))!);
 
       await preferencias.cambiar(
-        preferencias.preferencias.copyWith(modoOscuro: true),
+        preferencias.preferencias.copyWith(color: ColorPastel.lavanda),
       );
 
       expect(
-        (await estudiantes.obtener('e01'))!.preferencias.modoOscuro,
-        isTrue,
+        (await estudiantes.obtener('e01'))!.preferencias.color,
+        ColorPastel.lavanda,
       );
     });
 

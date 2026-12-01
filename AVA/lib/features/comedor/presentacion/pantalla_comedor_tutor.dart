@@ -150,6 +150,36 @@ class _PantallaComedorTutorState extends State<PantallaComedorTutor> {
                 ),
               ],
             ),
+            const TituloSeccion(
+              'Encargado del comedor',
+              descripcion:
+                  'Un alumno para todo el centro: pasa la lista de todas '
+                  'las clases desde la tableta.',
+            ),
+            ListenableBuilder(
+              listenable: _panel,
+              builder: (context, _) => DropdownButton<String?>(
+                value:
+                    _panel.estudiantesCentro.any(
+                      (e) => e.id == _panel.idEncargado,
+                    )
+                    ? _panel.idEncargado
+                    : null,
+                isExpanded: true,
+                items: [
+                  const DropdownMenuItem(value: null, child: Text('Nadie')),
+                  for (final estudiante in _panel.estudiantesCentro)
+                    DropdownMenuItem(
+                      value: estudiante.id,
+                      child: Text(
+                        '${estudiante.nombre} '
+                        '(${_panel.nombresAula[estudiante.idAula] ?? 'sin clase'})',
+                      ),
+                    ),
+                ],
+                onChanged: _panel.elegirEncargado,
+              ),
+            ),
             if (_lista case final lista?)
               _ListaTutor(lista: lista, panel: _panel, cuenta: widget.cuenta),
           ],
@@ -189,26 +219,6 @@ class _ListaTutor extends StatelessWidget {
       constructor: (context, filas) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const TituloSeccion(
-            'Encargado del comedor',
-            descripcion:
-                'El alumno que pasa la lista de su clase desde la tableta.',
-          ),
-          DropdownButton<String?>(
-            value: panel.aula?.idEncargadoComedor,
-            isExpanded: true,
-            items: [
-              const DropdownMenuItem(value: null, child: Text('Nadie')),
-              for (final fila in filas)
-                DropdownMenuItem(
-                  value: fila.estudiante.id,
-                  child: Text(fila.estudiante.nombre),
-                ),
-            ],
-            onChanged: (id) => panel.elegirEncargado(
-              filas.where((f) => f.estudiante.id == id).firstOrNull?.estudiante,
-            ),
-          ),
           TituloSeccion(
             'Quién come',
             descripcion: lista.sinResponder == 0

@@ -37,6 +37,16 @@ void main() {
         DateTime(2026, 11, 30),
       );
     });
+
+    test('la agenda semanal empieza siempre hoy', () {
+      // Viernes 27 de noviembre: siete días hasta el jueves siguiente,
+      // cruzando el cambio de mes.
+      final dias = CalculosAgenda.sieteDiasDesde(DateTime(2026, 11, 27, 18));
+
+      expect(dias, hasLength(7));
+      expect(dias.first, DateTime(2026, 11, 27));
+      expect(dias.last, DateTime(2026, 12, 3));
+    });
   });
 
   test('tareasDelDia filtra por día y ordena por hora', () {

@@ -91,6 +91,56 @@ void main() {
     );
   });
 
+  group('HU-23: encargado del comedor de todo el centro', () {
+    test('el tutor lo nombra y ve la lista de todas las clases', () async {
+      final diego = (await estudiantes.obtener('e01'))!;
+      final panel = ComedorTutorControlador(
+        comedor: comedor,
+        estudiantes: estudiantes,
+        aulas: aulas,
+        cuenta: javier,
+        reloj: reloj,
+      );
+      await panel.cargar();
+      expect(panel.idEncargado, isNull);
+      // Se elige entre los alumnos de todas las clases, no solo de una.
+      expect(
+        panel.estudiantesCentro.map((e) => e.idAula).toSet().length,
+        greaterThan(1),
+      );
+
+      await panel.elegirEncargado(diego.id);
+      expect(await comedor.encargado(), diego.id);
+
+      final clases = AulasComedorControlador(
+        comedor: comedor,
+        aulas: aulas,
+        estudiante: diego,
+      );
+      await clases.cargar();
+      expect(
+        clases.datos!.map((a) => a.id),
+        (await aulas.obtenerAulas()).map((a) => a.id),
+      );
+    });
+
+    test('un alumno que no es el encargado no ve las listas', () async {
+      final lucia = (await estudiantes.obtener('e02'))!;
+      await comedor.guardarEncargado('e01');
+      final clases = AulasComedorControlador(
+        comedor: comedor,
+        aulas: aulas,
+        estudiante: lucia,
+      );
+      await clases.cargar();
+      expect(clases.datos, isNull);
+      expect(clases.mensajeError, contains('encargado'));
+
+      await comedor.guardarEncargado(null);
+      expect(await comedor.encargado(), isNull);
+    });
+  });
+
   group('HU-24: dietas protegidas', () {
     test(
       'el tutor del centro la guarda y queda registrado el cambio',

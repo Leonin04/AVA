@@ -58,7 +58,7 @@ confirmar tareas ni nombrar al encargado, y el comedor y las dietas dan
 | `tareas/{id}/pasos/{id}` | `imagenUrl` (ya existía) | Ahora se usa: pictograma o foto de cada paso (HU-20) |
 | `estudiantes/{id}/registros/{id}` | `estado`, `pasoActual` | Estado de cada día y paso por el que va (HU-21, HU-26) |
 | `estudiantes/{id}/registros/{id}/historial/{id}` | `estadoAnterior`, `estadoNuevo`, `fechaHora`, `actorUid`, `origen` | Historial de cambios, solo se añaden (HU-27), como pide el entregable |
-| `aulas/{id}` | `encargadoComedor` | Alumno que pasa la lista del comedor (HU-23) |
+| `ajustes/comedor` | `encargado` | Alumno encargado del comedor de todo el centro: pasa la lista de todas las clases (HU-23). **Documento nuevo** |
 | `comedor/{aulaId}_{yyyy-MM-dd}` | `aulaId`, `fecha`, `asistencia.{estudianteId}` | Quién come cada día (HU-23). **Colección nueva** |
 | `dietas/{estudianteId}` y `dietas/{id}/cambios/{id}` | `tipo`, `alergias`, `indicaciones` y cada cambio | Dietas protegidas (HU-24) y su registro (T-118). **Colección nueva** |
 
@@ -69,10 +69,10 @@ El estado de los registros sigue usando los valores que ya había
 ## Correspondencias
 
 - **Preferencias:** `comunicacion.pictogramas/texto/voz` ↔ ver dibujos,
-  ver palabras, leer en voz alta; `visual.colores` ↔ alto contraste o modo
-  oscuro; `visual.tamanoLetra` ↔ letra normal (22), grande (27,5) o muy
-  grande (33); `visual.tipografia` ↔ letra clara (Atkinson Hyperlegible);
-  `visual.posicionMenus` ↔ botones arriba o abajo.
+  ver palabras, leer en voz alta; `visual.colores` ↔ alto contraste o
+  claro; `visual.tamanoLetra` ↔ letra normal (22), grande (27,5) o muy
+  grande (33). `visual.tipografia` y `visual.posicionMenus` se guardan
+  siempre como «Atkinson Hyperlegible» y «abajo»: en AVA son fijos.
 - **Tareas:** la agenda trabaja con la tarea de cada día. Su identificador
   es `{idTarea}|{yyyy-MM-dd}` y su estado sale de `registros`.
 - **Clave de pictogramas:** las mismas seis palabras que

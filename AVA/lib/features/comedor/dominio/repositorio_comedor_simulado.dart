@@ -10,6 +10,8 @@ class RepositorioComedorSimulado implements RepositorioComedor {
   static const _asistencia = 'comedor';
   static const _dietas = 'dietas';
   static const _cambios = 'cambios_dieta';
+  static const _ajustes = 'ajustes';
+  static const _ajustesComedor = 'comedor';
 
   final AlmacenSimulado _almacen;
   final DateTime Function() _reloj;
@@ -77,4 +79,12 @@ class RepositorioComedorSimulado implements RepositorioComedor {
     ))
       CambioDieta.fromMap(datos),
   ]..sort((a, b) => b.momento.compareTo(a.momento));
+
+  @override
+  Future<String?> encargado() async =>
+      _almacen.obtener(_ajustes, _ajustesComedor)?['encargado'] as String?;
+
+  @override
+  Future<void> guardarEncargado(String? idEstudiante) async =>
+      _almacen.guardar(_ajustes, _ajustesComedor, {'encargado': idEstudiante});
 }

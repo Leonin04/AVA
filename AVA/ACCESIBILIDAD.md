@@ -47,11 +47,19 @@ comprobado con pruebas automáticas (`flutter test`).
   círculo cromático (`core/constantes/paleta.dart`). El texto siempre va en
   tinta oscura sobre pastel. Cada clase, alumno, tipo de tarea y día de la
   semana tiene su color, siempre acompañado de pictograma y texto.
-- **Estructura fija.** Arriba: pictograma, título y «Escuchar». Abajo (o
-  arriba, según preferencias): «Atrás», «Inicio» y «Ayuda». Los huecos se
-  mantienen aunque un botón no aparezca, para que nada cambie de sitio.
+- **Estructura fija.** Arriba: pictograma y título a la izquierda, «Ayuda»
+  en el centro y «Escuchar» a la derecha. Abajo, siempre: «Atrás» a la
+  izquierda, «Inicio» en medio y el botón para seguir (continuar, empezar,
+  guardar...) a la derecha. Los huecos se mantienen aunque un botón no
+  aparezca, para que nada cambie de sitio.
 - **Ayuda permanente** (personas Álex y Diego): pantalla tranquila que pide
-  levantar la mano, con pictograma y voz.
+  levantar la mano, con pictograma y voz. El botón es más pequeño y está
+  arriba, lejos del de seguir, porque abajo a la derecha los niños lo
+  pulsaban creyendo que era «aceptar» o «siguiente».
+- **Letra y fondo fijos:** letra clara en negrita (Atkinson Hyperlegible) y
+  fondo claro para todos; no hay modo oscuro.
+- **Barra de progreso** al empezar una tarea: se llena en tiempo real
+  durante lo que dura la tarea.
 - **Ahora / después** (HU-11): formato habitual en agendas visuales, con la
   parte del día en pictograma para quien no lee el reloj (persona Álex).
 - **Pasos de uno en uno** en el detalle de la tarea (persona Diego). Mientras
@@ -78,10 +86,13 @@ comprobado con pruebas automáticas (`flutter test`).
 
 ## Preferencias configurables (HU-15, RNF-05)
 
-Tamaño de letra (normal, grande, muy grande), letra clara, alto contraste,
-modo oscuro, color principal, ver pictogramas, ver palabras, leer en voz
-alta, botón Escuchar, evitar toques dobles, posición de los botones y vistas de agenda
-habilitadas. El alumno solo las cambia si su tutor se lo permite.
+En «Mi perfil» hay un botón de color por apartado, y cada uno abre su
+submenú: **tamaño de letra** (normal, grande, muy grande), **color de la
+app**, **dibujos y palabras** (ver pictogramas, ver palabras) y **voz**
+(leer en voz alta, botón Escuchar). El alumno solo los cambia si su tutor
+se lo permite. **Alto contraste** y **evitar toques dobles** solo los
+cambia el tutor, desde la ficha del alumno, igual que las vistas de agenda
+habilitadas.
 
 ## Cobertura de las historias de usuario
 

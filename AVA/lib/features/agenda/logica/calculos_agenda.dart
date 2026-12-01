@@ -20,6 +20,17 @@ abstract final class CalculosAgenda {
     fecha.day - (fecha.weekday - DateTime.monday),
   );
 
+  /// Sábado o domingo.
+  static bool esFinDeSemana(DateTime fecha) =>
+      fecha.weekday == DateTime.saturday || fecha.weekday == DateTime.sunday;
+
+  /// Los siete días seguidos que empiezan en [fecha] (la agenda semanal
+  /// empieza siempre en el día de hoy).
+  static List<DateTime> sieteDiasDesde(DateTime fecha) => List.generate(
+    diasPorSemana,
+    (i) => DateTime(fecha.year, fecha.month, fecha.day + i),
+  );
+
   /// Los siete días (de lunes a domingo) de la semana de [fecha].
   static List<DateTime> diasDeSemana(DateTime fecha) {
     final lunes = inicioDeSemana(fecha);

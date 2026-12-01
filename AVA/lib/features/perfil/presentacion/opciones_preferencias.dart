@@ -5,12 +5,55 @@ import '../../../core/constantes/pictogramas.dart';
 import '../../../core/modelos/recurso_visual.dart';
 import '../dominio/preferencias_accesibilidad.dart';
 
+/// Apartados de las preferencias. El estudiante ve cada uno como un botón
+/// de su perfil, con su propio color, que abre un submenú.
+enum GrupoPreferencias {
+  letra(
+    'Tamaño de letra',
+    Icons.format_size_rounded,
+    Pictogramas.letra,
+    ColorPastel.amarillo,
+  ),
+  colores(
+    'Color de la app',
+    Icons.palette_rounded,
+    Pictogramas.colores,
+    ColorPastel.lavanda,
+  ),
+  ver(
+    'Dibujos y palabras',
+    Icons.image_rounded,
+    Pictogramas.ojo,
+    ColorPastel.cielo,
+  ),
+  voz('Voz', Icons.volume_up_rounded, Pictogramas.escuchar, ColorPastel.rosa),
+
+  /// Solo los cambia el tutor desde la ficha del alumno.
+  soloTutor(
+    'Solo el profesor',
+    Icons.school_rounded,
+    Pictogramas.maestro,
+    ColorPastel.menta,
+  );
+
+  const GrupoPreferencias(this.nombre, this.icono, this.pictograma, this.color);
+
+  final String nombre;
+  final IconData icono;
+  final RecursoVisual pictograma;
+  final ColorPastel color;
+
+  /// Apartados que el estudiante puede abrir desde su perfil.
+  static const delEstudiante = [letra, colores, ver, voz];
+}
+
 /// Una opción de accesibilidad que se puede activar con un botón.
 ///
 /// La misma lista sirve para el perfil del estudiante y para la ficha que
 /// rellena el tutor, de modo que ambos ven las mismas opciones.
 class OpcionPreferencia {
   const OpcionPreferencia({
+    required this.grupo,
     required this.texto,
     required this.icono,
     required this.color,
@@ -20,9 +63,12 @@ class OpcionPreferencia {
     this.esInterruptor = true,
   });
 
+  final GrupoPreferencias grupo;
   final String texto;
   final IconData icono;
   final RecursoVisual? pictograma;
+
+  /// Cada opción tiene su propio color dentro de su apartado.
   final ColorPastel color;
 
   /// Si está activa con las preferencias dadas.
@@ -39,46 +85,34 @@ class OpcionPreferencia {
   String estado(PreferenciasAccesibilidad p) =>
       esInterruptor ? (activa(p) ? 'Sí' : 'No') : (activa(p) ? 'Elegido' : '');
 
+  static const _coloresLetra = {
+    TamanoTexto.normal: ColorPastel.amarillo,
+    TamanoTexto.grande: ColorPastel.melocoton,
+    TamanoTexto.muyGrande: ColorPastel.lima,
+  };
+
+  /// Opciones de un apartado.
+  static List<OpcionPreferencia> de(GrupoPreferencias grupo) =>
+      todas().where((opcion) => opcion.grupo == grupo).toList();
+
   static List<OpcionPreferencia> todas() => [
     for (final tamano in TamanoTexto.values)
       OpcionPreferencia(
+        grupo: GrupoPreferencias.letra,
         texto: tamano.nombre,
         icono: Icons.format_size_rounded,
         pictograma: tamano == TamanoTexto.normal
             ? Pictogramas.pequeno
             : Pictogramas.grande,
-        color: ColorPastel.amarillo,
+        color: _coloresLetra[tamano]!,
         esInterruptor: false,
         activa: (p) => p.tamanoTexto == tamano,
         aplicar: (p) => p.copyWith(tamanoTexto: tamano),
       ),
-    OpcionPreferencia(
-      texto: 'Letra clara',
-      icono: Icons.font_download_rounded,
-      pictograma: Pictogramas.letra,
-      color: ColorPastel.melocoton,
-      activa: (p) => p.letraClara,
-      aplicar: (p) => p.copyWith(letraClara: !p.letraClara),
-    ),
-    OpcionPreferencia(
-      texto: 'Alto contraste',
-      icono: Icons.contrast_rounded,
-      pictograma: Pictogramas.contraste,
-      color: ColorPastel.lima,
-      activa: (p) => p.altoContraste,
-      aplicar: (p) => p.copyWith(altoContraste: !p.altoContraste),
-    ),
-    OpcionPreferencia(
-      texto: 'Modo oscuro',
-      icono: Icons.dark_mode_rounded,
-      pictograma: Pictogramas.noche,
-      color: ColorPastel.lavanda,
-      activa: (p) => p.modoOscuro,
-      aplicar: (p) => p.copyWith(modoOscuro: !p.modoOscuro),
-    ),
     for (final color in ColorPastel.values)
       OpcionPreferencia(
-        texto: 'Color ${color.nombre.toLowerCase()}',
+        grupo: GrupoPreferencias.colores,
+        texto: color.nombre,
         icono: Icons.palette_rounded,
         pictograma: Pictogramas.colores,
         color: color,
@@ -87,6 +121,7 @@ class OpcionPreferencia {
         aplicar: (p) => p.copyWith(color: color),
       ),
     OpcionPreferencia(
+      grupo: GrupoPreferencias.ver,
       texto: 'Ver dibujos',
       icono: Icons.image_rounded,
       pictograma: Pictogramas.ojo,
@@ -95,6 +130,7 @@ class OpcionPreferencia {
       aplicar: (p) => p.copyWith(mostrarPictogramas: !p.mostrarPictogramas),
     ),
     OpcionPreferencia(
+      grupo: GrupoPreferencias.ver,
       texto: 'Ver palabras',
       icono: Icons.text_fields_rounded,
       pictograma: Pictogramas.leer,
@@ -103,6 +139,7 @@ class OpcionPreferencia {
       aplicar: (p) => p.copyWith(mostrarTexto: !p.mostrarTexto),
     ),
     OpcionPreferencia(
+      grupo: GrupoPreferencias.voz,
       texto: 'Leer en voz alta',
       icono: Icons.volume_up_rounded,
       pictograma: Pictogramas.escuchar,
@@ -111,28 +148,31 @@ class OpcionPreferencia {
       aplicar: (p) => p.copyWith(leerEnVoz: !p.leerEnVoz),
     ),
     OpcionPreferencia(
+      grupo: GrupoPreferencias.voz,
       texto: 'Botón Escuchar',
       icono: Icons.record_voice_over_rounded,
       pictograma: Pictogramas.escuchar,
-      color: ColorPastel.amarillo,
+      color: ColorPastel.lavanda,
       activa: (p) => p.botonEscuchar,
       aplicar: (p) => p.copyWith(botonEscuchar: !p.botonEscuchar),
     ),
     OpcionPreferencia(
+      grupo: GrupoPreferencias.soloTutor,
+      texto: 'Alto contraste',
+      icono: Icons.contrast_rounded,
+      pictograma: Pictogramas.contraste,
+      color: ColorPastel.lima,
+      activa: (p) => p.altoContraste,
+      aplicar: (p) => p.copyWith(altoContraste: !p.altoContraste),
+    ),
+    OpcionPreferencia(
+      grupo: GrupoPreferencias.soloTutor,
       texto: 'Evitar toques dobles',
       icono: Icons.touch_app_rounded,
       pictograma: Pictogramas.pulsar,
       color: ColorPastel.menta,
       activa: (p) => p.filtroAntitemblor,
       aplicar: (p) => p.copyWith(filtroAntitemblor: !p.filtroAntitemblor),
-    ),
-    OpcionPreferencia(
-      texto: 'Botones arriba',
-      icono: Icons.vertical_align_top_rounded,
-      pictograma: Pictogramas.configuracion,
-      color: ColorPastel.cielo,
-      activa: (p) => p.menuArriba,
-      aplicar: (p) => p.copyWith(menuArriba: !p.menuArriba),
     ),
   ];
 }

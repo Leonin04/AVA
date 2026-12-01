@@ -10,8 +10,10 @@ import 'repositorio_comedor.dart';
 /// - `dietas/{estudianteId}`: la dieta autorizada, con sus cambios en
 ///   `dietas/{id}/cambios` (T-118). Las reglas solo dejan leerla a la
 ///   administración y a los tutores del centro (T-117).
+/// - `ajustes/comedor`: el estudiante encargado del comedor de todo el
+///   centro (campo `encargado`).
 ///
-/// El esquema del entregable no preveía dónde guardar el comedor; estas dos
+/// El esquema del entregable no preveía dónde guardar el comedor; estas
 /// colecciones se documentan en `INTEGRACION_FIREBASE.md`.
 class RepositorioComedorFirebase implements RepositorioComedor {
   RepositorioComedorFirebase({FirebaseFirestore? firestore})
@@ -94,4 +96,17 @@ class RepositorioComedorFirebase implements RepositorioComedor {
         ),
     ];
   }
+
+  DocumentReference<Map<String, dynamic>> get _ajustes =>
+      _db.collection('ajustes').doc('comedor');
+
+  @override
+  Future<String?> encargado() async {
+    final id = (await _ajustes.get()).data()?['encargado'] as String?;
+    return id == null || id.isEmpty ? null : id;
+  }
+
+  @override
+  Future<void> guardarEncargado(String? idEstudiante) =>
+      _ajustes.set({'encargado': idEstudiante ?? ''});
 }

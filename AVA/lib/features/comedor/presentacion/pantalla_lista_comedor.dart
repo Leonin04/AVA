@@ -12,6 +12,7 @@ import '../../../core/widgets/cuadricula_ajustada.dart';
 import '../../../core/widgets/pantalla_estudiante.dart';
 import '../../../core/widgets/vista_carga.dart';
 import '../../aulas/dominio/ficha_aula.dart';
+import '../../aulas/dominio/repositorio_aulas.dart';
 import '../../perfil/dominio/perfil_estudiante.dart';
 import '../../perfil/dominio/repositorio_estudiantes.dart';
 import '../dominio/comedor.dart';
@@ -19,7 +20,75 @@ import '../dominio/repositorio_comedor.dart';
 import '../logica/comedor_controladores.dart';
 import '../logica/listado_cocina.dart';
 
-/// El estudiante encargado pasa la lista del comedor de su aula para hoy
+/// El encargado del comedor elige la clase cuya lista va a pasar (HU-23).
+/// Es uno para todo el centro, así que ve todas las clases.
+class PantallaAulasComedor extends StatefulWidget {
+  const PantallaAulasComedor({super.key, required this.encargado});
+
+  final Estudiante encargado;
+
+  @override
+  State<PantallaAulasComedor> createState() => _PantallaAulasComedorState();
+}
+
+class _PantallaAulasComedorState extends State<PantallaAulasComedor> {
+  late final AulasComedorControlador _controlador;
+
+  @override
+  void initState() {
+    super.initState();
+    _controlador = AulasComedorControlador(
+      comedor: context.read<RepositorioComedor>(),
+      aulas: context.read<RepositorioAulas>(),
+      estudiante: widget.encargado,
+    );
+    unawaited(_controlador.cargar());
+  }
+
+  @override
+  void dispose() {
+    _controlador.dispose();
+    super.dispose();
+  }
+
+  void _abrir(Aula aula) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) =>
+            PantallaListaComedor(encargado: widget.encargado, aula: aula),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return PantallaEstudiante(
+      titulo: 'Listas del comedor',
+      pictograma: Pictogramas.comer,
+      icono: Icons.restaurant_rounded,
+      color: ColorPastel.melocoton,
+      textoVoz: 'Listas del comedor. Toca una clase para pasar su lista.',
+      cuerpo: VistaCarga<List<Aula>>(
+        controlador: _controlador,
+        constructor: (context, aulas) => CuadriculaAjustada<Aula>(
+          elementos: aulas,
+          maxColumnas: 4,
+          anchoMinimoCelda: 220,
+          altoMinimoCelda: 150,
+          constructor: (context, aula) => BotonAccesible(
+            texto: aula.nombre,
+            pictograma: aula.pictograma,
+            icono: Icons.groups_rounded,
+            color: aula.color,
+            alPulsar: () => _abrir(aula),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// El encargado del comedor pasa la lista de una clase para hoy
 /// (HU-23, T-113, T-114): cada compañero con su nombre y si come. Solo ve
 /// «come / no come», nunca las dietas (T-117).
 class PantallaListaComedor extends StatefulWidget {

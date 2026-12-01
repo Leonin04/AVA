@@ -88,7 +88,26 @@ class _PantallaNuevaTareaEstudianteState
       builder: (context, _) {
         final paso = _controlador.paso;
 
-        // «Atrás» vuelve a la pregunta anterior en lugar de salir.
+        // «Atrás» (abajo a la izquierda) vuelve a la pregunta anterior en
+        // lugar de salir; «Siguiente» y «Guardar» van abajo a la derecha.
+        final Widget? accion = switch (paso) {
+          PasoAsistente.que => null,
+          PasoAsistente.cuando => BotonAccesible(
+            texto: 'Siguiente',
+            icono: Icons.arrow_forward_rounded,
+            color: ColorPastel.menta,
+            disposicion: DisposicionBoton.horizontal,
+            alPulsar: _controlador.irAConfirmar,
+          ),
+          PasoAsistente.confirmar => BotonAccesible(
+            texto: 'Guardar',
+            icono: Icons.check_rounded,
+            pictograma: Pictogramas.exito,
+            color: ColorPastel.menta,
+            disposicion: DisposicionBoton.horizontal,
+            alPulsar: _controlador.guardando ? null : _guardar,
+          ),
+        };
         return PopScope(
           canPop: paso == PasoAsistente.que,
           onPopInvokedWithResult: (salio, _) {
@@ -100,12 +119,12 @@ class _PantallaNuevaTareaEstudianteState
             icono: Icons.add_task_rounded,
             color: ColorPastel.menta,
             textoVoz: _pregunta(paso),
+            accion: accion,
             cuerpo: switch (paso) {
               PasoAsistente.que => _PasoQue(controlador: _controlador),
               PasoAsistente.cuando => _PasoCuando(controlador: _controlador),
               PasoAsistente.confirmar => _PasoConfirmar(
                 controlador: _controlador,
-                alGuardar: _guardar,
               ),
             },
           ),
@@ -285,18 +304,6 @@ class _PasoCuando extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(height: Dimensiones.espaciadoPequeno),
-              SizedBox(
-                height: Dimensiones.altoBotonGrande,
-                child: BotonAccesible(
-                  texto: 'Siguiente',
-                  pictograma: Pictogramas.siguiente,
-                  icono: Icons.arrow_forward_rounded,
-                  color: ColorPastel.menta,
-                  disposicion: DisposicionBoton.horizontal,
-                  alPulsar: controlador.irAConfirmar,
-                ),
-              ),
             ],
           ),
         ),
@@ -306,10 +313,9 @@ class _PasoCuando extends StatelessWidget {
 }
 
 class _PasoConfirmar extends StatelessWidget {
-  const _PasoConfirmar({required this.controlador, required this.alGuardar});
+  const _PasoConfirmar({required this.controlador});
 
   final TareaEstudianteControlador controlador;
-  final VoidCallback alGuardar;
 
   @override
   Widget build(BuildContext context) {
@@ -346,35 +352,6 @@ class _PasoConfirmar extends StatelessWidget {
               : FormatoFecha.diaCompleto(controlador.inicio),
           textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.headlineSmall,
-        ),
-        const SizedBox(height: Dimensiones.espaciado),
-        SizedBox(
-          height: Dimensiones.altoBotonGrande,
-          child: Row(
-            children: [
-              Expanded(
-                child: BotonAccesible(
-                  texto: 'Cambiar algo',
-                  icono: Icons.arrow_back_rounded,
-                  pictograma: Pictogramas.lapiz,
-                  color: ColorPastel.lavanda,
-                  disposicion: DisposicionBoton.horizontal,
-                  alPulsar: controlador.volver,
-                ),
-              ),
-              const SizedBox(width: Dimensiones.espaciado),
-              Expanded(
-                child: BotonAccesible(
-                  texto: 'Guardar',
-                  icono: Icons.check_rounded,
-                  pictograma: Pictogramas.exito,
-                  color: ColorPastel.menta,
-                  disposicion: DisposicionBoton.horizontal,
-                  alPulsar: controlador.guardando ? null : alGuardar,
-                ),
-              ),
-            ],
-          ),
         ),
       ],
     );

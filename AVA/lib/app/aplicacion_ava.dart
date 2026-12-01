@@ -147,9 +147,7 @@ class _AplicacionConTema extends StatelessWidget {
       ],
       theme: TemaApp.construir(
         color: preferencias.color,
-        modoOscuro: preferencias.modoOscuro,
         altoContraste: preferencias.altoContraste,
-        letraClara: preferencias.letraClara,
       ),
       builder: (contexto, pantalla) {
         // Se combina la escala elegida en AVA con la del sistema operativo.
@@ -168,8 +166,6 @@ class _AplicacionConTema extends StatelessWidget {
             mostrarPictogramas: preferencias.mostrarPictogramas,
             mostrarTexto: preferencias.mostrarTexto,
             altoContraste: preferencias.altoContraste,
-            modoOscuro: preferencias.modoOscuro,
-            menuArriba: preferencias.menuArriba,
             child: ConAvisoPrevio(child: pantalla ?? const SizedBox.shrink()),
           ),
         );

@@ -13,11 +13,9 @@ abstract final class TemaApp {
 
   static ThemeData construir({
     required ColorPastel color,
-    bool modoOscuro = false,
     bool altoContraste = false,
-    bool letraClara = true,
   }) {
-    final esquema = _esquema(color, modoOscuro, altoContraste);
+    final esquema = _esquema(color, altoContraste);
     final bordeRedondeado = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(Dimensiones.radioBordePequeno),
     );
@@ -29,7 +27,7 @@ abstract final class TemaApp {
     return ThemeData(
       useMaterial3: true,
       colorScheme: esquema,
-      fontFamily: letraClara ? fuenteLecturaClara : null,
+      fontFamily: fuenteLecturaClara,
       textTheme: _textos(esquema),
       scaffoldBackgroundColor: esquema.surface,
       materialTapTargetSize: MaterialTapTargetSize.padded,
@@ -47,7 +45,7 @@ abstract final class TemaApp {
         centerTitle: false,
         toolbarHeight: 80,
         titleTextStyle: TextStyle(
-          fontFamily: letraClara ? fuenteLecturaClara : null,
+          fontFamily: fuenteLecturaClara,
           fontSize: 28,
           fontWeight: FontWeight.w700,
           color: esquema.onSurface,
@@ -117,54 +115,24 @@ abstract final class TemaApp {
     );
   }
 
-  static ColorScheme _esquema(
-    ColorPastel color,
-    bool modoOscuro,
-    bool altoContraste,
-  ) {
+  static ColorScheme _esquema(ColorPastel color, bool altoContraste) {
     final base = ColorScheme.fromSeed(
       seedColor: color.acento,
-      brightness: modoOscuro ? Brightness.dark : Brightness.light,
+      brightness: Brightness.light,
       contrastLevel: altoContraste ? 1.0 : 0.0,
     );
 
-    if (altoContraste) {
-      return modoOscuro
-          ? base.copyWith(
-              primary: Paleta.amarilloContraste,
-              onPrimary: Colors.black,
-              primaryContainer: Colors.black,
-              onPrimaryContainer: Colors.white,
-              surface: Colors.black,
-              onSurface: Colors.white,
-              outline: Paleta.amarilloContraste,
-              surfaceContainerLowest: Colors.black,
-              surfaceContainerLow: Colors.black,
-            )
-          : base.copyWith(
-              primary: Colors.black,
-              onPrimary: Colors.white,
-              primaryContainer: Colors.white,
-              onPrimaryContainer: Colors.black,
-              surface: Colors.white,
-              onSurface: Colors.black,
-              outline: Colors.black,
-              surfaceContainerLowest: Colors.white,
-              surfaceContainerLow: Colors.white,
-            );
-    }
-
-    return modoOscuro
+    return altoContraste
         ? base.copyWith(
-            primary: color.fondo,
-            onPrimary: Paleta.tinta,
-            primaryContainer: color.fondo,
-            onPrimaryContainer: Paleta.tinta,
-            // El color elegido tiñe el fondo para que el cambio se note.
-            surface: Color.lerp(Paleta.fondoOscuro, color.acento, 0.22),
-            onSurface: const Color(0xFFF4F4F8),
-            surfaceContainerLowest: Paleta.superficieOscura,
-            surfaceContainerLow: Paleta.superficieOscura,
+            primary: Colors.black,
+            onPrimary: Colors.white,
+            primaryContainer: Colors.white,
+            onPrimaryContainer: Colors.black,
+            surface: Colors.white,
+            onSurface: Colors.black,
+            outline: Colors.black,
+            surfaceContainerLowest: Colors.white,
+            surfaceContainerLow: Colors.white,
           )
         : base.copyWith(
             primary: color.acento,
@@ -216,9 +184,21 @@ abstract final class TemaApp {
         fontWeight: FontWeight.w700,
         height: interlineado,
       ),
-      bodyLarge: TextStyle(fontSize: 22, height: 1.5),
-      bodyMedium: TextStyle(fontSize: 20, height: 1.5),
-      bodySmall: TextStyle(fontSize: 17, height: 1.5),
+      bodyLarge: TextStyle(
+        fontSize: 22,
+        fontWeight: FontWeight.w700,
+        height: 1.5,
+      ),
+      bodyMedium: TextStyle(
+        fontSize: 20,
+        fontWeight: FontWeight.w700,
+        height: 1.5,
+      ),
+      bodySmall: TextStyle(
+        fontSize: 17,
+        fontWeight: FontWeight.w700,
+        height: 1.5,
+      ),
       labelLarge: TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
       labelMedium: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
     ).apply(bodyColor: esquema.onSurface, displayColor: esquema.onSurface);

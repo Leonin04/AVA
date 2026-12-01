@@ -43,16 +43,7 @@ abstract final class Paleta {
   /// Texto secundario: contrasta más de 7:1 con [fondoClaro].
   static const tintaSuave = Color(0xFF3E4357);
 
-  /// Fondo general en modo claro: crema cálido, menos deslumbrante que el
+  /// Fondo general: crema cálido, menos deslumbrante que el
   /// blanco puro.
   static const fondoClaro = Color(0xFFFFFBF4);
-
-  /// Fondo general en modo oscuro.
-  static const fondoOscuro = Color(0xFF1B1E2B);
-
-  /// Superficie de tarjetas en modo oscuro.
-  static const superficieOscura = Color(0xFF2A2E3F);
-
-  /// Amarillo del modo de alto contraste (sobre negro, más de 15:1).
-  static const amarilloContraste = Color(0xFFFFE600);
 }

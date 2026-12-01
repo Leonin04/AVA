@@ -12,12 +12,13 @@ import 'pictograma.dart';
 ///
 /// - Ocupa exactamente la pantalla: el contenido se adapta al espacio y
 ///   nunca hay que desplazarse.
-/// - La cabecera (pictograma, título y, si está activado, el botón
-///   «Escuchar») y la barra de
-///   navegación (Atrás, Inicio y Ayuda) están siempre en el mismo sitio
-///   (WCAG 3.2.3 navegación consistente, RNF-11). La barra puede ir arriba
-///   o abajo según las preferencias (RNF-05).
-/// - El botón «Ayuda» está siempre disponible (personas Álex y Diego).
+/// - Los botones están siempre en el mismo sitio (WCAG 3.2.3 navegación
+///   consistente, RNF-11): abajo, «Atrás» a la izquierda, «Inicio» en medio
+///   y el botón para seguir ([accion]: continuar, empezar, guardar...) a la
+///   derecha.
+/// - El botón «Ayuda» está siempre disponible (personas Álex y Diego), más
+///   pequeño y arriba en el centro, lejos del botón para seguir: así no se
+///   pulsa por error en su lugar.
 class PantallaEstudiante extends StatelessWidget {
   const PantallaEstudiante({
     super.key,
@@ -28,6 +29,7 @@ class PantallaEstudiante extends StatelessWidget {
     this.color = ColorPastel.cielo,
     this.textoVoz,
     this.alSalir,
+    this.accion,
   });
 
   final String titulo;
@@ -43,15 +45,29 @@ class PantallaEstudiante extends StatelessWidget {
   /// principal), con la misma forma que «Ayuda» y aparte de las opciones.
   final VoidCallback? alSalir;
 
+  /// Botón para seguir adelante en esta pantalla (continuar, empezar,
+  /// guardar...). Va siempre abajo a la derecha.
+  final Widget? accion;
+
+  /// Tamaño que le queda al cuerpo: la pantalla menos los márgenes, la
+  /// cabecera y la barra de abajo. Sirve para decidir, antes de construir
+  /// la pantalla, si el contenido necesita el botón «Siguiente».
+  static Size areaCuerpo(BuildContext context) {
+    final medios = MediaQuery.of(context);
+    final tamano = medios.size;
+    final relleno = medios.padding;
+    return Size(
+      tamano.width - relleno.horizontal - 2 * Dimensiones.espaciado,
+      tamano.height -
+          relleno.vertical -
+          4 * Dimensiones.espaciado -
+          Dimensiones.altoCabecera -
+          Dimensiones.altoBarraNavegacion,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final ajustes = AjustesInterfaz.of(context);
-    final barra = _BarraNavegacion(
-      puedeVolver: Navigator.of(context).canPop(),
-      esInicio: ModalRoute.of(context)?.isFirst ?? true,
-      alSalir: alSalir,
-    );
-
     return Scaffold(
       body: SafeArea(
         child: Padding(
@@ -59,10 +75,6 @@ class PantallaEstudiante extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (ajustes.menuArriba) ...[
-                barra,
-                const SizedBox(height: Dimensiones.espaciado),
-              ],
               _Cabecera(
                 titulo: titulo,
                 pictograma: pictograma,
@@ -71,13 +83,14 @@ class PantallaEstudiante extends StatelessWidget {
                 textoVoz: textoVoz ?? titulo,
               ),
               const SizedBox(height: Dimensiones.espaciado),
-              // La clave conserva el estado del contenido (por ejemplo, la
-              // página que se está viendo) cuando la barra cambia de sitio.
-              Expanded(key: const ValueKey('cuerpo'), child: cuerpo),
-              if (!ajustes.menuArriba) ...[
-                const SizedBox(height: Dimensiones.espaciado),
-                barra,
-              ],
+              Expanded(child: cuerpo),
+              const SizedBox(height: Dimensiones.espaciado),
+              _BarraNavegacion(
+                puedeVolver: Navigator.of(context).canPop(),
+                esInicio: ModalRoute.of(context)?.isFirst ?? true,
+                alSalir: alSalir,
+                accion: accion,
+              ),
             ],
           ),
         ),
@@ -106,63 +119,101 @@ class _Cabecera extends StatelessWidget {
     final ajustes = AjustesInterfaz.of(context);
     final estilo = ajustes.estiloDe(color);
 
+    // Título a la izquierda, «Ayuda» en el centro y «Escuchar» a la
+    // derecha. Los dos lados ocupan lo mismo para que «Ayuda» quede
+    // siempre en el centro, aunque no esté «Escuchar».
     return SizedBox(
       height: Dimensiones.altoCabecera,
       child: Row(
         children: [
-          if (ajustes.mostrarPictogramas &&
-              (pictograma != null || icono != null)) ...[
-            Container(
-              width: Dimensiones.altoCabecera,
-              height: Dimensiones.altoCabecera,
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: estilo.fondo,
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: estilo.borde,
-                  width: Dimensiones.grosorBorde,
-                ),
-              ),
-              child: Pictograma(
-                recurso: pictograma,
-                tamano: Dimensiones.altoCabecera - 26,
-                iconoRespaldo: icono ?? Icons.image_outlined,
-                colorRespaldo: estilo.acento,
-              ),
-            ),
-            const SizedBox(width: Dimensiones.espaciado),
-          ],
-          Expanded(
-            child: Semantics(
-              header: true,
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  titulo,
-                  style: Theme.of(context).textTheme.headlineMedium,
-                ),
+          Expanded(child: _titulo(context, ajustes, estilo)),
+          const SizedBox(width: Dimensiones.espaciadoPequeno),
+          Center(
+            child: SizedBox(
+              width: _anchoAyuda,
+              height: Dimensiones.objetivoTactilMinimo,
+              child: BotonAccesible(
+                texto: 'Ayuda',
+                etiquetaSemantica: 'Pedir ayuda',
+                pictograma: Pictogramas.ayuda,
+                icono: Icons.pan_tool_rounded,
+                color: ColorPastel.rosa,
+                disposicion: DisposicionBoton.horizontal,
+                alPulsar: () => mostrarAyuda(context),
               ),
             ),
           ),
-          if (ajustes.botonEscuchar) ...[
-            const SizedBox(width: Dimensiones.espaciado),
-            SizedBox(
-              width: 220,
-              child: BotonAccesible(
-                texto: 'Escuchar',
-                etiquetaSemantica: 'Escuchar en voz alta',
-                pictograma: Pictogramas.escuchar,
-                icono: Icons.volume_up_rounded,
-                color: ColorPastel.amarillo,
-                disposicion: DisposicionBoton.horizontal,
-                alPulsar: () => escuchar(context, textoVoz),
-              ),
+          const SizedBox(width: Dimensiones.espaciadoPequeno),
+          Expanded(
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: ajustes.botonEscuchar
+                  ? SizedBox(
+                      width: 220,
+                      child: BotonAccesible(
+                        texto: 'Escuchar',
+                        etiquetaSemantica: 'Escuchar en voz alta',
+                        pictograma: Pictogramas.escuchar,
+                        icono: Icons.volume_up_rounded,
+                        color: ColorPastel.amarillo,
+                        disposicion: DisposicionBoton.horizontal,
+                        alPulsar: () => escuchar(context, textoVoz),
+                      ),
+                    )
+                  : const SizedBox.shrink(),
             ),
-          ],
+          ),
         ],
       ),
+    );
+  }
+
+  static const _anchoAyuda = 170.0;
+
+  Widget _titulo(
+    BuildContext context,
+    AjustesInterfaz ajustes,
+    EstiloTarjeta estilo,
+  ) {
+    return Row(
+      children: [
+        if (ajustes.mostrarPictogramas &&
+            (pictograma != null || icono != null)) ...[
+          Container(
+            width: Dimensiones.altoCabecera,
+            height: Dimensiones.altoCabecera,
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: estilo.fondo,
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: estilo.borde,
+                width: Dimensiones.grosorBorde,
+              ),
+            ),
+            child: Pictograma(
+              recurso: pictograma,
+              tamano: Dimensiones.altoCabecera - 26,
+              iconoRespaldo: icono ?? Icons.image_outlined,
+              colorRespaldo: estilo.acento,
+            ),
+          ),
+          const SizedBox(width: Dimensiones.espaciado),
+        ],
+        Expanded(
+          child: Semantics(
+            header: true,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(
+                titulo,
+                style: Theme.of(context).textTheme.headlineMedium,
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -190,11 +241,13 @@ class _BarraNavegacion extends StatelessWidget {
     required this.puedeVolver,
     required this.esInicio,
     required this.alSalir,
+    required this.accion,
   });
 
   final bool puedeVolver;
   final bool esInicio;
   final VoidCallback? alSalir;
+  final Widget? accion;
 
   @override
   Widget build(BuildContext context) {
@@ -243,17 +296,7 @@ class _BarraNavegacion extends StatelessWidget {
                   ),
           ),
           const SizedBox(width: Dimensiones.espaciado),
-          Expanded(
-            child: BotonAccesible(
-              texto: 'Ayuda',
-              etiquetaSemantica: 'Pedir ayuda',
-              pictograma: Pictogramas.ayuda,
-              icono: Icons.pan_tool_rounded,
-              color: ColorPastel.rosa,
-              disposicion: DisposicionBoton.horizontal,
-              alPulsar: () => mostrarAyuda(context),
-            ),
-          ),
+          Expanded(child: accion ?? const SizedBox.shrink()),
         ],
       ),
     );

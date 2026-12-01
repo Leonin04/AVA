@@ -182,9 +182,37 @@ class DietaControlador extends ControladorCarga<(Dieta, List<CambioDieta>)> {
   }
 }
 
+/// Clases cuya lista puede pasar el encargado del comedor (HU-23). El
+/// encargado es uno para todo el centro, así que ve todas las clases.
+class AulasComedorControlador extends ControladorCarga<List<Aula>> {
+  AulasComedorControlador({
+    required RepositorioComedor comedor,
+    required RepositorioAulas aulas,
+    required this.estudiante,
+  }) : _comedor = comedor,
+       _aulas = aulas;
+
+  final RepositorioComedor _comedor;
+  final RepositorioAulas _aulas;
+  final Estudiante estudiante;
+
+  @override
+  Future<List<Aula>> obtenerDatos() async {
+    if (await _comedor.encargado() != estudiante.id) {
+      throw const ErrorConMensaje(
+        'Solo el encargado del comedor pasa las listas.',
+      );
+    }
+    return _aulas.obtenerAulas();
+  }
+
+  @override
+  String get mensajeErrorCarga => 'No se han podido cargar las clases.';
+}
+
 /// Panel del comedor para el tutor (HU-23 a HU-25): elegir aula y fecha,
-/// revisar la asistencia, elegir al encargado y generar el listado para
-/// cocina.
+/// revisar la asistencia, nombrar al encargado del comedor (uno para todo
+/// el centro) y generar el listado para cocina.
 class ComedorTutorControlador extends ControladorCarga<List<Aula>> {
   ComedorTutorControlador({
     required RepositorioComedor comedor,
@@ -207,10 +235,27 @@ class ComedorTutorControlador extends ControladorCarga<List<Aula>> {
   Aula? aula;
   DateTime fecha;
 
+  /// Encargado del comedor de todo el centro, o `null` si no hay.
+  String? idEncargado;
+
+  /// Estudiantes activos de todas las clases, para elegir al encargado.
+  List<Estudiante> estudiantesCentro = const [];
+
+  /// Nombre de cada clase del centro, por su id.
+  Map<String, String> nombresAula = const {};
+
   @override
   Future<List<Aula>> obtenerDatos() async {
-    final aulas = Permisos.aulasVisibles(cuenta, await _aulas.obtenerAulas());
+    final todas = await _aulas.obtenerAulas();
+    final aulas = Permisos.aulasVisibles(cuenta, todas);
     aula ??= aulas.firstOrNull;
+    idEncargado = await _comedor.encargado();
+    nombresAula = {for (final cada in todas) cada.id: cada.nombre};
+    estudiantesCentro = [
+      for (final cada in todas)
+        for (final estudiante in await _estudiantes.listar(idAula: cada.id))
+          if (estudiante.activo) estudiante,
+    ];
     return aulas;
   }
 
@@ -223,17 +268,12 @@ class ComedorTutorControlador extends ControladorCarga<List<Aula>> {
     notifyListeners();
   }
 
-  /// Nombra al estudiante encargado del comedor del aula elegida.
-  Future<void> elegirEncargado(Estudiante? estudiante) async {
-    final actual = aula;
-    if (actual != null) {
-      final cambiada = estudiante == null
-          ? actual.copyWith(quitarEncargado: true)
-          : actual.copyWith(idEncargadoComedor: estudiante.id);
-      await _aulas.guardar(cambiada);
-      aula = cambiada;
-      await cargar();
-    }
+  /// Nombra al encargado del comedor de todo el centro, o lo quita si
+  /// [idEstudiante] es `null`.
+  Future<void> elegirEncargado(String? idEstudiante) async {
+    await _comedor.guardarEncargado(idEstudiante);
+    idEncargado = idEstudiante;
+    notifyListeners();
   }
 
   /// Listado para cocina del aula y la fecha elegidas (HU-25). Lanza

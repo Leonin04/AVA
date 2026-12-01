@@ -56,8 +56,9 @@ lo comprueba (`flutter test`). Sirve para rellenar los apartados 4
    / completada`; la base de datos ya usa `pendiente / iniciada / terminada`.
    Se mantienen los existentes para no romper datos.
 5. **«Cocina autorizada» y «encargado del comedor» no son roles** del modelo
-   (solo admin, tutor y estudiante). El encargado se guarda en el aula
-   (`encargadoComedor`); el listado lo genera el tutor y se entrega a cocina.
+   (solo admin, tutor y estudiante). El encargado es uno para todo el
+   centro y se guarda en `ajustes/comedor`; el listado lo genera el tutor y
+   se entrega a cocina.
 6. **T-130 «avisos aunque la aplicación esté cerrada»** no se puede cumplir con
    la app web: hace falta un servidor (Cloud Functions + mensajería, que
    requiere el plan de pago de Firebase) o notificaciones locales en Android.

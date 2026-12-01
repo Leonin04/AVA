@@ -1,7 +1,11 @@
+import 'dart:math' as math;
+
 import 'package:ava/core/constantes/dimensiones.dart';
 import 'package:ava/core/constantes/paleta.dart';
 import 'package:ava/core/servicios/servicio_voz.dart';
 import 'package:ava/core/tema/tema_app.dart';
+import 'package:ava/core/utilidades/formato_fecha.dart';
+import 'package:ava/features/agenda/logica/calculos_agenda.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -108,14 +112,27 @@ void main() {
       await entrarComoDiego(tester);
       await pulsar(tester, 'Mi perfil');
 
-      final antes = Theme.of(tester.element(find.text('Mi perfil'))).brightness;
-      await pulsarEnPaginas(tester, 'Modo oscuro');
-      final despues = Theme.of(
-        tester.element(find.text('Mi perfil')),
-      ).brightness;
+      // El perfil tiene un botón por apartado; cada uno abre su submenú.
+      expect(find.text('Tamaño de letra'), findsOneWidget);
+      expect(find.text('Color de la app'), findsOneWidget);
+      expect(find.text('Dibujos y palabras'), findsOneWidget);
+      expect(find.text('Voz'), findsOneWidget);
+      // Ya no existen; el contraste y los toques dobles son del tutor.
+      expect(find.text('Modo oscuro'), findsNothing);
+      expect(find.text('Letra clara'), findsNothing);
+      expect(find.text('Botones arriba'), findsNothing);
+      expect(find.text('Alto contraste'), findsNothing);
+      expect(find.text('Evitar toques dobles'), findsNothing);
 
-      expect(antes, Brightness.light);
-      expect(despues, Brightness.dark);
+      double escala() => MediaQuery.textScalerOf(
+        tester.element(find.byType(Scaffold).last),
+      ).scale(10);
+      final antes = escala();
+      await pulsar(tester, 'Tamaño de letra');
+      await pulsarEnPaginas(tester, 'Letra muy grande');
+
+      expect(escala(), greaterThan(antes));
+      expect(find.byType(Scrollable), findsNothing);
     });
 
     testWidgets('el color elegido en el perfil cambia el fondo de la app', (
@@ -125,16 +142,18 @@ void main() {
       await entrarComoDiego(tester);
       await pulsar(tester, 'Mi perfil');
 
+      await pulsar(tester, 'Color de la app');
       Color fondo() => Theme.of(
-        tester.element(find.text('Mi perfil')),
+        tester.element(find.text('Color de la app')),
       ).scaffoldBackgroundColor;
-      await pulsarEnPaginas(tester, 'Color rosa');
+      await pulsarEnPaginas(tester, 'Rosa');
 
       expect(
         fondo(),
         TemaApp.construir(color: ColorPastel.rosa).scaffoldBackgroundColor,
       );
-      await pulsarEnPaginas(tester, 'Color menta');
+      await tester.runAsync(() => Future.delayed(Dimensiones.esperaDobleToque));
+      await pulsarEnPaginas(tester, 'Menta');
       expect(
         fondo(),
         TemaApp.construir(color: ColorPastel.menta).scaffoldBackgroundColor,
@@ -155,6 +174,7 @@ void main() {
       await arrancarApp(tester);
       await entrarComoDiego(tester);
       await pulsar(tester, 'Mi perfil');
+      await pulsar(tester, 'Voz');
       expect(find.text('Escuchar'), findsOneWidget);
 
       await pulsarEnPaginas(tester, 'Botón Escuchar');
@@ -177,7 +197,7 @@ void main() {
         find.text('Tu profesor elige cómo ves la agenda.'),
         findsOneWidget,
       );
-      expect(find.text('Modo oscuro'), findsNothing);
+      expect(find.text('Tamaño de letra'), findsNothing);
     });
   });
 
@@ -240,7 +260,7 @@ void main() {
       expect(find.byType(Scrollable), findsNothing);
     });
 
-    testWidgets('la semana enseña los 7 días y 3 tareas de cada uno', (
+    testWidgets('Semana: un día por fila y sus tareas en columnas', (
       tester,
     ) async {
       await arrancarApp(tester);
@@ -248,52 +268,103 @@ void main() {
       await pulsar(tester, 'Mi agenda');
       await pulsar(tester, 'Semana');
 
-      for (final dia in [
-        'Lunes',
-        'Martes',
-        'Miércoles',
-        'Jueves',
-        'Viernes',
-        'Sábado',
-        'Domingo',
-      ]) {
+      // Solo de lunes a viernes; el fin de semana va aparte.
+      const diario = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes'];
+      for (final dia in diario) {
         expect(find.text(dia), findsOneWidget, reason: dia);
       }
-      // Los días de diario tienen 5 tareas: se ven siempre las 3 primeras
-      // (asamblea, taller y recreo) y las últimas quedan para «Ver más».
+      expect(find.text('Sábado'), findsNothing);
+      expect(find.text('Domingo'), findsNothing);
+
+      // Cada día es una fila (de arriba abajo, empezando por hoy o el
+      // próximo día de diario) y sus tareas van en columnas por la hora.
+      final ys = [
+        for (final dia in diario) tester.getCenter(find.text(dia)).dy,
+      ];
+      expect(ys.toSet(), hasLength(5));
+      final hoy = DateTime.now();
+      final primero = CalculosAgenda.esFinDeSemana(hoy)
+          ? 'Lunes'
+          : FormatoFecha.nombreDia(hoy);
+      expect(tester.getCenter(find.text(primero)).dy, ys.reduce(math.min));
+      final asamblea = tester.getCenter(find.text('Asamblea').first);
+      final recreo = tester.getCenter(find.text('Recreo').first);
+      // Misma fila (las filas están a casi 100 px unas de otras).
+      expect(recreo.dy, closeTo(asamblea.dy, 40));
+      expect(recreo.dx, greaterThan(asamblea.dx));
+
+      // En la tableta caben las cinco tareas de cada día: no hace falta
+      // «Siguiente».
       expect(find.text('Asamblea'), findsNWidgets(5));
-      expect(find.text('Recreo'), findsNWidgets(5));
-      expect(find.text('Llevar fotocopias'), findsNothing);
+      expect(find.text('Comida'), findsNWidgets(5));
+      expect(find.text('Siguiente'), findsNothing);
+      expect(find.byType(Scrollable), findsNothing);
+    });
+
+    testWidgets('Fin de semana: sábado y domingo aparte', (tester) async {
+      await arrancarApp(tester);
+      await entrarComoDiego(tester);
+      await pulsar(tester, 'Mi agenda');
+      await pulsar(tester, 'Fin de semana');
+
+      expect(find.text('Mi fin de semana'), findsOneWidget);
+      expect(find.text('Sábado'), findsOneWidget);
+      expect(find.text('Domingo'), findsOneWidget);
+      expect(find.text('Lunes'), findsNothing);
+      expect(find.text('Hacer la cama'), findsNWidgets(2));
+    });
+
+    testWidgets('si no cabe, «Siguiente» abajo a la derecha (Samuel)', (
+      tester,
+    ) async {
+      await arrancarApp(tester);
+      await entrarConPictogramas(tester, 'Samuel', [
+        'Sol',
+        'Casa',
+        'Perro',
+      ], aula: '2ºB');
+      await pulsar(tester, 'Mi agenda');
+      await pulsar(tester, 'Semana');
+
+      // Con la letra muy grande no caben las cinco tareas de cada día.
+      expect(find.text('Siguiente'), findsOneWidget);
+      final siguiente = tester.getCenter(find.text('Siguiente'));
+      expect(siguiente.dx, greaterThan(880));
+      expect(siguiente.dy, greaterThan(650));
       expect(find.text('Comida'), findsNothing);
 
-      // «Ver más» del lunes avanza hasta sus últimas tareas y entonces
-      // pasa a «Volver», que regresa a las primeras.
-      while (find.text('Volver').evaluate().isEmpty) {
-        await tester.tap(find.text('Ver más').first);
-        await tester.pumpAndSettle();
+      // «Siguiente» llega hasta la última página, que vuelve al principio.
+      while (find.text('Al principio').evaluate().isEmpty) {
+        await pulsar(tester, 'Siguiente');
         await tester.runAsync(
           () => Future.delayed(Dimensiones.esperaDobleToque),
         );
+        expect(find.byType(Scrollable), findsNothing);
       }
-      expect(find.text('Comida'), findsOneWidget);
-      expect(find.text('Asamblea'), findsNWidgets(4));
-
-      await pulsar(tester, 'Volver');
-      expect(find.text('Asamblea'), findsNWidgets(5));
+      expect(find.text('Comida'), findsWidgets);
+      await pulsar(tester, 'Al principio');
+      expect(find.text('Asamblea'), findsWidgets);
     });
 
-    testWidgets('el perfil reparte sus opciones en páginas legibles', (
-      tester,
-    ) async {
+    testWidgets('cada submenú del perfil cabe sin desplazarse', (tester) async {
       await arrancarApp(tester);
       await entrarComoDiego(tester);
       await pulsar(tester, 'Mi perfil');
 
-      expect(find.text('1 de 2'), findsOneWidget);
-      expect(find.text('Anterior'), findsNothing);
-      await pulsarEnPaginas(tester, 'Botones arriba');
-      expect(find.text('2 de 2'), findsOneWidget);
-      expect(find.byType(Scrollable), findsNothing);
+      for (final (apartado, ultima) in [
+        ('Tamaño de letra', 'Letra muy grande'),
+        ('Color de la app', 'Lavanda'),
+        ('Dibujos y palabras', 'Ver palabras'),
+        ('Voz', 'Botón Escuchar'),
+      ]) {
+        await pulsar(tester, apartado);
+        expect(find.byType(Scrollable), findsNothing, reason: apartado);
+        while (find.text(ultima).evaluate().isEmpty) {
+          await pulsar(tester, 'Siguiente');
+        }
+        expect(find.text(ultima), findsOneWidget, reason: apartado);
+        await pulsar(tester, 'Atrás');
+      }
     });
   });
 
@@ -365,7 +436,8 @@ void main() {
     testWidgets('marca un día desde el menú, sin desplazarse', (tester) async {
       await arrancarApp(tester);
       await entrarComoDiego(tester);
-      // «Salir» va en la barra de abajo, como «Ayuda», no entre las opciones.
+      // «Salir» va en la barra de abajo, no entre las opciones; «Ayuda»,
+      // arriba en el centro.
       expect(find.text('Salir'), findsOneWidget);
       expect(find.text('Ayuda'), findsOneWidget);
       await pulsar(tester, 'Comedor');
@@ -380,6 +452,40 @@ void main() {
       expect(find.text('Voy al comedor'), findsOneWidget);
       // Nunca se ven dietas.
       expect(find.textContaining('Dieta'), findsNothing);
+    });
+
+    testWidgets('botones siempre en su sitio y barra de progreso al empezar', (
+      tester,
+    ) async {
+      await arrancarApp(tester);
+      await entrarComoDiego(tester);
+      await pulsar(tester, 'Mi agenda');
+
+      await pulsar(tester, 'Hoy');
+      await tester.tap(find.text('Ver').first);
+      await tester.pumpAndSettle();
+
+      // «Ayuda» arriba en el centro; «Atrás» abajo a la izquierda y
+      // «Empezar» abajo a la derecha (pantalla de 1280 × 800).
+      final ayuda = tester.getCenter(find.text('Ayuda'));
+      expect(ayuda.dx, closeTo(640, 120));
+      expect(ayuda.dy, lessThan(150));
+      final atras = tester.getCenter(find.text('Atrás'));
+      expect(atras.dx, lessThan(400));
+      expect(atras.dy, greaterThan(650));
+      final empezar = tester.getCenter(find.text('Empezar'));
+      expect(empezar.dx, greaterThan(880));
+      expect(empezar.dy, greaterThan(650));
+
+      expect(find.byType(LinearProgressIndicator), findsNothing);
+      await pulsar(tester, 'Empezar');
+      await pulsar(tester, 'Sí, empiezo');
+      // Mientras se hace, una barra de progreso en tiempo real.
+      expect(find.byType(LinearProgressIndicator), findsOneWidget);
+      expect(
+        tester.getCenter(find.textContaining('He terminado').first).dx,
+        greaterThan(880),
+      );
     });
 
     testWidgets('la administración ve cuentas y aulas', (tester) async {

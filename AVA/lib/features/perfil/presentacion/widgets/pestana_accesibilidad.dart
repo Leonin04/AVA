@@ -59,29 +59,20 @@ class _PestanaAccesibilidadState extends State<PestanaAccesibilidad> {
 
   @override
   Widget build(BuildContext context) {
-    final opciones = OpcionPreferencia.todas();
-    bool es(OpcionPreferencia o, String palabra) => o.texto.contains(palabra);
-
     return SingleChildScrollView(
       padding: const EdgeInsets.only(bottom: Dimensiones.espaciado * 2),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const TituloSeccion('Letra'),
-          _chips(opciones.where((o) => es(o, 'Letra'))),
-          const TituloSeccion('Colores y contraste'),
-          _chips(
-            opciones.where(
-              (o) => es(o, 'Color') || es(o, 'contraste') || es(o, 'oscuro'),
+          for (final grupo in GrupoPreferencias.values) ...[
+            TituloSeccion(
+              grupo.nombre,
+              descripcion: grupo == GrupoPreferencias.soloTutor
+                  ? 'El alumno no los ve en su perfil.'
+                  : null,
             ),
-          ),
-          const TituloSeccion(
-            'Comunicación',
-            descripcion: 'Pictogramas, palabras y voz (HU-15).',
-          ),
-          _chips(opciones.where((o) => es(o, 'Ver ') || es(o, 'voz'))),
-          const TituloSeccion('Manejo'),
-          _chips(opciones.where((o) => es(o, 'toques') || es(o, 'Botones'))),
+            _chips(OpcionPreferencia.de(grupo)),
+          ],
           const TituloSeccion(
             'Vistas de la agenda',
             descripcion: 'Las que podrá elegir el alumno.',

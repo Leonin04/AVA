@@ -3,8 +3,8 @@ import '../../tareas/dominio/repositorio_tareas.dart';
 import '../../tareas/dominio/tarea_agenda.dart';
 import 'calculos_agenda.dart';
 
-/// Carga las tareas de una semana del estudiante y las organiza para las
-/// distintas vistas de la agenda (HU-10 y HU-11).
+/// Carga las tareas de siete días del estudiante, empezando hoy, y las
+/// organiza para las distintas vistas de la agenda (HU-10 y HU-11).
 class AgendaControlador extends ControladorCarga<List<Tarea>> {
   AgendaControlador({
     required RepositorioTareas repositorio,
@@ -19,7 +19,7 @@ class AgendaControlador extends ControladorCarga<List<Tarea>> {
   final RepositorioTareas _repositorio;
   final String _idEstudiante;
 
-  /// Día cuya semana se carga. Si es `null`, se usa la semana actual.
+  /// Primer día de los siete que se cargan. Si es `null`, hoy.
   final DateTime? _diaReferencia;
 
   /// Permite fijar la hora en las pruebas.
@@ -28,7 +28,7 @@ class AgendaControlador extends ControladorCarga<List<Tarea>> {
   DateTime get ahora => _reloj();
 
   List<DateTime> get diasSemana =>
-      CalculosAgenda.diasDeSemana(_diaReferencia ?? ahora);
+      CalculosAgenda.sieteDiasDesde(_diaReferencia ?? ahora);
 
   List<Tarea> get _tareasSemana => datos ?? const [];
 

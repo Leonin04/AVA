@@ -11,16 +11,14 @@ import '../../../core/utilidades/formato_fecha.dart';
 import '../../../core/widgets/boton_accesible.dart';
 import '../../../core/widgets/pantalla_estudiante.dart';
 import '../../../core/widgets/vista_carga.dart';
-import '../../aulas/dominio/ficha_aula.dart';
-import '../../aulas/dominio/repositorio_aulas.dart';
 import '../../perfil/dominio/perfil_estudiante.dart';
 import '../dominio/repositorio_comedor.dart';
 import '../logica/comedor_controladores.dart';
 
 /// Comedor del estudiante (HU-23, boceto de la figura 3): los días de la
 /// semana, de lunes a viernes, y en cada uno si va al comedor. Tocando un
-/// día se cambia. Si es el encargado de su aula, puede pasar la lista de su
-/// clase.
+/// día se cambia. Si es el encargado del comedor (uno para todo el centro),
+/// puede pasar la lista de todas las clases.
 class PantallaComedorEstudiante extends StatefulWidget {
   const PantallaComedorEstudiante({super.key, required this.estudiante});
 
@@ -33,9 +31,7 @@ class PantallaComedorEstudiante extends StatefulWidget {
 
 class _PantallaComedorEstudianteState extends State<PantallaComedorEstudiante> {
   late final ComedorEstudianteControlador _controlador;
-  Aula? _aula;
-
-  bool get _esEncargado => _aula?.idEncargadoComedor == widget.estudiante.id;
+  bool _esEncargado = false;
 
   @override
   void initState() {
@@ -45,15 +41,14 @@ class _PantallaComedorEstudianteState extends State<PantallaComedorEstudiante> {
       estudiante: widget.estudiante,
     );
     unawaited(_controlador.cargar());
-    unawaited(_cargarAula());
+    unawaited(_comprobarEncargado());
   }
 
-  Future<void> _cargarAula() async {
-    final idAula = widget.estudiante.idAula;
-    final aula = idAula == null
-        ? null
-        : await context.read<RepositorioAulas>().obtener(idAula);
-    if (mounted) setState(() => _aula = aula);
+  Future<void> _comprobarEncargado() async {
+    final encargado = await context.read<RepositorioComedor>().encargado();
+    if (mounted) {
+      setState(() => _esEncargado = encargado == widget.estudiante.id);
+    }
   }
 
   @override
@@ -114,17 +109,14 @@ class _PantallaComedorEstudianteState extends State<PantallaComedorEstudiante> {
               SizedBox(
                 height: Dimensiones.altoBotonGrande,
                 child: BotonAccesible(
-                  texto: 'Lista de mi clase',
-                  etiquetaSemantica: 'Pasar la lista del comedor de mi clase',
+                  texto: 'Listas del comedor',
+                  etiquetaSemantica: 'Pasar la lista del comedor de las clases',
                   pictograma: Pictogramas.alumno,
                   icono: Icons.checklist_rounded,
                   color: ColorPastel.cielo,
                   disposicion: DisposicionBoton.horizontal,
-                  alPulsar: () => Navigator.pushNamed(
-                    context,
-                    Rutas.listaComedor,
-                    arguments: _aula,
-                  ),
+                  alPulsar: () =>
+                      Navigator.pushNamed(context, Rutas.listaComedor),
                 ),
               ),
             ],

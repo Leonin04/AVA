@@ -157,7 +157,7 @@ class _Logotipo extends StatelessWidget {
       child: ClipRRect(
         borderRadius: BorderRadius.circular(Dimensiones.radioBorde),
         child: Image.asset(
-          'assets/iconos/logo_AVA.jpg',
+          'assets/iconos/logo_AVA.png',
           height: Dimensiones.altoBarraNavegacion,
           fit: BoxFit.contain,
         ),

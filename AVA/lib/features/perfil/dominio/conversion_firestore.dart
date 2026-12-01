@@ -84,16 +84,11 @@ abstract final class ConversionFirestore {
       mostrarTexto: comunicacion['texto'] as bool? ?? true,
       leerEnVoz: comunicacion['voz'] as bool? ?? false,
       altoContraste: colores == 'alto_contraste',
-      modoOscuro: colores == 'oscuro' || (ava['modoOscuro'] as bool? ?? false),
-      letraClara: (visual['tipografia'] as String? ?? 'Atkinson').contains(
-        'Atkinson',
-      ),
       tamanoTexto: tamano < 25
           ? TamanoTexto.normal
           : tamano < 31
           ? TamanoTexto.grande
           : TamanoTexto.muyGrande,
-      menuArriba: visual['posicionMenus'] == 'arriba',
       color: ColorPastel.porNombre(ava['color'] as String?),
       botonEscuchar: ava['botonEscuchar'] as bool? ?? true,
       filtroAntitemblor: ava['filtroAntitemblor'] as bool? ?? false,
@@ -115,14 +110,11 @@ abstract final class ConversionFirestore {
     };
     final visual = {
       ...?anteriores?['visual'] as Map<String, dynamic>?,
-      'colores': p.altoContraste
-          ? 'alto_contraste'
-          : p.modoOscuro
-          ? 'oscuro'
-          : 'claro',
-      'tipografia': p.letraClara ? 'Atkinson Hyperlegible' : 'Estándar',
+      'colores': p.altoContraste ? 'alto_contraste' : 'claro',
+      // Fijas en AVA: letra clara en negrita y botones abajo.
+      'tipografia': 'Atkinson Hyperlegible',
       'tamanoLetra': _tamanos[p.tamanoTexto],
-      'posicionMenus': p.menuArriba ? 'arriba' : 'abajo',
+      'posicionMenus': 'abajo',
     };
     return {
       ...?anteriores,
@@ -130,7 +122,6 @@ abstract final class ConversionFirestore {
       'visual': visual,
       'ava': {
         'color': p.color.name,
-        'modoOscuro': p.modoOscuro,
         'botonEscuchar': p.botonEscuchar,
         'filtroAntitemblor': p.filtroAntitemblor,
         'vistasAgenda': [for (final v in p.vistasAgenda) v.name],

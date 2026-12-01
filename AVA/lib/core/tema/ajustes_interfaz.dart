@@ -18,8 +18,6 @@ class AjustesInterfaz extends InheritedWidget {
     this.mostrarPictogramas = true,
     this.mostrarTexto = true,
     this.altoContraste = false,
-    this.modoOscuro = false,
-    this.menuArriba = false,
   });
 
   final ServicioVoz voz;
@@ -36,10 +34,6 @@ class AjustesInterfaz extends InheritedWidget {
   final bool mostrarPictogramas;
   final bool mostrarTexto;
   final bool altoContraste;
-  final bool modoOscuro;
-
-  /// Barra de navegación arriba en lugar de abajo (RNF-05: posición).
-  final bool menuArriba;
 
   static final _porDefecto = AjustesInterfaz(
     voz: ServicioVozSilencioso(),
@@ -53,27 +47,19 @@ class AjustesInterfaz extends InheritedWidget {
   /// Colores con los que pintar una tarjeta de la familia [color], teniendo
   /// en cuenta el alto contraste.
   EstiloTarjeta estiloDe(ColorPastel color) {
-    if (altoContraste) {
-      return modoOscuro
-          ? const EstiloTarjeta(
-              fondo: Colors.black,
-              borde: Paleta.amarilloContraste,
-              texto: Colors.white,
-              acento: Paleta.amarilloContraste,
-            )
-          : const EstiloTarjeta(
-              fondo: Colors.white,
-              borde: Colors.black,
-              texto: Colors.black,
-              acento: Colors.black,
-            );
-    }
-    return EstiloTarjeta(
-      fondo: color.fondo,
-      borde: color.acento,
-      texto: Paleta.tinta,
-      acento: color.acento,
-    );
+    return altoContraste
+        ? const EstiloTarjeta(
+            fondo: Colors.white,
+            borde: Colors.black,
+            texto: Colors.black,
+            acento: Colors.black,
+          )
+        : EstiloTarjeta(
+            fondo: color.fondo,
+            borde: color.acento,
+            texto: Paleta.tinta,
+            acento: color.acento,
+          );
   }
 
   @override
@@ -84,9 +70,7 @@ class AjustesInterfaz extends InheritedWidget {
       filtroAntitemblor != oldWidget.filtroAntitemblor ||
       mostrarPictogramas != oldWidget.mostrarPictogramas ||
       mostrarTexto != oldWidget.mostrarTexto ||
-      altoContraste != oldWidget.altoContraste ||
-      modoOscuro != oldWidget.modoOscuro ||
-      menuArriba != oldWidget.menuArriba;
+      altoContraste != oldWidget.altoContraste;
 }
 
 /// Colores resueltos de una tarjeta.

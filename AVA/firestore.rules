@@ -57,9 +57,6 @@ service cloud.firestore {
     function esTutorDelCentroDe(estId) {
       return esTutorDelCentro() && uid() in estudiante(estId).tutores;
     }
-    function aula(aulaId) {
-      return get(/databases/$(database)/documents/aulas/$(aulaId)).data;
-    }
     function soloCambia(campos) {
       return request.resource.data.diff(resource.data).affectedKeys().hasOnly(campos);
     }
@@ -72,15 +69,11 @@ service cloud.firestore {
       allow write: if esAdmin();
     }
 
-    // ---------- aulas (HU-16, HU-23) ----------
+    // ---------- aulas (HU-16) ----------
     // La tableta (sesión anónima) las lee para mostrar la pantalla "elige tu aula" (HU-09).
     match /aulas/{aulaId} {
       allow read: if sesion();
       allow write: if esAdmin();
-      // El tutor responsable nombra al encargado del comedor (HU-23).
-      allow update: if esTutorDelCentro()
-                    && resource.data.tutorResponsable == uid()
-                    && soloCambia(['encargadoComedor']);
     }
 
     // ---------- acceso (HU-09, HU-13) ----------
@@ -175,8 +168,10 @@ service cloud.firestore {
       function delAula(aulaId) {
         return esEstudiante() && estudiante(uid()).aulaId == aulaId;
       }
-      function esEncargadoDe(aulaId) {
-        return delAula(aulaId) && aula(aulaId).get('encargadoComedor', '') == uid();
+      // El encargado del comedor es uno para todo el centro (HU-23).
+      function esEncargado() {
+        return esEstudiante()
+            && get(/databases/$(database)/documents/ajustes/comedor).data.get('encargado', '') == uid();
       }
       function cambiaSoloLoSuyo() {
         return resource == null
@@ -186,17 +181,25 @@ service cloud.firestore {
 
       // El aula sale del id ({aulaId}_{fecha}), así se puede consultar un
       // día que todavía no tiene documento.
-      allow read: if esPersonal() || delAula(diaId.split('_')[0]);
+      allow read: if esPersonal() || esEncargado() || delAula(diaId.split('_')[0]);
 
       allow create, update: if datos().aulaId is string
                             && diaId.matches(datos().aulaId + '_.*')
                             && (esAdmin()
                                 || esTutorDelCentro()
-                                // El encargado pasa la lista de su aula (T-114)
-                                || esEncargadoDe(datos().aulaId)
+                                // El encargado pasa la lista de cualquier aula (T-114)
+                                || esEncargado()
                                 // Cada estudiante marca solo lo suyo (boceto)
                                 || (delAula(datos().aulaId) && cambiaSoloLoSuyo()));
       allow delete: if esAdmin();
+    }
+
+    // ---------- ajustes del comedor (HU-23) ----------
+    // ajustes/comedor: el estudiante encargado del comedor de todo el
+    // centro. Lo lee la tableta y lo nombra el tutor del centro.
+    match /ajustes/comedor {
+      allow read: if sesion();
+      allow write: if esAdmin() || esTutorDelCentro();
     }
 
     // ---------- dietas (HU-24) ----------

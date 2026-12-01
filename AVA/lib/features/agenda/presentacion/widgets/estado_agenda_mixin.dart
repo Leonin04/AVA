@@ -20,7 +20,7 @@ mixin EstadoAgendaMixin<T extends StatefulWidget> on State<T> {
 
   String get idEstudiante;
 
-  /// Día cuya semana se carga. Por defecto, la semana actual.
+  /// Primer día de los siete que se cargan. Por defecto, hoy.
   DateTime? get diaReferencia => null;
 
   @override

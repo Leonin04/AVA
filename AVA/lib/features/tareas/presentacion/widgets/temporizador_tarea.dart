@@ -8,13 +8,28 @@ import '../../../../core/tema/ajustes_interfaz.dart';
 import '../../dominio/tarea_agenda.dart';
 import '../../logica/tiempo_restante.dart';
 
-/// Temporizador visual de una tarea (HU-22): una barra que se va vaciando
-/// y el tiempo que queda en palabras. Se actualiza cada segundo y, al
-/// acabar el tiempo, lo dice sin alarmas ni sonidos bruscos (RNF-11).
+/// Progreso de una tarea mientras se hace: una barra que se va llenando en
+/// tiempo real durante lo que dura la tarea, desde que se empieza ([desde])
+/// o, si no se sabe, desde su hora de inicio. Con el temporizador
+/// del tutor (HU-22, [conTiempo]) también dice el tiempo que queda. Se
+/// actualiza cada segundo y, al acabar el tiempo, lo dice sin alarmas ni
+/// sonidos bruscos (RNF-11).
 class TemporizadorTarea extends StatefulWidget {
-  const TemporizadorTarea({super.key, required this.tarea, this.reloj});
+  const TemporizadorTarea({
+    super.key,
+    required this.tarea,
+    this.desde,
+    this.conTiempo = true,
+    this.reloj,
+  });
 
   final Tarea tarea;
+
+  /// Momento en que el estudiante la ha empezado, o `null` si no se sabe.
+  final DateTime? desde;
+
+  /// Muestra también el tiempo que queda en palabras (HU-22).
+  final bool conTiempo;
 
   /// Permite fijar la hora en las pruebas.
   final DateTime Function()? reloj;
@@ -44,15 +59,21 @@ class _TemporizadorTareaState extends State<TemporizadorTarea> {
 
   @override
   Widget build(BuildContext context) {
+    final tarea = widget.tarea;
+    final inicio = widget.desde ?? tarea.inicio;
     final tiempo = TiempoRestante.en(
       _ahora(),
-      widget.tarea.inicio,
-      widget.tarea.fin,
+      inicio,
+      inicio.add(tarea.fin.difference(tarea.inicio)),
     );
     final estilo = AjustesInterfaz.of(context).estiloDe(ColorPastel.amarillo);
+    final progreso = 1 - tiempo.fraccion;
+    final porcentaje = (progreso * 100).round();
 
     return Semantics(
-      label: 'Temporizador. ${tiempo.texto}',
+      label: widget.conTiempo
+          ? 'Progreso de la tarea: $porcentaje por ciento. ${tiempo.texto}'
+          : 'Progreso de la tarea: $porcentaje por ciento',
       excludeSemantics: true,
       child: Container(
         padding: const EdgeInsets.all(Dimensiones.espaciadoPequeno),
@@ -77,24 +98,27 @@ class _TemporizadorTareaState extends State<TemporizadorTarea> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerLeft,
-                    child: Text(
-                      tiempo.texto,
-                      style: Theme.of(
-                        context,
-                      ).textTheme.titleLarge?.copyWith(color: estilo.texto),
+                  if (widget.conTiempo) ...[
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        tiempo.texto,
+                        style: Theme.of(
+                          context,
+                        ).textTheme.titleLarge?.copyWith(color: estilo.texto),
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 6),
+                    const SizedBox(height: 6),
+                  ],
                   ClipRRect(
                     borderRadius: BorderRadius.circular(8),
                     child: LinearProgressIndicator(
-                      value: tiempo.fraccion,
-                      minHeight: 14,
+                      value: progreso,
+                      minHeight: 24,
                       color: estilo.acento,
-                      backgroundColor: estilo.fondo,
+                      // Fondo blanco para que se vea lo que falta.
+                      backgroundColor: Colors.white,
                     ),
                   ),
                 ],

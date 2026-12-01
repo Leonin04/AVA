@@ -10,13 +10,18 @@ abstract final class Pictogramas {
   static const agenda = PictogramaArasaac(5898);
   static const perfil = PictogramaArasaac(2617);
   static const semana = PictogramaArasaac(7244);
+  static const finDeSemana = PictogramaArasaac(27329);
   static const dia = PictogramaArasaac(7022);
   static const ahora = PictogramaArasaac(13026);
   static const despues = PictogramaArasaac(13080);
   static const siguiente = PictogramaArasaac(27331);
   static const ayuda = PictogramaArasaac(12252);
-  static const empezar = PictogramaArasaac(5431);
-  static const terminar = PictogramaArasaac(5358);
+
+  /// «Estoy listo»: persona con el pulgar arriba y un reloj.
+  static const empezar = PictogramaArasaac(32820);
+
+  /// «Terminar la tarea»: persona contenta junto a su trabajo hecho.
+  static const terminar = PictogramaArasaac(32814);
   static const ver = PictogramaArasaac(2474);
   static const escuchar = PictogramaArasaac(2381);
   static const entrar = PictogramaArasaac(2742);
@@ -51,7 +56,7 @@ abstract final class Pictogramas {
   static const noche = PictogramaArasaac(7181);
 
   // Preferencias de accesibilidad.
-  static const letra = PictogramaArasaac(39235);
+  static const letra = PictogramaArasaac(34361);
   static const grande = PictogramaArasaac(4658);
   static const pequeno = PictogramaArasaac(4716);
   static const colores = PictogramaArasaac(5968);

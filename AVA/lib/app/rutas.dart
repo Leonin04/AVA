@@ -46,6 +46,7 @@ abstract final class Rutas {
   static const perfil = '/perfil';
   static const seleccionVistaAgenda = '/agenda';
   static const agendaSemanal = '/agenda/semana';
+  static const agendaFinDeSemana = '/agenda/fin-de-semana';
   static const agendaDiaria = '/agenda/dia';
   static const siguienteTarea = '/agenda/siguiente';
   static const detalleTarea = '/tarea';
@@ -90,6 +91,9 @@ abstract final class Rutas {
       (Rutas.agendaSemanal, _) => _paraEstudiante(
         (e) => PantallaAgendaSemanal(estudiante: e),
       ),
+      (Rutas.agendaFinDeSemana, _) => _paraEstudiante(
+        (e) => PantallaAgendaSemanal(estudiante: e, finDeSemana: true),
+      ),
       (Rutas.agendaDiaria, final DateTime? dia) => _paraEstudiante(
         (e) => PantallaAgendaDiaria(estudiante: e, dia: dia),
       ),
@@ -105,10 +109,8 @@ abstract final class Rutas {
       (Rutas.comedor, _) => _paraEstudiante(
         (e) => PantallaComedorEstudiante(estudiante: e),
       ),
-      (Rutas.listaComedor, final Aula aula) => _paraEstudiante(
-        (e) => aula.idEncargadoComedor == e.id
-            ? PantallaListaComedor(encargado: e, aula: aula)
-            : PantallaComedorEstudiante(estudiante: e),
+      (Rutas.listaComedor, _) => _paraEstudiante(
+        (e) => PantallaAulasComedor(encargado: e),
       ),
       (Rutas.loginGestion, _) => (_) => const PantallaLoginGestion(),
       (Rutas.recuperarContrasena, _) =>

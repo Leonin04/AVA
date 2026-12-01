@@ -21,7 +21,9 @@ import 'widgets/temporizador_tarea.dart';
 /// Detalle de una tarea (HU-06, HU-07): a la izquierda el pictograma, la
 /// hora y el estado; a la derecha la explicación, de una en una (primero
 /// qué hay que hacer y después cada paso), con botones para pasar.
-/// Abajo, el botón para empezar o terminar (HU-12).
+/// El botón para empezar o terminar (HU-12) va abajo a la derecha, como en
+/// todas las pantallas. Mientras se hace la tarea, una barra muestra en
+/// tiempo real cuánto ha pasado de su duración.
 class PantallaDetalleTarea extends StatefulWidget {
   const PantallaDetalleTarea({
     super.key,
@@ -38,6 +40,11 @@ class PantallaDetalleTarea extends StatefulWidget {
 
 class _PantallaDetalleTareaState extends State<PantallaDetalleTarea> {
   late final DetalleTareaControlador _controlador;
+
+  /// Momento en que el estudiante ha pulsado «Empezar» en esta pantalla:
+  /// la barra cuenta la duración de la tarea desde ahí, aunque empiece
+  /// antes o después de su hora.
+  DateTime? _empezadaEn;
 
   @override
   void initState() {
@@ -64,7 +71,11 @@ class _PantallaDetalleTareaState extends State<PantallaDetalleTarea> {
       pictograma: Pictogramas.empezar,
       textoConfirmar: 'Sí, empiezo',
     );
-    if (confirmado) await _controlador.empezar();
+    if (confirmado) {
+      final momento = DateTime.now();
+      final empezada = await _controlador.empezar();
+      if (empezada && mounted) setState(() => _empezadaEn = momento);
+    }
   }
 
   Future<void> _terminar() async {
@@ -140,6 +151,7 @@ class _PantallaDetalleTareaState extends State<PantallaDetalleTarea> {
           pictograma: tarea.pictograma,
           icono: Icons.event_rounded,
           color: tarea.tipo.color,
+          accion: _botonPrincipal(),
           textoVoz: [
             tarea.titulo,
             FormatoFecha.intervaloHablado(tarea.inicio, tarea.fin),
@@ -155,10 +167,15 @@ class _PantallaDetalleTareaState extends State<PantallaDetalleTarea> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    // HU-22: solo si el tutor lo ha activado y mientras se
-                    // hace la tarea.
-                    if (tarea.temporizador && _controlador.puedeTerminar) ...[
-                      TemporizadorTarea(tarea: tarea),
+                    // Mientras se hace la tarea, barra de progreso en tiempo
+                    // real; con el temporizador del tutor (HU-22), además,
+                    // el tiempo que queda.
+                    if (_controlador.puedeTerminar) ...[
+                      TemporizadorTarea(
+                        tarea: tarea,
+                        desde: _empezadaEn,
+                        conTiempo: tarea.temporizador,
+                      ),
                       const SizedBox(height: Dimensiones.espaciadoPequeno),
                     ],
                     Expanded(
@@ -201,14 +218,12 @@ class _PantallaDetalleTareaState extends State<PantallaDetalleTarea> {
                         ),
                       ),
                     ],
-                    const SizedBox(height: Dimensiones.espaciadoPequeno),
-                    SizedBox(
-                      height: Dimensiones.altoBotonGrande,
-                      child: Row(
-                        children: [
-                          Expanded(flex: 2, child: _botonPrincipal()),
-                          if (_controlador.puedeModificar) ...[
-                            const SizedBox(width: Dimensiones.espaciadoPequeno),
+                    if (_controlador.puedeModificar) ...[
+                      const SizedBox(height: Dimensiones.espaciadoPequeno),
+                      SizedBox(
+                        height: Dimensiones.objetivoTactilMinimo + 16,
+                        child: Row(
+                          children: [
                             Expanded(
                               child: BotonAccesible(
                                 texto: 'Cambiar',
@@ -231,9 +246,9 @@ class _PantallaDetalleTareaState extends State<PantallaDetalleTarea> {
                               ),
                             ),
                           ],
-                        ],
+                        ),
                       ),
-                    ),
+                    ],
                   ],
                 ),
               ),

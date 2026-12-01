@@ -28,4 +28,12 @@ abstract interface class RepositorioComedor {
 
   /// Cambios de la dieta de un estudiante, del más reciente al más antiguo.
   Future<List<CambioDieta>> cambiosDieta(String idEstudiante);
+
+  /// Estudiante encargado del comedor de todo el centro (HU-23), o `null`
+  /// si no hay. Es uno para todas las clases: pasa la lista de cada una.
+  Future<String?> encargado();
+
+  /// Nombra al encargado del comedor, o lo quita si [idEstudiante] es
+  /// `null`.
+  Future<void> guardarEncargado(String? idEstudiante);
 }
