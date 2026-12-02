@@ -2,7 +2,7 @@
 
 Estructura y código fuente del proyecto Flutter desarrollado para el **Colegio de Educación Especial (CEE) Fundación Purísima Concepción** de Granada, dentro del marco de las asignaturas **Dirección y Gestión de Proyectos (DGP)** y **Metodologías de Desarrollo Ágil (MDA)** (Curso 2026–2027, UGR).
 
-> **Estado actual:** **Iteración 1 Completada con éxito**. Prototipo funcional validado, integrado con Cloud Firebase (Authentication, Firestore v2, Cloud Storage) y con **92 pruebas automáticas superadas**. Se han completado los **37 Puntos de Historia (SP)** comprometidos en el Product Backlog.
+> **Estado actual:** **Iteración 2 implementada**. Sobre la iteración 1 (37 puntos de historia, 17 historias) se han añadido el comedor, el seguimiento del tutor, el historial, los avisos, las tareas paso a paso con temporizador, la repetición semanal y la desactivación de cuentas (HU-13, HU-14 y HU-20 a HU-29), y se han corregido T-60 y T-81. Tras la prueba con alumnos del centro se ajustó la interfaz con el feedback del cliente. **138 pruebas automáticas superadas.** El detalle, con la prueba que comprueba cada cambio, está en [`ITERACION_2.md`](ITERACION_2.md).
 
 ---
 
@@ -90,9 +90,23 @@ En la **Iteración 1** se han completado los **37 puntos de historia** distribui
 
 ---
 
+## 🗺 Iteración 2
+
+| Módulo (`lib/features/`) | Historias | Qué hace |
+|---|---|---|
+| **`autenticacion/`** | HU-13 | Desactivar y reactivar cuentas sin borrar datos. |
+| **`tareas/`** | HU-14, HU-20, HU-21, HU-22 | Repetición semanal (también desde la tarea del alumno), un paso cada vez con su imagen y confirmación, temporizador y barra de progreso. |
+| **`comedor/`** (nuevo) | HU-23, HU-24, HU-25 | El alumno marca los días que come; un encargado para todo el centro pasa la lista de cada clase; dietas protegidas y listado para cocina. |
+| **`seguimiento/`** (nuevo) | HU-26, HU-27, HU-29 | Progreso de hoy de cada alumno, confirmación de tareas por el tutor, historial de cambios y alertas de tareas sin empezar o sin terminar. |
+| **`avisos/`** (nuevo) | HU-28 | Aviso previo a cada tarea, en pantalla y en voz. |
+
+**Cambios tras la prueba con alumnos (feedback del cliente):** «Ayuda» arriba en el centro y el botón para seguir siempre abajo a la derecha; «Mi perfil» con un submenú por apartado y sin modo oscuro; alto contraste y evitar toques dobles solo para el profesor; semana desde hoy, un día por fila, con «Semana» y «Fin de semana» por separado; barra de progreso al empezar; pictogramas más claros; logo e icono nuevos. Ver [`ITERACION_2.md`](ITERACION_2.md).
+
+---
+
 ## 🧪 Pruebas Automáticas y Verificación de Accesibilidad
 
-El código está respaldado por **92 pruebas automáticas** ejecutadas con `flutter test`:
+El código está respaldado por **138 pruebas automáticas** ejecutadas con `flutter test` (92 al cierre de la iteración 1):
 
 1. **Pruebas de modelos y lógica de dominio:**
    - Inmutabilidad y clonado (`copyWith`) de entidades `Usuario`, `Estudiante`, `Tarea`, `Paso`, `Aula` y `RegistroActividad`.
@@ -111,14 +125,14 @@ El código está respaldado por **92 pruebas automáticas** ejecutadas con `flut
 
 ---
 
-## 🔌 Modularidad: Preparación para Iteraciones 2 y 3
+## 🔌 Modularidad: Preparación para las iteraciones siguientes
 
 Gracias al patrón **Feature-First** y al desacoplamiento por repositorios abstractos:
 - `lib/features/agenda/` interactúa únicamente con interfaces de dominio.
 - El código de la **Iteración 1** permanece cerrado a modificaciones regresivas.
 
 ### Plan para los siguientes Sprints:
-1. **Iteración 2:**
+1. **Iteración 2 (hecha, ver arriba):**
    - Creación de `lib/features/comedor/` (HU-23 a HU-25: registro de comensales, dietas especiales y listado de cocina).
    - Creación de `lib/features/seguimiento/` (HU-26, HU-27, HU-29: monitorización en tiempo real y alertas para el profesorado).
    - Incorporación de temporizadores visuales y avisos previos ampliando `lib/features/tareas/` (HU-13, HU-14, HU-20 a HU-22, HU-28).
