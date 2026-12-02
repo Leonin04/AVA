@@ -26,11 +26,19 @@ abstract final class ConversionFirestore {
     TamanoTexto.muyGrande: 33.0,
   };
 
-  static MetodoAcceso metodoDesde(String? metodoLogin) => switch (metodoLogin) {
-    'pictograma' => const AccesoConPictogramas(),
-    'contrasena' => const AccesoConContrasena(),
-    _ => const AccesoConPin(),
-  };
+  static MetodoAcceso metodoDesde(String? metodoLogin, {int? longitudClave}) =>
+      switch (metodoLogin) {
+        'pictograma' => AccesoConPictogramas(
+          longitudClave:
+              longitudClave != null &&
+                  longitudClave >= AccesoConPictogramas.longitudMinima &&
+                  longitudClave <= AccesoConPictogramas.longitudMaxima
+              ? longitudClave
+              : null,
+        ),
+        'contrasena' => const AccesoConContrasena(),
+        _ => const AccesoConPin(),
+      };
 
   static bd.MetodoLogin metodoA(MetodoAcceso metodo) => switch (metodo) {
     AccesoConPictogramas() => bd.MetodoLogin.pictograma,
@@ -45,7 +53,10 @@ abstract final class ConversionFirestore {
       nombre: d['nombre'] as String? ?? '',
       usuario: d['usuario'] as String? ?? '',
       idAula: d['aulaId'] as String?,
-      metodoAcceso: metodoDesde(d['metodoLogin'] as String?),
+      metodoAcceso: metodoDesde(
+        d['metodoLogin'] as String?,
+        longitudClave: d['longitudClave'] as int?,
+      ),
       pictogramasAcceso: PictogramaClave.mapaDesde(d['pictogramasAcceso']),
       lugarResidencia: d['lugarResidencia'] as String? ?? '',
       avatar: RecursoVisual.desdeUrl(d['fotoUrl'] as String?),

@@ -57,7 +57,10 @@ class RepositorioEstudiantesFirebase implements RepositorioEstudiantes {
             nombre: a.nombre,
             usuario: a.usuario,
             idAula: a.aulaId,
-            metodoAcceso: ConversionFirestore.metodoDesde(a.metodoLogin.name),
+            metodoAcceso: ConversionFirestore.metodoDesde(
+              a.metodoLogin.name,
+              longitudClave: a.longitudClave,
+            ),
             pictogramasAcceso: a.pictogramasAcceso,
             avatar: RecursoVisual.desdeUrl(a.fotoUrl),
             color: ColorPastel.paraIndice(i),

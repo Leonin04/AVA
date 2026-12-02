@@ -15,6 +15,7 @@ class Acceso {
   final String fotoUrl; // foto o avatar
   final String? aulaId;
   final MetodoLogin metodoLogin;
+  final int? longitudClave;
   final Map<PictogramaClave, PictogramaPersonalizado> pictogramasAcceso;
   final String usuario; // para construir su correo interno
   final EstadoCuenta estado; // HU-13: los desactivados no salen en la tableta
@@ -25,6 +26,7 @@ class Acceso {
     this.fotoUrl = '',
     this.aulaId,
     this.metodoLogin = MetodoLogin.pin,
+    this.longitudClave,
     this.pictogramasAcceso = const {},
     required this.usuario,
     this.estado = EstadoCuenta.activa,
@@ -51,6 +53,7 @@ class Acceso {
       metodoLogin: MetodoLogin.values.byName(
         d['metodoLogin'] as String? ?? 'pin',
       ),
+      longitudClave: d['longitudClave'] as int?,
       pictogramasAcceso: PictogramaClave.mapaDesde(d['pictogramasAcceso']),
       usuario: d['usuario'] as String? ?? '',
       estado: EstadoCuenta.desde(d['estado']),
@@ -62,6 +65,7 @@ class Acceso {
     'fotoUrl': fotoUrl,
     'aulaId': aulaId,
     'metodoLogin': metodoLogin.name,
+    if (longitudClave != null) 'longitudClave': longitudClave,
     'pictogramasAcceso': PictogramaClave.mapaA(pictogramasAcceso),
     'usuario': usuario,
   };

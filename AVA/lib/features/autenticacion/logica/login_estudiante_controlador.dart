@@ -23,6 +23,8 @@ class LoginEstudianteControlador extends ChangeNotifier {
   final List<PictogramaClave> _pictogramas = [];
   String _digitos = '';
   bool _comprobando = false;
+  bool _comprobandoSilencioso = false;
+  Future<bool>? _comprobacionEnCurso;
   String? _mensajeError;
   Estudiante? _perfil;
 
@@ -60,6 +62,10 @@ class LoginEstudianteControlador extends ChangeNotifier {
       _pictogramas.length >= AccesoConPictogramas.longitudMinima;
 
   Future<bool> comprobarContrasena(String contrasena) async {
+    if (_comprobacionEnCurso case final enCurso?) {
+      await enCurso;
+      if (_perfil != null) return true;
+    }
     if (contrasena.isEmpty) {
       _mensajeError = 'Escribe tu contraseña.';
       notifyListeners();
@@ -68,9 +74,24 @@ class LoginEstudianteControlador extends ChangeNotifier {
     return _comprobar(ClaveContrasena(contrasena));
   }
 
+  /// Comprueba la contraseña en silencio mientras el alumno escribe: si es
+  /// correcta entra sin pulsar «Entrar»; si aún no coincide, no borra el
+  /// campo ni muestra error.
+  Future<bool> intentarContrasena(String contrasena) async {
+    if (contrasena.length < 4 || _comprobando || _comprobandoSilencioso) {
+      return false;
+    }
+    return _comprobar(
+      ClaveContrasena(contrasena),
+      silencioso: true,
+      bloquearUi: false,
+    );
+  }
+
   /// Añade un pictograma. Si se sabe cuántos tiene la clave, al rellenar el
   /// último hueco se comprueba automáticamente; si no es correcta, los
-  /// huecos se vacían.
+  /// huecos se vacían. Si no se conoce la longitud, prueba en silencio a
+  /// partir del mínimo y entra automáticamente en cuanto coincide.
   ///
   /// Devuelve `true` solo cuando la clave completa es correcta.
   Future<bool> anadirPictograma(PictogramaClave pictograma) async {
@@ -83,8 +104,20 @@ class LoginEstudianteControlador extends ChangeNotifier {
     _mensajeError = null;
     notifyListeners();
 
-    if (necesitaConfirmar || _pictogramas.length < longitudClave) return false;
-    return confirmarPictogramas();
+    if (!necesitaConfirmar) {
+      if (_pictogramas.length < longitudClave) return false;
+      return confirmarPictogramas();
+    }
+    if (_pictogramas.length < AccesoConPictogramas.longitudMinima) {
+      return false;
+    }
+    if (_pictogramas.length == AccesoConPictogramas.longitudMaxima) {
+      return confirmarPictogramas();
+    }
+    return _comprobar(
+      ClavePictogramas(List.of(_pictogramas)),
+      silencioso: true,
+    );
   }
 
   /// Comprueba los pictogramas pulsados.
@@ -124,29 +157,49 @@ class LoginEstudianteControlador extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<bool> _comprobar(ClaveAcceso clave) async {
-    if (_comprobando) return false;
+  Future<bool> _comprobar(
+    ClaveAcceso clave, {
+    bool silencioso = false,
+    bool bloquearUi = true,
+  }) async {
+    if (_comprobando || _comprobandoSilencioso) return false;
 
-    _comprobando = true;
-    _mensajeError = null;
-    notifyListeners();
-
-    try {
-      _perfil = await _repositorio.entrarEstudiante(
-        estudiante: estudiante,
-        clave: clave,
-      );
-      if (_perfil == null) _mensajeError = mensajeIncorrecto;
-      return _perfil != null;
-    } on ErrorConMensaje catch (error) {
-      _mensajeError = error.mensaje;
-      return false;
-    } on Exception {
-      _mensajeError = 'No se ha podido comprobar. Prueba otra vez.';
-      return false;
-    } finally {
-      _comprobando = false;
+    if (bloquearUi) {
+      _comprobando = true;
+      _mensajeError = null;
       notifyListeners();
+    } else {
+      _comprobandoSilencioso = true;
     }
+
+    Future<bool> ejecutar() async {
+      try {
+        _perfil = await _repositorio.entrarEstudiante(
+          estudiante: estudiante,
+          clave: clave,
+        );
+        if (_perfil == null && !silencioso) {
+          _mensajeError = mensajeIncorrecto;
+        }
+        return _perfil != null;
+      } on ErrorConMensaje catch (error) {
+        if (!silencioso) _mensajeError = error.mensaje;
+        return false;
+      } on Exception {
+        if (!silencioso) {
+          _mensajeError = 'No se ha podido comprobar. Prueba otra vez.';
+        }
+        return false;
+      } finally {
+        _comprobando = false;
+        _comprobandoSilencioso = false;
+        _comprobacionEnCurso = null;
+        if (bloquearUi || _perfil != null) notifyListeners();
+      }
+    }
+
+    final intento = ejecutar();
+    _comprobacionEnCurso = intento;
+    return await intento;
   }
 }

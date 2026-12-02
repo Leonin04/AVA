@@ -93,15 +93,19 @@ class RepositorioCuentasFirebase implements RepositorioCuentas {
         ),
         RepositorioAutenticacionFirebase.entradaDe(clave),
       );
-      if (pictogramasAcceso.isNotEmpty) {
-        final mapa = PictogramaClave.mapaA(pictogramasAcceso);
+      final extras = <String, Object?>{
+        if (pictogramasAcceso.isNotEmpty)
+          'pictogramasAcceso': PictogramaClave.mapaA(pictogramasAcceso),
+        if (clave is ClavePictogramas) 'longitudClave': clave.secuencia.length,
+      };
+      if (extras.isNotEmpty) {
         final batch = _db.batch();
-        batch.update(_db.collection('estudiantes').doc(uid), {
-          'pictogramasAcceso': mapa,
-        });
-        batch.set(_db.collection('acceso').doc(uid), {
-          'pictogramasAcceso': mapa,
-        }, SetOptions(merge: true));
+        batch.update(_db.collection('estudiantes').doc(uid), extras);
+        batch.set(
+          _db.collection('acceso').doc(uid),
+          extras,
+          SetOptions(merge: true),
+        );
         await batch.commit();
       }
       return uid;

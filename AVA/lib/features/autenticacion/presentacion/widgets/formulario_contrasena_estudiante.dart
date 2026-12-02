@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../../../core/constantes/dimensiones.dart';
@@ -26,18 +28,52 @@ class FormularioContrasenaEstudiante extends StatefulWidget {
 class _FormularioContrasenaEstudianteState
     extends State<FormularioContrasenaEstudiante> {
   final _contrasena = TextEditingController();
+  Timer? _temporizador;
   bool _visible = false;
 
   @override
   void dispose() {
+    _temporizador?.cancel();
     _contrasena.dispose();
     super.dispose();
   }
 
+  void _alEscribir(String valor) {
+    _temporizador?.cancel();
+    if (valor.length >= 4) {
+      _temporizador = Timer(
+        const Duration(milliseconds: 700),
+        _intentarAutomatico,
+      );
+    }
+  }
+
+  Future<void> _intentarAutomatico() async {
+    if (!mounted) return;
+    final texto = _contrasena.text;
+    if (texto.length < 4) return;
+    final correcto = await widget.controlador.intentarContrasena(texto);
+    if (!mounted) return;
+    if (correcto) {
+      widget.alAcceder();
+      return;
+    }
+    if (_contrasena.text != texto &&
+        _contrasena.text.length >= 4 &&
+        _temporizador?.isActive != true) {
+      _temporizador = Timer(
+        const Duration(milliseconds: 700),
+        _intentarAutomatico,
+      );
+    }
+  }
+
   Future<void> _enviar() async {
+    _temporizador?.cancel();
     final correcto = await widget.controlador.comprobarContrasena(
       _contrasena.text,
     );
+    if (!mounted) return;
     if (correcto) {
       widget.alAcceder();
     } else {
@@ -66,6 +102,7 @@ class _FormularioContrasenaEstudianteState
                   obscureText: !_visible,
                   enabled: !comprobando,
                   textInputAction: TextInputAction.done,
+                  onChanged: _alEscribir,
                   onSubmitted: (_) => _enviar(),
                   style: Theme.of(context).textTheme.headlineSmall,
                   decoration: InputDecoration(
