@@ -34,6 +34,7 @@ class TecladoPictogramas extends StatelessWidget {
       listenable: controlador,
       builder: (context, _) {
         final bloqueado = controlador.comprobando;
+        final personalizados = controlador.estudiante.pictogramasAcceso;
 
         return Column(
           children: [
@@ -44,8 +45,8 @@ class TecladoPictogramas extends StatelessWidget {
                 anchoMinimoCelda: 150,
                 altoMinimoCelda: 140,
                 constructor: (context, pictograma) => BotonAccesible(
-                  texto: pictograma.nombre,
-                  pictograma: pictograma.pictograma,
+                  texto: pictograma.nombrePara(personalizados),
+                  pictograma: pictograma.pictogramaPara(personalizados),
                   icono: Icons.image_rounded,
                   color: pictograma.color,
                   alPulsar: bloqueado ? null : () => _pulsar(pictograma),

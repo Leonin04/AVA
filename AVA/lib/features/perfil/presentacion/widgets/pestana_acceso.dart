@@ -4,7 +4,10 @@ import '../../../../core/constantes/dimensiones.dart';
 import '../../../../core/utilidades/controlador_carga.dart';
 import '../../../../core/widgets/pantalla_gestion.dart';
 import '../../../autenticacion/dominio/clave_acceso.dart';
+import '../../../autenticacion/dominio/metodo_acceso.dart';
+import '../../../autenticacion/dominio/pictograma_clave.dart';
 import '../../../autenticacion/presentacion/widgets/editor_clave.dart';
+import '../../../autenticacion/presentacion/widgets/editor_pictogramas_acceso.dart';
 import '../../logica/ficha_estudiante_controlador.dart';
 
 /// Método de acceso del alumno y su clave (HU-09).
@@ -20,6 +23,25 @@ class PestanaAcceso extends StatefulWidget {
 class _PestanaAccesoState extends State<PestanaAcceso> {
   ClaveAcceso? _clave;
   bool _guardando = false;
+  late Map<PictogramaClave, PictogramaPersonalizado> _pictogramasAcceso = Map.of(
+    widget.controlador.datos!.pictogramasAcceso,
+  );
+  bool _guardandoPictogramas = false;
+
+  Future<void> _guardarPictogramas() async {
+    final avisos = ScaffoldMessenger.of(context);
+    setState(() => _guardandoPictogramas = true);
+    try {
+      await widget.controlador.guardarPictogramasAcceso(_pictogramasAcceso);
+      avisos.showSnackBar(
+        const SnackBar(content: Text('Pictogramas de acceso guardados.')),
+      );
+    } on ErrorConMensaje catch (error) {
+      avisos.showSnackBar(SnackBar(content: Text(error.mensaje)));
+    } finally {
+      if (mounted) setState(() => _guardandoPictogramas = false);
+    }
+  }
 
   Future<void> _guardar() async {
     final clave = _clave;
@@ -51,6 +73,30 @@ class _PestanaAccesoState extends State<PestanaAcceso> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (estudiante.metodoAcceso is AccesoConPictogramas) ...[
+            const TituloSeccion(
+              'Pictogramas de inicio de sesión',
+              descripcion:
+                  'Cambia cualquiera de los 6 dibujos que ve el alumno al '
+                  'entrar por otro de ARASAAC. Su orden secreto se mantiene '
+                  'igual.',
+            ),
+            EditorPictogramasAcceso(
+              pictogramas: _pictogramasAcceso,
+              alCambiar: (p) => setState(() => _pictogramasAcceso = p),
+            ),
+            const SizedBox(height: Dimensiones.espaciado),
+            Align(
+              alignment: Alignment.centerRight,
+              child: FilledButton.icon(
+                onPressed: _guardandoPictogramas ? null : _guardarPictogramas,
+                icon: const Icon(Icons.save_rounded),
+                label: const Text('Guardar pictogramas'),
+              ),
+            ),
+            const SizedBox(height: Dimensiones.espaciado),
+            const Divider(),
+          ],
           TituloSeccion(
             'Método actual: ${estudiante.metodoAcceso.nombre}',
             descripcion:
@@ -59,6 +105,7 @@ class _PestanaAccesoState extends State<PestanaAcceso> {
           ),
           EditorClave(
             metodoInicial: estudiante.metodoAcceso,
+            pictogramasAcceso: _pictogramasAcceso,
             alCambiar: (clave) => _clave = clave,
           ),
           const SizedBox(height: Dimensiones.espaciado),

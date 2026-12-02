@@ -10,6 +10,16 @@ import '../servicios/servicio_arasaac.dart';
 import 'atribucion_arasaac.dart';
 import 'pictograma.dart';
 
+/// Abre el buscador de ARASAAC y devuelve el resultado elegido (pictograma
+/// y palabra), o `null` si se cierra sin elegir.
+Future<ResultadoArasaac?> mostrarBuscadorArasaac(
+  BuildContext context, {
+  String textoInicial = '',
+}) => showDialog<ResultadoArasaac>(
+  context: context,
+  builder: (_) => _BuscadorArasaac(textoInicial: textoInicial),
+);
+
 /// Elección de la imagen de apoyo: un pictograma de ARASAAC o una foto
 /// propia (HU-06, HU-15, HU-19).
 class SelectorRecursoVisual extends StatelessWidget {
@@ -25,11 +35,11 @@ class SelectorRecursoVisual extends StatelessWidget {
   final String textoBusquedaInicial;
 
   Future<void> _buscar(BuildContext context) async {
-    final elegido = await showDialog<PictogramaArasaac>(
-      context: context,
-      builder: (_) => _BuscadorArasaac(textoInicial: textoBusquedaInicial),
+    final elegido = await mostrarBuscadorArasaac(
+      context,
+      textoInicial: textoBusquedaInicial,
     );
-    if (elegido != null) alCambiar(elegido);
+    if (elegido != null) alCambiar(elegido.pictograma);
   }
 
   Future<void> _subirFoto(BuildContext context) async {
@@ -218,9 +228,7 @@ class _BuscadorArasaacState extends State<_BuscadorArasaac> {
                           return Card(
                             clipBehavior: Clip.antiAlias,
                             child: InkWell(
-                              onTap: () => Navigator.of(
-                                context,
-                              ).pop(resultado.pictograma),
+                              onTap: () => Navigator.of(context).pop(resultado),
                               child: Padding(
                                 padding: const EdgeInsets.all(8),
                                 child: Column(

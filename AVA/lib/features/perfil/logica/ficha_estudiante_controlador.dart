@@ -1,6 +1,7 @@
 import '../../../core/utilidades/controlador_carga.dart';
 import '../../autenticacion/dominio/clave_acceso.dart';
 import '../../autenticacion/dominio/cuenta.dart';
+import '../../autenticacion/dominio/pictograma_clave.dart';
 import '../../autenticacion/dominio/repositorio_autenticacion.dart';
 import '../../autenticacion/logica/permisos.dart';
 import '../../aulas/dominio/ficha_aula.dart';
@@ -88,6 +89,15 @@ class FichaEstudianteControlador extends ControladorCarga<Estudiante> {
     _comprobarPermiso(actual);
     await _autenticacion.guardarClave(actual.id, clave);
     await guardarPerfil(actual.copyWith(metodoAcceso: clave.metodo));
+  }
+
+  /// Guarda los pictogramas personalizados de inicio de sesión (ARASAAC).
+  Future<void> guardarPictogramasAcceso(
+    Map<PictogramaClave, PictogramaPersonalizado> pictogramas,
+  ) async {
+    final actual = datos;
+    if (actual == null) return;
+    await guardarPerfil(actual.copyWith(pictogramasAcceso: pictogramas));
   }
 
   void _comprobarPermiso(Estudiante estudiante) {

@@ -5,6 +5,7 @@ import '../../../core/constantes/paleta.dart';
 import '../../../core/modelos/recurso_visual.dart';
 import '../../agenda/dominio/vista_agenda.dart';
 import '../../autenticacion/dominio/metodo_acceso.dart';
+import '../../autenticacion/dominio/pictograma_clave.dart';
 import 'estudiante.dart' as bd;
 import 'perfil_estudiante.dart';
 import 'preferencias_accesibilidad.dart';
@@ -45,6 +46,7 @@ abstract final class ConversionFirestore {
       usuario: d['usuario'] as String? ?? '',
       idAula: d['aulaId'] as String?,
       metodoAcceso: metodoDesde(d['metodoLogin'] as String?),
+      pictogramasAcceso: PictogramaClave.mapaDesde(d['pictogramasAcceso']),
       lugarResidencia: d['lugarResidencia'] as String? ?? '',
       avatar: RecursoVisual.desdeUrl(d['fotoUrl'] as String?),
       color: d['color'] == null

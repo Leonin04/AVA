@@ -10,6 +10,7 @@ import '../../perfil/dominio/preferencias.dart' as bd;
 import '../../perfil/dominio/preferencias_accesibilidad.dart';
 import 'clave_acceso.dart';
 import 'cuenta.dart';
+import 'pictograma_clave.dart';
 import 'repositorio_autenticacion_firebase.dart';
 import 'repositorio_cuentas.dart';
 import 'rol.dart';
@@ -56,6 +57,7 @@ class RepositorioCuentasFirebase implements RepositorioCuentas {
     Cuenta cuenta,
     ClaveAcceso clave, {
     String? idAula,
+    Map<PictogramaClave, PictogramaPersonalizado> pictogramasAcceso = const {},
   }) async {
     try {
       if (cuenta.rol != Rol.estudiante) {
@@ -79,7 +81,7 @@ class RepositorioCuentasFirebase implements RepositorioCuentas {
       final preferencias = ConversionFirestore.preferenciasA(
         const PreferenciasAccesibilidad(),
       );
-      return await _auth.crearCuentaEstudiante(
+      final uid = await _auth.crearCuentaEstudiante(
         bd.Estudiante(
           id: '',
           nombre: cuenta.nombre,
@@ -91,6 +93,18 @@ class RepositorioCuentasFirebase implements RepositorioCuentas {
         ),
         RepositorioAutenticacionFirebase.entradaDe(clave),
       );
+      if (pictogramasAcceso.isNotEmpty) {
+        final mapa = PictogramaClave.mapaA(pictogramasAcceso);
+        final batch = _db.batch();
+        batch.update(_db.collection('estudiantes').doc(uid), {
+          'pictogramasAcceso': mapa,
+        });
+        batch.set(_db.collection('acceso').doc(uid), {
+          'pictogramasAcceso': mapa,
+        }, SetOptions(merge: true));
+        await batch.commit();
+      }
+      return uid;
     } on ErrorAcceso catch (error) {
       if (error.mensaje.startsWith('Ya existe')) {
         throw CuentaDuplicada(cuenta.email ?? cuenta.usuario ?? cuenta.id);

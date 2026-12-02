@@ -1,3 +1,4 @@
+import 'package:ava/core/modelos/recurso_visual.dart';
 import 'package:ava/core/servicios/almacen_simulado.dart';
 import 'package:ava/core/utilidades/controlador_carga.dart';
 import 'package:ava/features/autenticacion/dominio/clave_acceso.dart';
@@ -12,7 +13,10 @@ import 'package:ava/features/autenticacion/logica/login_gestion_controlador.dart
 import 'package:ava/features/autenticacion/logica/permisos.dart';
 import 'package:ava/features/autenticacion/logica/recuperacion_controlador.dart';
 import 'package:ava/features/aulas/dominio/repositorio_aulas_simulado.dart';
+import 'package:ava/features/perfil/dominio/conversion_firestore.dart';
+import 'package:ava/features/perfil/dominio/perfil_estudiante.dart';
 import 'package:ava/features/perfil/dominio/repositorio_estudiantes_simulado.dart';
+import 'package:ava/features/perfil/logica/ficha_estudiante_controlador.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../ayudas_prueba.dart';
@@ -267,6 +271,114 @@ void _pruebasDesactivacion() {
       );
       expect(error, isNotNull);
       expect((await cuentas.obtener('admin'))!.activa, isTrue);
+    });
+  });
+
+  group('HU-09: pictogramas personalizados de acceso', () {
+    test('serializa y resuelve nombre y pictograma personalizados', () {
+      const gato = PictogramaPersonalizado(nombre: 'Gato', idArasaac: 7114);
+      final mapa = PictogramaClave.mapaA({PictogramaClave.perro: gato});
+      final leido = PictogramaClave.mapaDesde({
+        ...mapa,
+        'inexistente': {'nombre': 'X', 'idArasaac': 1},
+        'sol': {'nombre': '', 'idArasaac': 2},
+      });
+
+      expect(leido, {PictogramaClave.perro: gato});
+      expect(PictogramaClave.perro.nombrePara(leido), 'Gato');
+      expect(
+        PictogramaClave.perro.pictogramaPara(leido),
+        const PictogramaArasaac(7114),
+      );
+      expect(PictogramaClave.casa.nombrePara(leido), 'Casa');
+
+      final desdeFirestore = ConversionFirestore.estudianteDesde('e99', {
+        'nombre': 'Prueba',
+        'usuario': 'prueba',
+        'metodoLogin': 'pictograma',
+        'pictogramasAcceso': mapa,
+      });
+      expect(desdeFirestore.pictogramasAcceso, {PictogramaClave.perro: gato});
+      expect(
+        Estudiante.fromMap('e99', desdeFirestore.toMap()).pictogramasAcceso,
+        {PictogramaClave.perro: gato},
+      );
+    });
+
+    test('el tutor guarda los pictogramas de acceso desde la ficha', () async {
+      final almacen = almacenDePrueba();
+      final estudiantes = RepositorioEstudiantesSimulado(almacen);
+      final ficha = FichaEstudianteControlador(
+        estudiantes: estudiantes,
+        aulas: RepositorioAulasSimulado(almacen),
+        autenticacion: RepositorioAutenticacionSimulado(almacen),
+        cuenta: const Cuenta(id: 'javier', nombre: 'Javier', rol: Rol.tutor),
+        idEstudiante: 'e01',
+      );
+      await ficha.cargar();
+
+      const personalizado = {
+        PictogramaClave.sol: PictogramaPersonalizado(
+          nombre: 'Luna',
+          idArasaac: 7148,
+        ),
+      };
+      await ficha.guardarPictogramasAcceso(personalizado);
+
+      final guardado = await estudiantes.obtener('e01');
+      expect(guardado?.pictogramasAcceso, personalizado);
+    });
+
+    test('administración crea y edita pictogramas de acceso', () async {
+      final almacen = almacenDePrueba();
+      final estudiantes = RepositorioEstudiantesSimulado(almacen);
+      final gestion = GestionCuentasControlador(
+        cuentas: RepositorioCuentasSimulado(almacen),
+        autenticacion: RepositorioAutenticacionSimulado(almacen),
+        estudiantes: estudiantes,
+        aulas: RepositorioAulasSimulado(almacen),
+      );
+
+      const iniciales = {
+        PictogramaClave.flor: PictogramaPersonalizado(
+          nombre: 'Árbol',
+          idArasaac: 3057,
+        ),
+      };
+      final errorCrear = await gestion.crear(
+        cuenta: const Cuenta(
+          id: 'nuevo',
+          nombre: 'Nuevo',
+          rol: Rol.estudiante,
+          usuario: 'nuevo',
+        ),
+        clave: const ClavePictogramas([
+          PictogramaClave.sol,
+          PictogramaClave.flor,
+          PictogramaClave.casa,
+        ]),
+        pictogramasAcceso: iniciales,
+      );
+      expect(errorCrear, isNull);
+      expect((await estudiantes.obtener('nuevo'))?.pictogramasAcceso, iniciales);
+
+      const editados = {
+        PictogramaClave.coche: PictogramaPersonalizado(
+          nombre: 'Tren',
+          idArasaac: 2594,
+        ),
+      };
+      final errorEditar = await gestion.actualizar(
+        const Cuenta(
+          id: 'nuevo',
+          nombre: 'Nuevo',
+          rol: Rol.estudiante,
+          usuario: 'nuevo',
+        ),
+        pictogramasAcceso: editados,
+      );
+      expect(errorEditar, isNull);
+      expect((await estudiantes.obtener('nuevo'))?.pictogramasAcceso, editados);
     });
   });
 }
