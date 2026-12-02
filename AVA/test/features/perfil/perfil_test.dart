@@ -16,6 +16,8 @@ import 'package:ava/features/perfil/dominio/preferencias_accesibilidad.dart';
 import 'package:ava/features/perfil/dominio/repositorio_estudiantes_simulado.dart';
 import 'package:ava/features/perfil/logica/ficha_estudiante_controlador.dart';
 import 'package:ava/features/perfil/logica/preferencias_controlador.dart';
+import 'package:ava/features/perfil/presentacion/opciones_preferencias.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../ayudas_prueba.dart';
@@ -199,6 +201,33 @@ void main() {
         () => otra.guardarPerfil(ficha.datos!.copyWith(idAula: '2A')),
         throwsA(isA<ErrorConMensaje>()),
       );
+    });
+
+    test('cada tamaño de letra tiene un pictograma distinto en escala', () {
+      final opciones = OpcionPreferencia.de(GrupoPreferencias.letra);
+      expect(
+        opciones.map((o) => o.pictograma).toList(),
+        [Pictogramas.pequeno, Pictogramas.mediano, Pictogramas.grande],
+      );
+    });
+
+    test('las opciones de voz cambian de icono cuando están en No', () {
+      final opciones = OpcionPreferencia.de(GrupoPreferencias.voz);
+      const todoSi = PreferenciasAccesibilidad(
+        leerEnVoz: true,
+        botonEscuchar: true,
+      );
+      const todoNo = PreferenciasAccesibilidad(
+        leerEnVoz: false,
+        botonEscuchar: false,
+      );
+
+      for (final opcion in opciones) {
+        expect(opcion.pictogramaPara(todoSi), Pictogramas.escuchar);
+        expect(opcion.pictogramaPara(todoNo), Pictogramas.silencio);
+        expect(opcion.iconoPara(todoNo), Icons.volume_off_rounded);
+        expect(opcion.iconoPara(todoSi), isNot(Icons.volume_off_rounded));
+      }
     });
   });
 

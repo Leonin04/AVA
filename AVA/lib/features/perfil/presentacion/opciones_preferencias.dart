@@ -60,6 +60,8 @@ class OpcionPreferencia {
     required this.activa,
     required this.aplicar,
     this.pictograma,
+    this.iconoInactivo,
+    this.pictogramaInactivo,
     this.esInterruptor = true,
   });
 
@@ -67,6 +69,8 @@ class OpcionPreferencia {
   final String texto;
   final IconData icono;
   final RecursoVisual? pictograma;
+  final IconData? iconoInactivo;
+  final RecursoVisual? pictogramaInactivo;
 
   /// Cada opción tiene su propio color dentro de su apartado.
   final ColorPastel color;
@@ -81,6 +85,16 @@ class OpcionPreferencia {
   /// varias (tamaño, color).
   final bool esInterruptor;
 
+  /// Icono acorde al estado actual del interruptor.
+  IconData iconoPara(PreferenciasAccesibilidad p) =>
+      esInterruptor && !activa(p) ? (iconoInactivo ?? icono) : icono;
+
+  /// Pictograma acorde al estado actual del interruptor.
+  RecursoVisual? pictogramaPara(PreferenciasAccesibilidad p) =>
+      esInterruptor && !activa(p)
+          ? (pictogramaInactivo ?? pictograma)
+          : pictograma;
+
   /// Texto del estado, para no depender solo del borde o del color.
   String estado(PreferenciasAccesibilidad p) =>
       esInterruptor ? (activa(p) ? 'Sí' : 'No') : (activa(p) ? 'Elegido' : '');
@@ -89,6 +103,12 @@ class OpcionPreferencia {
     TamanoTexto.normal: ColorPastel.amarillo,
     TamanoTexto.grande: ColorPastel.melocoton,
     TamanoTexto.muyGrande: ColorPastel.lima,
+  };
+
+  static const _pictogramasLetra = {
+    TamanoTexto.normal: Pictogramas.pequeno,
+    TamanoTexto.grande: Pictogramas.mediano,
+    TamanoTexto.muyGrande: Pictogramas.grande,
   };
 
   /// Opciones de un apartado.
@@ -101,9 +121,7 @@ class OpcionPreferencia {
         grupo: GrupoPreferencias.letra,
         texto: tamano.nombre,
         icono: Icons.format_size_rounded,
-        pictograma: tamano == TamanoTexto.normal
-            ? Pictogramas.pequeno
-            : Pictogramas.grande,
+        pictograma: _pictogramasLetra[tamano],
         color: _coloresLetra[tamano]!,
         esInterruptor: false,
         activa: (p) => p.tamanoTexto == tamano,
@@ -142,7 +160,9 @@ class OpcionPreferencia {
       grupo: GrupoPreferencias.voz,
       texto: 'Leer en voz alta',
       icono: Icons.volume_up_rounded,
+      iconoInactivo: Icons.volume_off_rounded,
       pictograma: Pictogramas.escuchar,
+      pictogramaInactivo: Pictogramas.silencio,
       color: ColorPastel.rosa,
       activa: (p) => p.leerEnVoz,
       aplicar: (p) => p.copyWith(leerEnVoz: !p.leerEnVoz),
@@ -151,7 +171,9 @@ class OpcionPreferencia {
       grupo: GrupoPreferencias.voz,
       texto: 'Botón Escuchar',
       icono: Icons.record_voice_over_rounded,
+      iconoInactivo: Icons.volume_off_rounded,
       pictograma: Pictogramas.escuchar,
+      pictogramaInactivo: Pictogramas.silencio,
       color: ColorPastel.lavanda,
       activa: (p) => p.botonEscuchar,
       aplicar: (p) => p.copyWith(botonEscuchar: !p.botonEscuchar),

@@ -24,6 +24,7 @@ abstract final class Pictogramas {
   static const terminar = PictogramaArasaac(32814);
   static const ver = PictogramaArasaac(2474);
   static const escuchar = PictogramaArasaac(2381);
+  static const silencio = PictogramaArasaac(38214);
   static const entrar = PictogramaArasaac(2742);
   static const salir = PictogramaArasaac(2806);
   static const borrar = PictogramaArasaac(2286);
@@ -58,6 +59,7 @@ abstract final class Pictogramas {
   // Preferencias de accesibilidad.
   static const letra = PictogramaArasaac(34361);
   static const grande = PictogramaArasaac(4658);
+  static const mediano = PictogramaArasaac(4693);
   static const pequeno = PictogramaArasaac(4716);
   static const colores = PictogramaArasaac(5968);
   static const contraste = PictogramaArasaac(4710);
