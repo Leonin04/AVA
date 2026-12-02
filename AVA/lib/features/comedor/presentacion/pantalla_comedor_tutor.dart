@@ -131,16 +131,26 @@ class _PantallaComedorTutorState extends State<PantallaComedorTutor> {
               runSpacing: Dimensiones.espaciadoPequeno,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                DropdownButton<Aula>(
-                  value: _panel.aula,
+                // Se elige por id: al recargar, las aulas son objetos nuevos
+                // y el desplegable no encontraría la elegida.
+                DropdownButton<String>(
+                  value: aulas.any((a) => a.id == _panel.aula?.id)
+                      ? _panel.aula?.id
+                      : null,
                   hint: const Text('Elige un aula'),
                   items: [
                     for (final aula in aulas)
-                      DropdownMenuItem(value: aula, child: Text(aula.nombre)),
+                      DropdownMenuItem(
+                        value: aula.id,
+                        child: Text(aula.nombre),
+                      ),
                   ],
-                  onChanged: (aula) {
-                    _panel.elegir(aula: aula);
-                    _crearLista();
+                  onChanged: (id) {
+                    final elegida = aulas.where((a) => a.id == id).firstOrNull;
+                    if (elegida != null) {
+                      _panel.elegir(aula: elegida);
+                      _crearLista();
+                    }
                   },
                 ),
                 OutlinedButton.icon(

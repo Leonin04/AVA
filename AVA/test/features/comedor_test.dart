@@ -48,6 +48,8 @@ void main() {
 
       await propio.cambiar(propio.datos!.first);
       expect(propio.datos!.first.come, isTrue);
+      // Los demás días sin responder quedan como «no come».
+      expect(propio.datos!.skip(1).every((d) => d.come == false), isTrue);
       await propio.cambiar(propio.datos!.first);
       expect(propio.datos!.first.come, isFalse);
     });

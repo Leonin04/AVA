@@ -249,6 +249,14 @@ class _BarraNavegacion extends StatelessWidget {
   final VoidCallback? alSalir;
   final Widget? accion;
 
+  /// «Salir» en rojo, para que se distinga de las opciones del menú.
+  static const _estiloSalir = EstiloTarjeta(
+    fondo: Color(0xFFFFA8A8),
+    borde: Color(0xFFB71C1C),
+    texto: Paleta.tinta,
+    acento: Color(0xFFB71C1C),
+  );
+
   @override
   Widget build(BuildContext context) {
     final salir = alSalir;
@@ -259,7 +267,8 @@ class _BarraNavegacion extends StatelessWidget {
         etiquetaSemantica: 'Salir de mi sesión',
         pictograma: Pictogramas.salir,
         icono: Icons.logout_rounded,
-        color: ColorPastel.melocoton,
+        color: ColorPastel.rosa,
+        estiloPersonalizado: _estiloSalir,
         disposicion: DisposicionBoton.horizontal,
         alPulsar: salir,
       );
