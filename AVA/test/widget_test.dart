@@ -353,6 +353,7 @@ void main() {
         );
         expect(find.byType(Scrollable), findsNothing);
       }
+      expect(anterior, findsNothing);
       expect(find.text('Comida'), findsWidgets);
       await pulsar(tester, 'Al principio');
       expect(find.text('Asamblea'), findsWidgets);

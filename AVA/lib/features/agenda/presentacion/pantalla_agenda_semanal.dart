@@ -207,11 +207,12 @@ class _PantallaAgendaSemanalState extends State<PantallaAgendaSemanal>
           ? 'Volver a la primera página, ${pagina + 1} de $total'
           : 'Ver la página siguiente, ${pagina + 1} de $total',
       icono: esUltima ? Icons.first_page_rounded : Icons.arrow_forward_rounded,
-      color: ColorPastel.menta,
+      color: esUltima ? ColorPastel.rosa : ColorPastel.menta,
+      estiloPersonalizado: esUltima ? _estiloAnterior : null,
       disposicion: DisposicionBoton.horizontal,
       alPulsar: () => setState(() => _pagina = esUltima ? 0 : pagina + 1),
     );
-    if (pagina == 0) return siguiente;
+    if (pagina == 0 || esUltima) return siguiente;
 
     final ajustes = AjustesInterfaz.of(context);
     return Row(
