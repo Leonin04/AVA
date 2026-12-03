@@ -328,10 +328,22 @@ void main() {
 
       // Con la letra muy grande no caben las cinco tareas de cada día.
       expect(find.text('Siguiente'), findsOneWidget);
+      final anterior = find.bySemanticsLabel(RegExp('Ver la página anterior'));
+      expect(anterior, findsNothing);
       final siguiente = tester.getCenter(find.text('Siguiente'));
       expect(siguiente.dx, greaterThan(880));
       expect(siguiente.dy, greaterThan(650));
       expect(find.text('Comida'), findsNothing);
+
+      // Al avanzar aparece el botón rojo para volver atrás y permite regresar.
+      await pulsar(tester, 'Siguiente');
+      expect(anterior, findsOneWidget);
+      await tester.tap(anterior);
+      await tester.pumpAndSettle();
+      expect(anterior, findsNothing);
+      await tester.runAsync(
+        () => Future.delayed(Dimensiones.esperaDobleToque),
+      );
 
       // «Siguiente» llega hasta la última página, que vuelve al principio.
       while (find.text('Al principio').evaluate().isEmpty) {

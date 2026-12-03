@@ -6,6 +6,7 @@ import '../../../app/rutas.dart';
 import '../../../core/constantes/dimensiones.dart';
 import '../../../core/constantes/paleta.dart';
 import '../../../core/constantes/pictogramas.dart';
+import '../../../core/tema/ajustes_interfaz.dart';
 import '../../../core/utilidades/formato_fecha.dart';
 import '../../../core/utilidades/medida_texto.dart';
 import '../../../core/widgets/boton_accesible.dart';
@@ -83,6 +84,38 @@ class PantallaAgendaSemanal extends StatefulWidget {
     );
   }
 
+  /// Páginas reales de la semana: cada grupo de [filas] días solo tiene las
+  /// tandas de [columnas] tareas que necesitan los días de ese grupo (como
+  /// mínimo una). Así los días sin tareas no generan páginas vacías extra.
+  static List<({int grupo, int tanda})> paginasPorGrupo({
+    required List<int> tareasPorDia,
+    required int filas,
+    required int columnas,
+  }) {
+    if (tareasPorDia.isEmpty) return const [(grupo: 0, tanda: 0)];
+    final filasValidas = math.max(1, filas);
+    final columnasValidas = math.max(1, columnas);
+    final totalGrupos = (tareasPorDia.length / filasValidas).ceil();
+    return [
+      for (var grupo = 0; grupo < totalGrupos; grupo++)
+        for (
+          var tanda = 0;
+          tanda <
+              math.max(
+                1,
+                (tareasPorDia
+                            .skip(grupo * filasValidas)
+                            .take(filasValidas)
+                            .fold(0, math.max) /
+                        columnasValidas)
+                    .ceil(),
+              );
+          tanda++
+        )
+          (grupo: grupo, tanda: tanda),
+    ];
+  }
+
   @override
   State<PantallaAgendaSemanal> createState() => _PantallaAgendaSemanalState();
 }
@@ -90,6 +123,13 @@ class PantallaAgendaSemanal extends StatefulWidget {
 class _PantallaAgendaSemanalState extends State<PantallaAgendaSemanal>
     with EstadoAgendaMixin {
   static const separacion = 8.0;
+
+  static const _estiloAnterior = EstiloTarjeta(
+    fondo: Color(0xFFFFA8A8),
+    borde: Color(0xFFB71C1C),
+    texto: Paleta.tinta,
+    acento: Color(0xFFB71C1C),
+  );
 
   /// Página que se ve (0 = la primera).
   int _pagina = 0;
@@ -153,12 +193,64 @@ class _PantallaAgendaSemanalState extends State<PantallaAgendaSemanal>
     if (mounted) await agenda.cargar();
   }
 
+  Widget? _accionPaginacion(
+    BuildContext context, {
+    required int pagina,
+    required int total,
+  }) {
+    if (total <= 1) return null;
+    final esUltima = pagina == total - 1;
+    final siguiente = BotonAccesible(
+      texto: esUltima ? 'Al principio' : 'Siguiente',
+      textoSecundario: '${pagina + 1} de $total',
+      etiquetaSemantica: esUltima
+          ? 'Volver a la primera página, ${pagina + 1} de $total'
+          : 'Ver la página siguiente, ${pagina + 1} de $total',
+      icono: esUltima ? Icons.first_page_rounded : Icons.arrow_forward_rounded,
+      color: ColorPastel.menta,
+      disposicion: DisposicionBoton.horizontal,
+      alPulsar: () => setState(() => _pagina = esUltima ? 0 : pagina + 1),
+    );
+    if (pagina == 0) return siguiente;
+
+    final ajustes = AjustesInterfaz.of(context);
+    return Row(
+      children: [
+        Expanded(
+          flex: 1,
+          child: BotonAccesible(
+            texto: 'Anterior',
+            ocultarTexto: true,
+            etiquetaSemantica: 'Ver la página anterior, ${pagina + 1} de $total',
+            color: ColorPastel.rosa,
+            estiloPersonalizado: _estiloAnterior,
+            disposicion: DisposicionBoton.vertical,
+            imagen: (lado) => Icon(
+              Icons.arrow_back_rounded,
+              size: lado * 0.85,
+              color: ajustes.altoContraste ? null : const Color(0xFFB71C1C),
+            ),
+            alPulsar: () => setState(() => _pagina = pagina - 1),
+          ),
+        ),
+        const SizedBox(width: separacion),
+        Expanded(flex: 2, child: siguiente),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final dias = _dias;
     final reparto = _reparto(context);
-    final total = reparto.paginasDias * reparto.paginasTareas;
+    final paginas = PantallaAgendaSemanal.paginasPorGrupo(
+      tareasPorDia: [for (final dia in dias) agenda.tareasDelDia(dia).length],
+      filas: reparto.filas,
+      columnas: reparto.columnas,
+    );
+    final total = paginas.length;
     final pagina = _pagina.clamp(0, total - 1);
-    final esUltima = pagina == total - 1;
+    final actual = paginas[pagina];
 
     return PantallaEstudiante(
       titulo: _titulo,
@@ -171,23 +263,8 @@ class _PantallaAgendaSemanalState extends State<PantallaAgendaSemanal>
       color: widget.finDeSemana ? ColorPastel.lavanda : ColorPastel.cielo,
       textoVoz: '$_titulo. Toca un día para ver sus tareas.',
       // «Siguiente» abajo a la derecha, como en todas las pantallas, solo si
-      // no cabe todo; en la última página vuelve al principio.
-      accion: total > 1
-          ? BotonAccesible(
-              texto: esUltima ? 'Al principio' : 'Siguiente',
-              textoSecundario: '${pagina + 1} de $total',
-              etiquetaSemantica: esUltima
-                  ? 'Volver a la primera página, ${pagina + 1} de $total'
-                  : 'Ver la página siguiente, ${pagina + 1} de $total',
-              icono: esUltima
-                  ? Icons.first_page_rounded
-                  : Icons.arrow_forward_rounded,
-              color: ColorPastel.menta,
-              disposicion: DisposicionBoton.horizontal,
-              alPulsar: () =>
-                  setState(() => _pagina = esUltima ? 0 : pagina + 1),
-            )
-          : null,
+      // no cabe todo; a partir de la segunda página incluye botón rojo atrás.
+      accion: _accionPaginacion(context, pagina: pagina, total: total),
       cuerpo: VistaCarga<List<Tarea>>(
         controlador: agenda,
         constructor: (context, _) {
@@ -199,9 +276,9 @@ class _PantallaAgendaSemanalState extends State<PantallaAgendaSemanal>
             idActual: idActual,
             idSiguiente: idSiguiente,
           );
-          final grupo = pagina ~/ reparto.paginasTareas;
-          final tanda = pagina % reparto.paginasTareas;
-          final visibles = _dias
+          final grupo = actual.grupo;
+          final tanda = actual.tanda;
+          final visibles = dias
               .skip(grupo * reparto.filas)
               .take(reparto.filas)
               .toList();

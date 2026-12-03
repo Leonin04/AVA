@@ -1,4 +1,5 @@
 import 'package:ava/features/agenda/logica/calculos_agenda.dart';
+import 'package:ava/features/agenda/presentacion/pantalla_agenda_semanal.dart';
 import 'package:ava/features/tareas/dominio/tarea_agenda.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -46,6 +47,44 @@ void main() {
       expect(dias, hasLength(7));
       expect(dias.first, DateTime(2026, 11, 27));
       expect(dias.last, DateTime(2026, 12, 3));
+    });
+
+    test('paginasPorGrupo no crea páginas vacías en días sin tareas', () {
+      expect(
+        PantallaAgendaSemanal.paginasPorGrupo(
+          tareasPorDia: const [4, 0, 0, 0, 0],
+          filas: 3,
+          columnas: 3,
+        ),
+        const [
+          (grupo: 0, tanda: 0),
+          (grupo: 0, tanda: 1),
+          (grupo: 1, tanda: 0),
+        ],
+      );
+
+      expect(
+        PantallaAgendaSemanal.paginasPorGrupo(
+          tareasPorDia: const [4, 2, 0, 5, 1],
+          filas: 3,
+          columnas: 3,
+        ),
+        const [
+          (grupo: 0, tanda: 0),
+          (grupo: 0, tanda: 1),
+          (grupo: 1, tanda: 0),
+          (grupo: 1, tanda: 1),
+        ],
+      );
+
+      expect(
+        PantallaAgendaSemanal.paginasPorGrupo(
+          tareasPorDia: const [],
+          filas: 3,
+          columnas: 3,
+        ),
+        const [(grupo: 0, tanda: 0)],
+      );
     });
   });
 
