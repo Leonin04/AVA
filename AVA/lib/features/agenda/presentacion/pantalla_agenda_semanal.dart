@@ -64,9 +64,14 @@ class PantallaAgendaSemanal extends StatefulWidget {
     final totalDias = math.max(1, dias);
     final totalTareas = math.max(1, maxTareas);
 
-    final columnas = ((ancho - anchoDia) / (anchoMinimoTarea + separacion))
-        .floor()
-        .clamp(1, totalTareas);
+    final capacidadColumnas =
+        ((ancho - anchoDia) / (anchoMinimoTarea + separacion)).floor().clamp(
+          1,
+          5,
+        );
+    // Mantiene un mínimo de columnas estable al pasar de 1 a 3 tareas para
+    // que añadir tareas no encoja las existentes de golpe.
+    final columnas = math.min(capacidadColumnas, math.max(3, totalTareas));
     final filas = ((alto + separacion) / (altoMinimoFila + separacion))
         .floor()
         .clamp(1, totalDias);
@@ -170,6 +175,13 @@ class _PantallaAgendaSemanalState extends State<PantallaAgendaSemanal>
     final escala = MediaQuery.textScalerOf(context);
     final estilo = Theme.of(context).textTheme.titleLarge ?? const TextStyle();
     const relleno = 2 * Dimensiones.rellenoCompacto;
+    final conImagen = AjustesInterfaz.of(context).mostrarPictogramas;
+    final medidas = BotonAccesible.medidasHorizontales(
+      ancho: reparto.anchoTarjeta - relleno,
+      alto: reparto.altoFila - relleno,
+      conImagen: conImagen,
+      compacto: true,
+    );
     return MedidaTexto.tamanoComun(
       tarjetas: [
         for (final dia in _dias)
@@ -182,7 +194,7 @@ class _PantallaAgendaSemanalState extends State<PantallaAgendaSemanal>
       ],
       estilo: estilo,
       escala: escala,
-      ancho: reparto.anchoTarjeta - relleno,
+      ancho: medidas.anchoTexto,
       alto: reparto.altoFila - relleno,
       maximo: estilo.fontSize ?? 22,
     );
@@ -390,7 +402,7 @@ class _FilaDia extends StatelessWidget {
                     tarea: tareas[columna],
                     compacta: true,
                     tamanoTexto: tamanoTexto,
-                    disposicion: DisposicionBoton.vertical,
+                    disposicion: DisposicionBoton.horizontal,
                     destacado: destacadoDe(
                       tareas[columna],
                       idActual,

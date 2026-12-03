@@ -1,3 +1,4 @@
+import 'package:ava/core/widgets/boton_accesible.dart';
 import 'package:ava/features/agenda/logica/calculos_agenda.dart';
 import 'package:ava/features/agenda/presentacion/pantalla_agenda_semanal.dart';
 import 'package:ava/features/tareas/dominio/tarea_agenda.dart';
@@ -85,6 +86,44 @@ void main() {
         ),
         const [(grupo: 0, tanda: 0)],
       );
+    });
+
+    test('repartir mantiene columnas estables y deja sitio para el icono', () {
+      final una = PantallaAgendaSemanal.repartir(
+        dias: 5,
+        maxTareas: 1,
+        ancho: 1232,
+        alto: 520,
+        escalaTexto: 1.0,
+      );
+      final tres = PantallaAgendaSemanal.repartir(
+        dias: 5,
+        maxTareas: 3,
+        ancho: 1232,
+        alto: 520,
+        escalaTexto: 1.0,
+      );
+      final cinco = PantallaAgendaSemanal.repartir(
+        dias: 5,
+        maxTareas: 5,
+        ancho: 1232,
+        alto: 520,
+        escalaTexto: 1.0,
+      );
+
+      expect(una.columnas, 3);
+      expect(tres.columnas, 3);
+      expect(una.anchoTarjeta, tres.anchoTarjeta);
+      expect(cinco.columnas, 5);
+
+      final medidas = BotonAccesible.medidasHorizontales(
+        ancho: cinco.anchoTarjeta - 16,
+        alto: cinco.altoFila - 16,
+        conImagen: true,
+        compacto: true,
+      );
+      expect(medidas.ladoImagen, greaterThanOrEqualTo(48));
+      expect(medidas.anchoTexto, greaterThanOrEqualTo(48));
     });
   });
 
