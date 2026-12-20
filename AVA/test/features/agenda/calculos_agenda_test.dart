@@ -157,13 +157,23 @@ void main() {
       );
     });
 
-    test('una tarea empezada por el estudiante tiene prioridad', () {
+    test('manda la hora: a las 9:45 toca el taller', () {
       final ahora = DateTime(2026, 11, 11, 9, 45);
       final asambleaEmpezada = asamblea.copyWith(estado: EstadoTarea.enCurso);
 
       expect(
         CalculosAgenda.tareaActual([asambleaEmpezada, taller], ahora)?.id,
-        'asamblea',
+        'taller',
+      );
+    });
+
+    test('si a esa hora no toca nada, la empezada es la actual', () {
+      final ahora = DateTime(2026, 11, 11, 11, 45);
+      final tallerEmpezado = taller.copyWith(estado: EstadoTarea.enCurso);
+
+      expect(
+        CalculosAgenda.tareaActual([asamblea, tallerEmpezado], ahora)?.id,
+        'taller',
       );
     });
 

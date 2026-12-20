@@ -52,9 +52,9 @@ void main() {
   group('HU-10 y HU-14: vistas de «Mi agenda» (T-157, T-158)', () {
     test('sin «Ahora y después» y con el fin de semana aparte', () {
       expect(VistaAgenda.values.map((v) => v.nombre), [
+        'Hoy',
         'Semana',
         'Fin de semana',
-        'Hoy',
       ]);
       expect(const PreferenciasAccesibilidad().vistasAgenda, {
         VistaAgenda.semanal,
@@ -191,36 +191,87 @@ void main() {
       },
     );
 
-    test(
-      'peticiones: el personal las crea y el encargado las hace (T-143)',
-      () async {
-        final delTutor = PeticionesControlador(
-          repositorio: tareasCentro,
-          tarea: TareaCentro.reprografia,
-          idActor: 'javier',
-          nombreActor: 'Javier',
-          reloj: reloj,
-        );
-        expect(await delTutor.crear('   '), isNotNull);
-        expect(await delTutor.crear('20 copias de la ficha de mates'), isNull);
-        expect(await delTutor.crear('Plastificar 5 carteles'), isNull);
-        expect(delTutor.pendientes, hasLength(2));
+    test('encargos de reprografía: pasos, día y orden (T-143)', () async {
+      final delTutor = PeticionesControlador(
+        repositorio: tareasCentro,
+        tarea: TareaCentro.reprografia,
+        idActor: 'javier',
+        nombreActor: 'Javier',
+        reloj: reloj,
+      );
+      // En reprografía hacen falta la clase, las copias, a quién y el día.
+      expect(await delTutor.crear(texto: '   '), isNotNull);
+      expect(await delTutor.crear(texto: 'Ficha de sumas'), isNotNull);
 
-        final delEncargado = PeticionesControlador(
-          repositorio: tareasCentro,
-          tarea: TareaCentro.reprografia,
-          idActor: 'e02',
-        );
-        await delEncargado.cargar();
-        await delEncargado.marcar(delEncargado.pendientes.first, hecha: true);
-        expect(delEncargado.pendientes.map((p) => p.texto), [
-          'Plastificar 5 carteles',
-        ]);
-        // Las hechas van al final.
-        expect(delEncargado.datos!.last.hecha, isTrue);
-        expect(delEncargado.datos!.last.hechaPor, 'e02');
-      },
-    );
+      expect(
+        await delTutor.crear(
+          texto: 'Horario del aula',
+          idAula: '1A',
+          nombreAula: '1ºA',
+          copias: 3,
+          entregarA: 'Pepe',
+          paraDia: DateTime(2026, 12, 21),
+        ),
+        isNull,
+      );
+      expect(
+        await delTutor.crear(
+          texto: 'Ficha de sumas',
+          idAula: '2A',
+          nombreAula: '2ºA',
+          copias: 25,
+          entregarA: 'Javier',
+          paraDia: DateTime(2026, 12, 18),
+        ),
+        isNull,
+      );
+      // Primero el que hace falta antes.
+      expect(delTutor.pendientes.map((p) => p.texto), [
+        'Ficha de sumas',
+        'Horario del aula',
+      ]);
+      final ficha = delTutor.pendientes.first;
+      expect(ficha.pasos.map((p) => '${p.antes} ${p.dato}'), [
+        'Ve a la clase 2ºA',
+        'Imprime 25 copias',
+        'Llévaselas a Javier',
+      ]);
+      expect(ficha.resumen, 'Ir a 2ºA · 25 copias · Llevar a Javier');
+
+      final delEncargado = PeticionesControlador(
+        repositorio: tareasCentro,
+        tarea: TareaCentro.reprografia,
+        idActor: 'e02',
+      );
+      await delEncargado.cargar();
+      await delEncargado.marcar(delEncargado.pendientes.first, hecha: true);
+      expect(delEncargado.pendientes.map((p) => p.texto), ['Horario del aula']);
+      // Los hechos van al final.
+      expect(delEncargado.datos!.last.hecha, isTrue);
+      expect(delEncargado.datos!.last.hechaPor, 'e02');
+    });
+
+    test('reprografía solo la ve su encargado', () async {
+      await tareasCentro.guardar(
+        TareaCentro.reprografia.copyWith(idEncargado: 'e02'),
+      );
+      await tareasCentro.guardar(
+        const TareaCentro(id: 'huerto', nombre: 'Huerto'),
+      );
+      final deDiego = TareasCentroControlador(
+        tareasCentro,
+        idEstudiante: 'e01',
+      );
+      await deDiego.cargar();
+      expect(deDiego.datos!.map((t) => t.nombre), ['Huerto']);
+
+      final deCarlos = TareasCentroControlador(
+        tareasCentro,
+        idEstudiante: 'e02',
+      );
+      await deCarlos.cargar();
+      expect(deCarlos.datos!.map((t) => t.nombre), ['Huerto', 'Reprografía']);
+    });
 
     test('solo administración y tutores del centro las gestionan', () {
       expect(Permisos.puedeGestionarTareasCentro(admin), isTrue);

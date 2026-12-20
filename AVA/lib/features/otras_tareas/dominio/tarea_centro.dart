@@ -125,8 +125,9 @@ class Participacion {
   );
 }
 
-/// Petición a una tarea del centro, por ejemplo a reprografía (HU-33,
-/// T-143).
+/// Encargo a una tarea del centro, como reprografía (HU-33, T-143). El
+/// encargado lo hace como una sucesión de pasos: ir a la clase [nombreAula],
+/// hacer [copias] copias y llevárselas a [entregarA], para el día [paraDia].
 class PeticionTareaCentro {
   const PeticionTareaCentro({
     required this.id,
@@ -135,20 +136,57 @@ class PeticionTareaCentro {
     required this.creadaEn,
     this.nombreSolicitante = '',
     this.idSolicitante,
+    this.idAula,
+    this.nombreAula = '',
+    this.copias = 0,
+    this.entregarA = '',
+    this.paraDia,
+    this.observaciones = '',
     this.hecha = false,
     this.hechaPor,
   });
 
   final String id;
   final String idTarea;
+
+  /// Qué hay que copiar o hacer, por ejemplo «Ficha de sumas».
   final String texto;
   final DateTime creadaEn;
   final String nombreSolicitante;
   final String? idSolicitante;
+
+  /// Paso 1: clase a la que hay que ir a recoger el original.
+  final String? idAula;
+  final String nombreAula;
+
+  /// Paso 2: número de copias (0 si no son copias).
+  final int copias;
+
+  /// Paso 3: a quién hay que llevárselas.
+  final String entregarA;
+
+  /// Día para el que hace falta.
+  final DateTime? paraDia;
+  final String observaciones;
   final bool hecha;
 
   /// Quién la marcó como hecha (el encargado o un tutor).
   final String? hechaPor;
+
+  /// Pasos que ve el encargado, en orden (los que tienen datos).
+  List<({String antes, String dato})> get pasos => [
+    if (nombreAula.isNotEmpty) (antes: 'Ve a la clase', dato: nombreAula),
+    if (copias > 0)
+      (antes: 'Imprime', dato: copias == 1 ? '1 copia' : '$copias copias'),
+    if (entregarA.isNotEmpty) (antes: 'Llévaselas a', dato: entregarA),
+  ];
+
+  /// Resumen de una línea: «Ir a 3.º A · 25 copias · Llevar a Pepe».
+  String get resumen => [
+    if (nombreAula.isNotEmpty) 'Ir a $nombreAula',
+    if (copias > 0) copias == 1 ? '1 copia' : '$copias copias',
+    if (entregarA.isNotEmpty) 'Llevar a $entregarA',
+  ].join(' · ');
 
   Map<String, Object?> toMap() => {
     'idTarea': idTarea,
@@ -156,6 +194,12 @@ class PeticionTareaCentro {
     'creadaEn': creadaEn.toIso8601String(),
     'nombreSolicitante': nombreSolicitante,
     'idSolicitante': idSolicitante,
+    'idAula': idAula,
+    'nombreAula': nombreAula,
+    'copias': copias,
+    'entregarA': entregarA,
+    'paraDia': paraDia?.toIso8601String(),
+    'observaciones': observaciones,
     'hecha': hecha,
     'hechaPor': hechaPor,
   };
@@ -169,6 +213,12 @@ class PeticionTareaCentro {
             DateTime.tryParse(d['creadaEn'] as String? ?? '') ?? DateTime(0),
         nombreSolicitante: d['nombreSolicitante'] as String? ?? '',
         idSolicitante: d['idSolicitante'] as String?,
+        idAula: d['idAula'] as String?,
+        nombreAula: d['nombreAula'] as String? ?? '',
+        copias: (d['copias'] as num?)?.toInt() ?? 0,
+        entregarA: d['entregarA'] as String? ?? '',
+        paraDia: DateTime.tryParse(d['paraDia'] as String? ?? ''),
+        observaciones: d['observaciones'] as String? ?? '',
         hecha: d['hecha'] as bool? ?? false,
         hechaPor: d['hechaPor'] as String?,
       );

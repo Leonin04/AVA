@@ -31,11 +31,15 @@ void main() {
       await entrarComoDiego(tester);
       expect(find.text('Hola, Diego'), findsOneWidget);
 
-      // «Mi agenda»: Semana, Fin de semana y Hoy; sin «Ahora y después»
-      // (T-157) y con «Crear tarea» porque Diego tiene permiso (T-154).
+      // «Mi agenda», en este orden: Hoy, Semana, Fin de semana y Crear
+      // tarea (esta porque Diego tiene permiso, T-154). Sin «Ahora y
+      // después» (T-157).
       await pulsar(tester, 'Mi agenda');
-      expect(find.text('Semana'), findsOneWidget);
-      expect(find.text('Fin de semana'), findsOneWidget);
+      final orden = [
+        for (final texto in ['Hoy', 'Semana', 'Fin de semana', 'Crear tarea'])
+          tester.getCenter(find.text(texto)).dx,
+      ];
+      expect(orden, [...orden]..sort());
       expect(find.text('Ahora y después'), findsNothing);
       expect(find.text('Crear tarea'), findsOneWidget);
 
@@ -543,21 +547,25 @@ void main() {
   });
 
   group('Iteración 3', () {
-    testWidgets('el alumno marca los días de reprografía sin desplazarse', (
+    testWidgets('el alumno marca los días de otras tareas sin desplazarse', (
       tester,
     ) async {
-      await arrancarApp(tester);
+      final almacen = almacenDePrueba();
+      await RepositorioTareasCentroSimulado(
+        almacen,
+      ).guardar(const TareaCentro(id: 'huerto', nombre: 'Huerto'));
+      await arrancarApp(tester, almacen: almacen);
       await entrarComoDiego(tester);
       // «Crear tarea» ya no está en el menú principal: va en «Mi agenda».
       expect(find.text('Crear tarea'), findsNothing);
       await pulsar(tester, 'Otras tareas');
-      expect(find.text('Reprografía'), findsOneWidget);
+      // Reprografía solo la ve su encargado.
+      expect(find.text('Reprografía'), findsNothing);
       expect(find.byType(Scrollable), findsNothing);
 
-      await pulsar(tester, 'Reprografía');
+      await pulsar(tester, 'Huerto');
       expect(find.text('Lunes'), findsOneWidget);
       expect(find.text('Toca para elegir'), findsNWidgets(5));
-      // No es el encargado: no ve la lista ni las peticiones.
       expect(find.text('Quién va hoy'), findsNothing);
 
       await pulsar(tester, 'Lunes');
@@ -566,7 +574,7 @@ void main() {
       expect(find.byType(Scrollable), findsNothing);
     });
 
-    testWidgets('el encargado de reprografía hace las peticiones', (
+    testWidgets('el encargado hace un encargo de reprografía paso a paso', (
       tester,
     ) async {
       final almacen = almacenDePrueba();
@@ -578,9 +586,14 @@ void main() {
         PeticionTareaCentro(
           id: 'p1',
           idTarea: TareaCentro.idReprografia,
-          texto: '20 copias de la ficha de mates',
+          texto: 'Ficha de sumas',
           creadaEn: DateTime(2026, 12, 14, 8),
           nombreSolicitante: 'Javier',
+          idAula: '2A',
+          nombreAula: '2ºA',
+          copias: 25,
+          entregarA: 'Pepe',
+          paraDia: DateTime.now().add(const Duration(days: 1)),
         ),
       );
 
@@ -589,17 +602,26 @@ void main() {
       await pulsar(tester, 'Otras tareas');
       expect(find.text('Eres el encargado'), findsOneWidget);
       await pulsar(tester, 'Reprografía');
+      expect(find.textContaining('Para mañana'), findsOneWidget);
 
-      await pulsar(tester, 'Quién va hoy');
-      expect(find.text('Hoy no va nadie.'), findsOneWidget);
-      await pulsar(tester, 'Atrás');
+      await pulsar(tester, 'Ficha de sumas');
+      // Los tres pasos a la vez, con el dato importante en grande.
+      expect(find.text('Ve a la clase'), findsOneWidget);
+      expect(find.text('2ºA'), findsOneWidget);
+      expect(find.text('25 copias'), findsOneWidget);
+      expect(find.text('Pepe'), findsOneWidget);
+      expect(find.byType(Scrollable), findsNothing);
 
-      await pulsar(tester, 'Peticiones');
-      expect(find.text('20 copias de la ficha de mates'), findsOneWidget);
-      expect(find.text('Lo pide Javier'), findsOneWidget);
-      await pulsar(tester, '20 copias de la ficha de mates');
-      await pulsar(tester, 'Sí, está hecha');
-      expect(find.text('No hay peticiones pendientes.'), findsOneWidget);
+      // «He terminado este paso» abajo a la derecha hasta el último.
+      final boton = tester.getCenter(find.text('He terminado este paso'));
+      expect(boton.dx, greaterThan(880));
+      await pulsar(tester, 'He terminado este paso');
+      await tester.runAsync(() => Future.delayed(Dimensiones.esperaDobleToque));
+      await pulsar(tester, 'He terminado este paso');
+      await tester.runAsync(() => Future.delayed(Dimensiones.esperaDobleToque));
+      await pulsar(tester, 'He terminado');
+      await pulsar(tester, 'Sí, he terminado');
+      expect(find.text('No hay encargos pendientes.'), findsOneWidget);
     });
 
     testWidgets('el alumno envía un mensaje con una frase (HU-30)', (
@@ -607,7 +629,16 @@ void main() {
     ) async {
       await arrancarApp(tester);
       await entrarComoDiego(tester);
-      await pulsar(tester, 'Mensajes');
+      // «Mensajes» no es una opción del menú: es un icono pequeño abajo en
+      // el centro, solo en el inicio.
+      expect(find.text('Mensajes'), findsNothing);
+      final icono = find.byIcon(Icons.chat_rounded);
+      final centro = tester.getCenter(icono);
+      expect(centro.dx, closeTo(640, 60));
+      expect(centro.dy, greaterThan(650));
+      expect(tester.getSize(icono).width, lessThan(100));
+      await tester.tap(icono);
+      await tester.pumpAndSettle();
       expect(find.text('Todavía no hay mensajes.'), findsOneWidget);
       expect(find.byType(Scrollable), findsNothing);
 

@@ -84,7 +84,7 @@ servicio de claves no está activado.
 |---|---|---|
 | `tareas_centro/{id}` | `nombre`, `pictograma`, `color`, `encargado`, `conPeticiones` | Otras tareas del centro (HU-35). Reprografía (`reprografia`) existe siempre y no se puede borrar (HU-33). **Colección nueva** |
 | `tareas_centro_dias/{idTarea}_{yyyy-MM-dd}` | `idTarea`, `fecha`, `participacion.{estudianteId}` | Quién va a cada tarea ese día (T-155, T-153). **Colección nueva** |
-| `peticiones_centro/{id}` | `idTarea`, `texto`, `creadaEn`, `idSolicitante`, `nombreSolicitante`, `hecha`, `hechaPor` | Peticiones a reprografía u otras tareas; el encargado solo puede marcarlas como hechas (T-143). **Colección nueva** |
+| `peticiones_centro/{id}` | `idTarea`, `texto`, `idAula`, `nombreAula`, `copias`, `entregarA`, `paraDia`, `observaciones`, `creadaEn`, `idSolicitante`, `nombreSolicitante`, `hecha`, `hechaPor` | Encargos de reprografía u otras tareas, con sus pasos (clase, copias y a quién llevárselas); el encargado solo puede marcarlos como hechos (T-143). **Colección nueva** |
 | `chats/{estudianteId}/mensajes/{id}` | `idAutor`, `nombreAutor`, `deEstudiante`, `texto`, `pictograma`, `enviadoEn`, `leido` | Chat accesible (HU-30). Solo lo ven el alumno, sus profesores del centro y la administración; la familia no tiene chat. **Colección nueva** |
 | `estudiantes/{id}.preferencias.ava` | `vistasAgendaVersion` | Formato nuevo de las vistas de «Mi agenda» (T-158): con datos antiguos, «Semana» activa también «Fin de semana» |
 | Función `cambiarClaveAlumno` | — | Pone la clave nueva de un alumno con el Admin SDK (HU-34). Comprueba en el servidor que quien la pide es la administración o un profesor del centro del alumno. No guarda la clave |

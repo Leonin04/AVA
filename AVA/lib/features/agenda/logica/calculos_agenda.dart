@@ -46,21 +46,21 @@ abstract final class CalculosAgenda {
   static List<Tarea> tareasDelDia(Iterable<Tarea> tareas, DateTime dia) =>
       ordenarPorHora(tareas.where((tarea) => esMismoDia(tarea.inicio, dia)));
 
-  /// Tarea que el estudiante está haciendo ahora.
-  ///
-  /// Si el estudiante ha marcado una tarea como empezada, esa tiene prioridad;
-  /// si no, se toma la tarea pendiente cuyo horario incluye [ahora].
+  /// Tarea que le toca al estudiante ahora, según la hora del dispositivo
+  /// (HU-10): la que no ha terminado y cuyo horario incluye [ahora]. Si a esa
+  /// hora no le toca ninguna, la que haya empezado (por ejemplo, porque va
+  /// con retraso).
   static Tarea? tareaActual(Iterable<Tarea> tareas, DateTime ahora) {
     final ordenadas = ordenarPorHora(tareas);
     return ordenadas
-            .where((tarea) => tarea.estado == EstadoTarea.enCurso)
-            .firstOrNull ??
-        ordenadas
             .where(
               (tarea) =>
-                  tarea.estado == EstadoTarea.pendiente &&
+                  tarea.estado != EstadoTarea.completada &&
                   tarea.contiene(ahora),
             )
+            .firstOrNull ??
+        ordenadas
+            .where((tarea) => tarea.estado == EstadoTarea.enCurso)
             .firstOrNull;
   }
 

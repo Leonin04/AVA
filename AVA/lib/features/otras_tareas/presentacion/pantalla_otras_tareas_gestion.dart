@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/constantes/dimensiones.dart';
@@ -19,6 +20,7 @@ import '../../perfil/dominio/repositorio_estudiantes.dart';
 import '../dominio/repositorio_tareas_centro.dart';
 import '../dominio/tarea_centro.dart';
 import '../logica/otras_tareas_controladores.dart';
+import 'pantallas_otras_tareas_estudiante.dart' show paraElDia;
 
 /// «Otras tareas» para el tutor del centro y la administración (HU-33,
 /// HU-35): crear, cambiar y quitar tareas (T-150, T-151), nombrar a su
@@ -211,9 +213,10 @@ class _PantallaOtrasTareasGestionState
                 ),
                 TituloSeccion(
                   'Encargado de ${elegida.nombre}',
-                  descripcion:
-                      'Un alumno para todo el centro: consulta quién va cada '
-                      'día${elegida.conPeticiones ? ' y hace las peticiones' : ''}.',
+                  descripcion: elegida.conPeticiones
+                      ? 'Un alumno para todo el centro: hace los encargos.'
+                      : 'Un alumno para todo el centro: consulta quién va '
+                            'cada día.',
                 ),
                 DropdownButton<String?>(
                   value:
@@ -237,23 +240,27 @@ class _PantallaOtrasTareasGestionState
                   },
                 ),
                 if (_peticiones case final peticiones?)
-                  _Peticiones(controlador: peticiones),
-                Row(
-                  children: [
-                    Expanded(
-                      child: TituloSeccion(
-                        'Quién va',
-                        descripcion: FormatoFecha.diaCompleto(_fecha),
+                  _Peticiones(controlador: peticiones, cuenta: widget.cuenta),
+                // Las tareas con encargos (reprografía) las hace solo el
+                // encargado: no hay lista de quién va.
+                if (!elegida.conPeticiones) ...[
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TituloSeccion(
+                          'Quién va',
+                          descripcion: FormatoFecha.diaCompleto(_fecha),
+                        ),
                       ),
-                    ),
-                    OutlinedButton.icon(
-                      onPressed: _elegirFecha,
-                      icon: const Icon(Icons.event_rounded),
-                      label: const Text('Cambiar día'),
-                    ),
-                  ],
-                ),
-                if (_lista case final lista?) _ListaTutor(lista: lista),
+                      OutlinedButton.icon(
+                        onPressed: _elegirFecha,
+                        icon: const Icon(Icons.event_rounded),
+                        label: const Text('Cambiar día'),
+                      ),
+                    ],
+                  ),
+                  if (_lista case final lista?) _ListaTutor(lista: lista),
+                ],
               ],
             ],
           );
@@ -314,89 +321,312 @@ class _ListaTutor extends StatelessWidget {
 /// Peticiones a la tarea (por ejemplo, a reprografía): el personal las
 /// escribe y ve si están hechas (HU-33, T-143).
 class _Peticiones extends StatefulWidget {
-  const _Peticiones({required this.controlador});
+  const _Peticiones({required this.controlador, required this.cuenta});
 
   final PeticionesControlador controlador;
+  final Cuenta cuenta;
 
   @override
   State<_Peticiones> createState() => _PeticionesState();
 }
 
 class _PeticionesState extends State<_Peticiones> {
-  final _texto = TextEditingController();
-  String? _error;
+  bool _verHechas = false;
 
-  @override
-  void dispose() {
-    _texto.dispose();
-    super.dispose();
-  }
-
-  Future<void> _enviar() async {
-    final error = await widget.controlador.crear(_texto.text);
+  Future<void> _nuevo() async {
+    final aulas = await context.read<RepositorioAulas>().obtenerAulas();
     if (!mounted) return;
-    setState(() => _error = error);
-    if (error == null) _texto.clear();
+    await showDialog<void>(
+      context: context,
+      builder: (_) => _DialogoEncargo(
+        controlador: widget.controlador,
+        aulas: [for (final a in aulas) (id: a.id, nombre: a.nombre)],
+        entregarA: widget.cuenta.nombre,
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final controlador = widget.controlador;
+    final hoy = DateTime.now();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        TituloSeccion(
-          'Peticiones',
-          descripcion:
-              'Lo que hay que hacer en ${controlador.tarea.nombre}. El '
-              'encargado las marca como hechas.',
-        ),
         Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(
-              child: TextField(
-                controller: _texto,
-                decoration: InputDecoration(
-                  labelText: 'Nueva petición',
-                  hintText: 'Por ejemplo: 20 copias de la ficha de mates',
-                  errorText: _error,
-                ),
-                onSubmitted: (_) => _enviar(),
+            const Expanded(
+              child: TituloSeccion(
+                'Encargos',
+                descripcion:
+                    'El encargado los ve en la tableta como pasos: ir a la '
+                    'clase, imprimir las copias y llevárselas.',
               ),
             ),
-            const SizedBox(width: Dimensiones.espaciadoPequeno),
             FilledButton.icon(
-              onPressed: _enviar,
-              icon: const Icon(Icons.send_rounded),
-              label: const Text('Pedir'),
+              onPressed: _nuevo,
+              icon: const Icon(Icons.add_rounded),
+              label: const Text('Nuevo encargo'),
             ),
           ],
         ),
-        const SizedBox(height: Dimensiones.espaciadoPequeno),
         VistaCarga<List<PeticionTareaCentro>>(
           controlador: controlador,
-          constructor: (context, peticiones) => peticiones.isEmpty
-              ? const Text('Todavía no hay peticiones.')
-              : Column(
+          constructor: (context, encargos) {
+            final pendientes = [
+              for (final e in encargos)
+                if (!e.hecha) e,
+            ];
+            final hechas = [
+              for (final e in encargos)
+                if (e.hecha) e,
+            ];
+            final visibles = _verHechas ? hechas : pendientes;
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Wrap(
+                  spacing: 8,
                   children: [
-                    for (final peticion in peticiones)
-                      CheckboxListTile(
-                        value: peticion.hecha,
-                        title: Text(peticion.texto),
-                        subtitle: Text(
-                          [
-                            if (peticion.nombreSolicitante.isNotEmpty)
-                              'Pedida por ${peticion.nombreSolicitante}',
-                            FormatoFecha.diaCompleto(peticion.creadaEn),
-                            peticion.hecha ? 'Hecha' : 'Pendiente',
-                          ].join(' · '),
-                        ),
-                        onChanged: (hecha) =>
-                            controlador.marcar(peticion, hecha: hecha ?? false),
-                      ),
+                    ChoiceChip(
+                      label: Text('Pendientes (${pendientes.length})'),
+                      selected: !_verHechas,
+                      onSelected: (_) => setState(() => _verHechas = false),
+                    ),
+                    ChoiceChip(
+                      label: Text('Hechos (${hechas.length})'),
+                      selected: _verHechas,
+                      onSelected: (_) => setState(() => _verHechas = true),
+                    ),
                   ],
                 ),
+                const SizedBox(height: Dimensiones.espaciadoPequeno),
+                if (visibles.isEmpty)
+                  Text(
+                    _verHechas
+                        ? 'Todavía no hay encargos hechos.'
+                        : 'No hay encargos pendientes.',
+                  ),
+                for (final encargo in visibles)
+                  Card(
+                    child: ListTile(
+                      title: Text(encargo.texto),
+                      subtitle: Text(
+                        [
+                          if (encargo.resumen.isNotEmpty) encargo.resumen,
+                          if (encargo.paraDia case final dia?)
+                            paraElDia(dia, hoy),
+                          if (encargo.observaciones.isNotEmpty)
+                            encargo.observaciones,
+                        ].join(' · '),
+                      ),
+                      trailing: Wrap(
+                        spacing: 8,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Chip(
+                            label: Text(encargo.hecha ? 'Hecho' : 'Pendiente'),
+                          ),
+                          TextButton(
+                            onPressed: () => controlador.marcar(
+                              encargo,
+                              hecha: !encargo.hecha,
+                            ),
+                            child: Text(
+                              encargo.hecha
+                                  ? 'Volver a pendiente'
+                                  : 'Marcar hecho',
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+              ],
+            );
+          },
+        ),
+      ],
+    );
+  }
+}
+
+/// Nuevo encargo (boceto 09): qué hay que copiar, los tres pasos que verá
+/// el encargado (clase, copias y a quién llevárselas), el día y
+/// observaciones.
+class _DialogoEncargo extends StatefulWidget {
+  const _DialogoEncargo({
+    required this.controlador,
+    required this.aulas,
+    required this.entregarA,
+  });
+
+  final PeticionesControlador controlador;
+  final List<({String id, String nombre})> aulas;
+  final String entregarA;
+
+  @override
+  State<_DialogoEncargo> createState() => _DialogoEncargoState();
+}
+
+class _DialogoEncargoState extends State<_DialogoEncargo> {
+  final _texto = TextEditingController();
+  final _copias = TextEditingController();
+  late final _entregarA = TextEditingController(text: widget.entregarA);
+  final _observaciones = TextEditingController();
+  String? _idAula;
+  DateTime? _dia;
+  String? _error;
+  bool _guardando = false;
+
+  @override
+  void dispose() {
+    _texto.dispose();
+    _copias.dispose();
+    _entregarA.dispose();
+    _observaciones.dispose();
+    super.dispose();
+  }
+
+  Future<void> _elegirDia() async {
+    final ahora = DateTime.now();
+    final elegido = await showDatePicker(
+      context: context,
+      initialDate: _dia ?? CalculosComedor.proximoDiaDeComedor(ahora),
+      firstDate: DateTime(ahora.year, ahora.month, ahora.day),
+      lastDate: DateTime(ahora.year + 1),
+    );
+    if (elegido != null) setState(() => _dia = elegido);
+  }
+
+  Future<void> _guardar() async {
+    setState(() => _guardando = true);
+    final aula = widget.aulas.where((a) => a.id == _idAula).firstOrNull;
+    final error = await widget.controlador.crear(
+      texto: _texto.text,
+      idAula: aula?.id,
+      nombreAula: aula?.nombre ?? '',
+      copias: int.tryParse(_copias.text.trim()) ?? 0,
+      entregarA: _entregarA.text,
+      paraDia: _dia,
+      observaciones: _observaciones.text,
+    );
+    if (!mounted) return;
+    setState(() {
+      _guardando = false;
+      _error = error;
+    });
+    if (error == null) Navigator.of(context).pop();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final dia = _dia;
+    return AlertDialog(
+      title: Text('Nuevo encargo de ${widget.controlador.tarea.nombre}'),
+      content: SizedBox(
+        width: 640,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              TextField(
+                controller: _texto,
+                autofocus: true,
+                decoration: const InputDecoration(
+                  labelText: '¿Qué hay que copiar?',
+                  hintText: 'Por ejemplo: Ficha de sumas',
+                ),
+              ),
+              const SizedBox(height: Dimensiones.espaciado),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: DropdownButtonFormField<String>(
+                      initialValue: _idAula,
+                      decoration: const InputDecoration(
+                        labelText: '1. Ve a la clase',
+                      ),
+                      items: [
+                        for (final aula in widget.aulas)
+                          DropdownMenuItem(
+                            value: aula.id,
+                            child: Text(aula.nombre),
+                          ),
+                      ],
+                      onChanged: (id) => setState(() => _idAula = id),
+                    ),
+                  ),
+                  const SizedBox(width: Dimensiones.espaciado),
+                  Expanded(
+                    child: TextField(
+                      controller: _copias,
+                      keyboardType: TextInputType.number,
+                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                      decoration: const InputDecoration(
+                        labelText: '2. Imprime (n.º de copias)',
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: Dimensiones.espaciado),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _entregarA,
+                      decoration: const InputDecoration(
+                        labelText: '3. Llévaselas a',
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: Dimensiones.espaciado),
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: _elegirDia,
+                      icon: const Icon(Icons.event_rounded),
+                      label: Text(
+                        dia == null
+                            ? 'Para el día…'
+                            : 'Para el ${FormatoFecha.diaCompleto(dia)}',
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: Dimensiones.espaciadoPequeno),
+              const Text('El alumno encargado verá estos tres pasos.'),
+              const SizedBox(height: Dimensiones.espaciado),
+              TextField(
+                controller: _observaciones,
+                decoration: const InputDecoration(
+                  labelText: 'Observaciones',
+                  hintText: 'Escribe aquí (opcional)',
+                ),
+              ),
+              if (_error case final error?) ...[
+                const SizedBox(height: Dimensiones.espaciado),
+                Text(
+                  error,
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Cancelar'),
+        ),
+        FilledButton(
+          onPressed: _guardando ? null : _guardar,
+          child: const Text('Guardar'),
         ),
       ],
     );

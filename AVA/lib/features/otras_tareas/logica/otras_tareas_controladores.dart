@@ -26,14 +26,23 @@ Future<List<Estudiante>> estudiantesDelCentro(
       if (estudiante.activo) estudiante,
 ];
 
-/// Tareas del centro para el menú «Otras tareas» del alumno.
+/// Tareas del centro para el menú «Otras tareas» del alumno [idEstudiante].
+/// Las que reciben encargos (como reprografía) solo las ve su encargado: el
+/// resto de alumnos marca los días de las demás.
 class TareasCentroControlador extends ControladorCarga<List<TareaCentro>> {
-  TareasCentroControlador(this._repositorio);
+  TareasCentroControlador(this._repositorio, {this.idEstudiante});
 
   final RepositorioTareasCentro _repositorio;
+  final String? idEstudiante;
 
   @override
-  Future<List<TareaCentro>> obtenerDatos() => _repositorio.listar();
+  Future<List<TareaCentro>> obtenerDatos() async => [
+    for (final tarea in await _repositorio.listar())
+      if (idEstudiante == null ||
+          !tarea.conPeticiones ||
+          tarea.idEncargado == idEstudiante)
+        tarea,
+  ];
 
   @override
   String get mensajeErrorCarga => 'No se han podido cargar las tareas.';
@@ -196,21 +205,61 @@ class PeticionesControlador
       if (!p.hecha) p,
   ];
 
-  /// Crea una petición. Devuelve el motivo si no es válida.
-  Future<String?> crear(String texto) async {
-    final limpio = texto.trim();
-    String? error;
-    if (limpio.isEmpty) {
-      error = 'Escribe qué hay que hacer.';
-    } else {
+  /// Comprueba un encargo. En reprografía hacen falta los tres pasos (clase,
+  /// copias y a quién llevárselas) y el día. Devuelve el motivo si no vale.
+  String? validar({
+    required String texto,
+    String? idAula,
+    int copias = 0,
+    String entregarA = '',
+    DateTime? paraDia,
+  }) {
+    final completo =
+        idAula != null &&
+        copias > 0 &&
+        entregarA.trim().isNotEmpty &&
+        paraDia != null;
+    return texto.trim().isEmpty
+        ? 'Escribe qué hay que copiar o hacer.'
+        : tarea.esReprografia && !completo
+        ? 'Elige la clase, el número de copias, a quién llevárselas y el día.'
+        : copias < 0
+        ? 'El número de copias no es válido.'
+        : null;
+  }
+
+  /// Crea un encargo. Devuelve el motivo si no es válido.
+  Future<String?> crear({
+    required String texto,
+    String? idAula,
+    String nombreAula = '',
+    int copias = 0,
+    String entregarA = '',
+    DateTime? paraDia,
+    String observaciones = '',
+  }) async {
+    final error = validar(
+      texto: texto,
+      idAula: idAula,
+      copias: copias,
+      entregarA: entregarA,
+      paraDia: paraDia,
+    );
+    if (error == null) {
       await _repositorio.crearPeticion(
         PeticionTareaCentro(
           id: _repositorio.nuevoId('peticion'),
           idTarea: tarea.id,
-          texto: limpio,
+          texto: texto.trim(),
           creadaEn: _reloj(),
           idSolicitante: idActor,
           nombreSolicitante: nombreActor,
+          idAula: idAula,
+          nombreAula: nombreAula,
+          copias: copias,
+          entregarA: entregarA.trim(),
+          paraDia: paraDia,
+          observaciones: observaciones.trim(),
         ),
       );
       await cargar();

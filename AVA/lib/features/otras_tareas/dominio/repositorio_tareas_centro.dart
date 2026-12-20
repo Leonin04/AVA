@@ -44,16 +44,26 @@ abstract interface class RepositorioTareasCentro {
   String nuevoId(String prefijo);
 }
 
-/// Ordena las peticiones: pendientes primero y, dentro de cada grupo, de la
-/// más antigua a la más reciente.
+/// Ordena los encargos: pendientes primero; dentro de cada grupo, por el día
+/// para el que hacen falta (los que no tienen día, al final) y después por
+/// orden de llegada.
 List<PeticionTareaCentro> ordenarPeticiones(
   Iterable<PeticionTareaCentro> peticiones,
-) => peticiones.toList()
-  ..sort(
-    (a, b) => a.hecha == b.hecha
-        ? a.creadaEn.compareTo(b.creadaEn)
-        : (a.hecha ? 1 : -1),
-  );
+) => peticiones.toList()..sort(_comparar);
+
+int _comparar(PeticionTareaCentro a, PeticionTareaCentro b) {
+  final dia = switch ((a.paraDia, b.paraDia)) {
+    (final x?, final y?) => x.compareTo(y),
+    (null, null) => 0,
+    (null, _) => 1,
+    (_, null) => -1,
+  };
+  return a.hecha != b.hecha
+      ? (a.hecha ? 1 : -1)
+      : dia != 0
+      ? dia
+      : a.creadaEn.compareTo(b.creadaEn);
+}
 
 /// Clave de un día: `yyyy-MM-dd`.
 String claveFechaTareaCentro(DateTime fecha) =>

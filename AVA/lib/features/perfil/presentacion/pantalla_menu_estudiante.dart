@@ -1,14 +1,20 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../../app/rutas.dart';
+import '../../../core/constantes/dimensiones.dart';
 import '../../../core/constantes/paleta.dart';
 import '../../../core/constantes/pictogramas.dart';
 import '../../../core/modelos/recurso_visual.dart';
+import '../../../core/tema/ajustes_interfaz.dart';
 import '../../../core/widgets/boton_accesible.dart';
 import '../../../core/widgets/cuadricula_ajustada.dart';
 import '../../../core/widgets/dialogo_confirmacion.dart';
 import '../../../core/widgets/pantalla_estudiante.dart';
 import '../../autenticacion/presentacion/widgets/boton_cerrar_sesion.dart';
+import '../../chat/dominio/repositorio_chat.dart';
 import '../dominio/perfil_estudiante.dart';
 
 /// Pantalla principal del estudiante tras iniciar sesión: agenda, perfil,
@@ -64,14 +70,6 @@ class PantallaMenuEstudiante extends StatelessWidget {
         ColorPastel.amarillo,
         () => Navigator.pushNamed(context, Rutas.otrasTareas),
       ),
-      // Chat accesible con su profesor o tutor (HU-30).
-      _OpcionMenu(
-        'Mensajes',
-        Pictogramas.hablar,
-        Icons.chat_rounded,
-        ColorPastel.turquesa,
-        () => Navigator.pushNamed(context, Rutas.mensajes),
-      ),
     ];
 
     return PantallaEstudiante(
@@ -81,6 +79,9 @@ class PantallaMenuEstudiante extends StatelessWidget {
       color: estudiante.color,
       textoVoz: 'Hola, ${estudiante.nombre}. ¿Qué quieres hacer?',
       alSalir: () => _salir(context),
+      // Chat con su profesor (HU-30): un icono pequeño abajo en el centro,
+      // solo en el inicio.
+      centro: BotonMensajes(estudiante: estudiante),
       cuerpo: CuadriculaAjustada<_OpcionMenu>(
         elementos: opciones,
         maxColumnas: 4,
@@ -114,4 +115,72 @@ class _OpcionMenu {
   final IconData icono;
   final ColorPastel color;
   final VoidCallback alPulsar;
+}
+
+/// Botón pequeño de «Mensajes» abajo en el centro del inicio del alumno
+/// (HU-30). Si su profesor le ha escrito algo que no ha leído, lo indica con
+/// un número.
+class BotonMensajes extends StatefulWidget {
+  const BotonMensajes({super.key, required this.estudiante});
+
+  final Estudiante estudiante;
+
+  @override
+  State<BotonMensajes> createState() => _BotonMensajesState();
+}
+
+class _BotonMensajesState extends State<BotonMensajes> {
+  int _sinLeer = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_contar());
+  }
+
+  Future<void> _contar() async {
+    try {
+      final mensajes = await context.read<RepositorioChat>().mensajes(
+        widget.estudiante.id,
+      );
+      if (mounted) {
+        setState(() => _sinLeer = sinLeer(mensajes, paraEstudiante: true));
+      }
+    } on Exception {
+      // Sin conexión, el botón sigue funcionando sin el número.
+    }
+  }
+
+  Future<void> _abrir() async {
+    await Navigator.pushNamed(context, Rutas.mensajes);
+    if (mounted) await _contar();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final color = AjustesInterfaz.of(
+      context,
+    ).estiloDe(ColorPastel.turquesa).acento;
+    return Center(
+      child: SizedBox(
+        width: 120,
+        height: Dimensiones.objetivoTactilMinimo + 8,
+        child: BotonAccesible(
+          texto: 'Mensajes',
+          etiquetaSemantica: _sinLeer == 0
+              ? 'Mensajes'
+              : 'Mensajes, $_sinLeer sin leer',
+          ocultarTexto: true,
+          icono: Icons.chat_rounded,
+          imagen: (lado) => Badge(
+            isLabelVisible: _sinLeer > 0,
+            label: Text('$_sinLeer'),
+            child: Icon(Icons.chat_rounded, size: lado, color: color),
+          ),
+          color: ColorPastel.turquesa,
+          alPulsar: _abrir,
+        ),
+      ),
+    );
+  }
 }

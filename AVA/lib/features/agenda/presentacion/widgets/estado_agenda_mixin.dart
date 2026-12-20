@@ -14,9 +14,15 @@ import '../../logica/agenda_controlador.dart';
 ///
 /// La pantalla se vuelve a construir cuando cambian las tareas, para que lo
 /// que se calcula con ellas fuera de la lista (como el texto de «Escuchar»)
-/// no se quede con la agenda vacía de antes de cargar (T-81).
+/// no se quede con la agenda vacía de antes de cargar (T-81). También se
+/// vuelve a dibujar cada [intervaloReloj], para que las marcas «Ahora» y
+/// «Después» sigan la hora del dispositivo.
 mixin EstadoAgendaMixin<T extends StatefulWidget> on State<T> {
   late final AgendaControlador agenda;
+  Timer? _reloj;
+
+  /// Cada cuánto se comprueba la hora para mover las marcas.
+  static const intervaloReloj = Duration(seconds: 30);
 
   String get idEstudiante;
 
@@ -32,6 +38,7 @@ mixin EstadoAgendaMixin<T extends StatefulWidget> on State<T> {
       diaReferencia: diaReferencia,
     )..addListener(_alCambiarAgenda);
     unawaited(agenda.cargar());
+    _reloj = Timer.periodic(intervaloReloj, (_) => _alCambiarAgenda());
   }
 
   void _alCambiarAgenda() {
@@ -40,6 +47,7 @@ mixin EstadoAgendaMixin<T extends StatefulWidget> on State<T> {
 
   @override
   void dispose() {
+    _reloj?.cancel();
     agenda
       ..removeListener(_alCambiarAgenda)
       ..dispose();

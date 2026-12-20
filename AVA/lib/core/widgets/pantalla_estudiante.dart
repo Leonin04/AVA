@@ -30,6 +30,7 @@ class PantallaEstudiante extends StatelessWidget {
     this.textoVoz,
     this.alSalir,
     this.accion,
+    this.centro,
   });
 
   final String titulo;
@@ -48,6 +49,11 @@ class PantallaEstudiante extends StatelessWidget {
   /// Botón para seguir adelante en esta pantalla (continuar, empezar,
   /// guardar...). Va siempre abajo a la derecha.
   final Widget? accion;
+
+  /// Botón pequeño en el centro de la barra de abajo, en el hueco de
+  /// «Inicio» cuando ya se está en el inicio (por ejemplo, «Mensajes» en el
+  /// menú principal del alumno).
+  final Widget? centro;
 
   /// Tamaño que le queda al cuerpo: la pantalla menos los márgenes, la
   /// cabecera y la barra de abajo. Sirve para decidir, antes de construir
@@ -90,6 +96,7 @@ class PantallaEstudiante extends StatelessWidget {
                 esInicio: ModalRoute.of(context)?.isFirst ?? true,
                 alSalir: alSalir,
                 accion: accion,
+                centro: centro,
               ),
             ],
           ),
@@ -242,12 +249,14 @@ class _BarraNavegacion extends StatelessWidget {
     required this.esInicio,
     required this.alSalir,
     required this.accion,
+    required this.centro,
   });
 
   final bool puedeVolver;
   final bool esInicio;
   final VoidCallback? alSalir;
   final Widget? accion;
+  final Widget? centro;
 
   /// «Salir» en rojo, para que se distinga de las opciones del menú.
   static const _estiloSalir = EstiloTarjeta(
@@ -294,7 +303,7 @@ class _BarraNavegacion extends StatelessWidget {
           const SizedBox(width: Dimensiones.espaciado),
           Expanded(
             child: esInicio
-                ? const SizedBox.shrink()
+                ? (centro ?? const SizedBox.shrink())
                 : BotonAccesible(
                     texto: 'Inicio',
                     icono: Icons.home_rounded,
