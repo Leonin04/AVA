@@ -82,10 +82,23 @@ class FichaEstudianteControlador extends ControladorCarga<Estudiante> {
   }
 
   /// Cambia el método de acceso y la clave del estudiante.
+  /// Si la cuenta puede poner una clave nueva a este alumno (HU-34).
+  bool get puedeCambiarClave {
+    final actual = datos;
+    return actual != null &&
+        Permisos.puedeCambiarClaveAlumno(cuenta, actual, _listaAulas);
+  }
+
+  /// Pone una clave nueva al alumno (HU-34). La clave no se guarda en la
+  /// base de datos: con Firebase la cambia el servidor (T-144, T-145).
   Future<void> guardarAcceso(ClaveAcceso clave) async {
     final actual = datos;
     if (actual == null) return;
-    _comprobarPermiso(actual);
+    if (!puedeCambiarClave) {
+      throw const ErrorConMensaje(
+        'Solo la administración o su profesor pueden cambiar la clave.',
+      );
+    }
     await _autenticacion.guardarClave(actual.id, clave);
     await guardarPerfil(actual.copyWith(metodoAcceso: clave.metodo));
   }

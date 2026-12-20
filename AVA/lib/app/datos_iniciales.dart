@@ -65,6 +65,18 @@ void cargarDatosIniciales(AlmacenSimulado almacen) {
     ),
     const ClaveContrasena('tutor1234'),
   );
+  // Familiar de Diego: crea rutinas para casa y consulta su progreso
+  // (HU-31, HU-32).
+  cuenta(
+    const Cuenta(
+      id: 'familia',
+      nombre: 'Rosa Martín',
+      rol: Rol.tutor,
+      email: 'familia@colegio.example',
+      esFamiliar: true,
+    ),
+    const ClaveContrasena('familia1234'),
+  );
 
   const aulas = [
     Aula(
@@ -245,6 +257,7 @@ void cargarDatosIniciales(AlmacenSimulado almacen) {
       preferencias: preferencias,
       puedeModificarPreferencias: autorizado,
       puedeGestionarTareas: autorizado,
+      tutores: id == 'e01' ? const ['familia'] : const [],
     );
     almacen.guardar(
       RepositorioEstudiantesSimulado.coleccion,

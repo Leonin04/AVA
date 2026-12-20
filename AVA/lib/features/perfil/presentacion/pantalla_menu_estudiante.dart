@@ -11,9 +11,9 @@ import '../../../core/widgets/pantalla_estudiante.dart';
 import '../../autenticacion/presentacion/widgets/boton_cerrar_sesion.dart';
 import '../dominio/perfil_estudiante.dart';
 
-/// Pantalla principal del estudiante tras iniciar sesión: Agenda y Perfil
-/// (y crear tareas si su tutor se lo permite). Pocas opciones, grandes y
-/// de colores distintos.
+/// Pantalla principal del estudiante tras iniciar sesión: agenda, perfil,
+/// comedor y otras tareas del centro. «Crear tarea» está dentro de «Mi
+/// agenda» (T-154). Pocas opciones, grandes y de colores distintos.
 class PantallaMenuEstudiante extends StatelessWidget {
   const PantallaMenuEstudiante({super.key, required this.estudiante});
 
@@ -47,14 +47,6 @@ class PantallaMenuEstudiante extends StatelessWidget {
         ColorPastel.lavanda,
         () => Navigator.pushNamed(context, Rutas.perfil),
       ),
-      if (estudiante.puedeGestionarTareas)
-        _OpcionMenu(
-          'Crear tarea',
-          Pictogramas.lapiz,
-          Icons.add_task_rounded,
-          ColorPastel.menta,
-          () => Navigator.pushNamed(context, Rutas.nuevaTareaEstudiante),
-        ),
       // Boceto de la pantalla de inicio remodelada (figura 2): acceso al
       // comedor (HU-23).
       _OpcionMenu(
@@ -63,6 +55,22 @@ class PantallaMenuEstudiante extends StatelessWidget {
         Icons.restaurant_rounded,
         ColorPastel.melocoton,
         () => Navigator.pushNamed(context, Rutas.comedor),
+      ),
+      // Otras tareas del centro, como reprografía (HU-07 › T-155).
+      _OpcionMenu(
+        'Otras tareas',
+        Pictogramas.colegio,
+        Icons.work_rounded,
+        ColorPastel.amarillo,
+        () => Navigator.pushNamed(context, Rutas.otrasTareas),
+      ),
+      // Chat accesible con su profesor o tutor (HU-30).
+      _OpcionMenu(
+        'Mensajes',
+        Pictogramas.hablar,
+        Icons.chat_rounded,
+        ColorPastel.turquesa,
+        () => Navigator.pushNamed(context, Rutas.mensajes),
       ),
     ];
 

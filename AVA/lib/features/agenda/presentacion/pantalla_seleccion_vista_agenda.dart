@@ -21,50 +21,37 @@ typedef OpcionAgenda = ({
   String ruta,
 });
 
-/// Elección de cómo ver la agenda: semana, fin de semana, hoy o «ahora y
-/// después». Solo aparecen las vistas que el tutor ha habilitado (HU-10);
-/// la semana y el fin de semana van juntos en la vista semanal.
+/// «Mi agenda»: las vistas que el tutor ha habilitado (semana, fin de
+/// semana y hoy; HU-14, T-158) y, si el alumno puede gestionar sus tareas,
+/// «Crear tarea» en el hueco que ocupaba «Ahora y después» (HU-03, T-154).
 class PantallaSeleccionVistaAgenda extends StatelessWidget {
   const PantallaSeleccionVistaAgenda({super.key, required this.estudiante});
 
   final Estudiante estudiante;
 
-  static List<OpcionAgenda> _opciones(VistaAgenda vista) => switch (vista) {
-    VistaAgenda.semanal => [
-      (
-        nombre: vista.nombre,
-        pictograma: vista.pictograma,
-        icono: Icons.view_week_rounded,
-        color: vista.color,
-        ruta: Rutas.agendaSemanal,
-      ),
-      (
-        nombre: 'Fin de semana',
-        pictograma: Pictogramas.finDeSemana,
-        icono: Icons.weekend_rounded,
-        color: ColorPastel.lavanda,
-        ruta: Rutas.agendaFinDeSemana,
-      ),
-    ],
-    VistaAgenda.diaria => [
-      (
-        nombre: vista.nombre,
-        pictograma: vista.pictograma,
-        icono: Icons.today_rounded,
-        color: vista.color,
-        ruta: Rutas.agendaDiaria,
-      ),
-    ],
-    VistaAgenda.siguienteTarea => [
-      (
-        nombre: vista.nombre,
-        pictograma: vista.pictograma,
-        icono: Icons.skip_next_rounded,
-        color: vista.color,
-        ruta: Rutas.siguienteTarea,
-      ),
-    ],
-  };
+  static OpcionAgenda _opcion(VistaAgenda vista) => (
+    nombre: vista.nombre,
+    pictograma: vista.pictograma,
+    icono: switch (vista) {
+      VistaAgenda.semanal => Icons.view_week_rounded,
+      VistaAgenda.finDeSemana => Icons.weekend_rounded,
+      VistaAgenda.diaria => Icons.today_rounded,
+    },
+    color: vista.color,
+    ruta: switch (vista) {
+      VistaAgenda.semanal => Rutas.agendaSemanal,
+      VistaAgenda.finDeSemana => Rutas.agendaFinDeSemana,
+      VistaAgenda.diaria => Rutas.agendaDiaria,
+    },
+  );
+
+  static const OpcionAgenda _crearTarea = (
+    nombre: 'Crear tarea',
+    pictograma: Pictogramas.lapiz,
+    icono: Icons.add_task_rounded,
+    color: ColorPastel.amarillo,
+    ruta: Rutas.nuevaTareaEstudiante,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -74,7 +61,8 @@ class PantallaSeleccionVistaAgenda extends StatelessWidget {
         .vistasAgenda;
     final opciones = [
       for (final vista in VistaAgenda.values)
-        if (habilitadas.contains(vista)) ..._opciones(vista),
+        if (habilitadas.contains(vista)) _opcion(vista),
+      if (estudiante.puedeGestionarTareas) _crearTarea,
     ];
 
     return PantallaEstudiante(
@@ -82,7 +70,7 @@ class PantallaSeleccionVistaAgenda extends StatelessWidget {
       pictograma: Pictogramas.agenda,
       icono: Icons.calendar_month_rounded,
       textoVoz:
-          'Mi agenda. ¿Cómo la quieres ver? '
+          'Mi agenda. ¿Qué quieres hacer? '
           '${opciones.map((o) => o.nombre).join(', ')}.',
       cuerpo: CuadriculaAjustada<OpcionAgenda>(
         elementos: opciones,

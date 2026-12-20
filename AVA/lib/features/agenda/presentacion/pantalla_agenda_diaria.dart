@@ -1,11 +1,14 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../../core/constantes/dimensiones.dart';
 import '../../../core/constantes/paleta.dart';
 import '../../../core/constantes/pictogramas.dart';
 import '../../../core/utilidades/formato_fecha.dart';
+import '../../../core/utilidades/medida_texto.dart';
+import '../../../core/widgets/barra_paginas.dart';
 import '../../../core/widgets/boton_accesible.dart';
-import '../../../core/widgets/cuadricula_ajustada.dart';
 import '../../../core/widgets/mensaje_informativo.dart';
 import '../../../core/widgets/pantalla_estudiante.dart';
 import '../../../core/widgets/vista_carga.dart';
@@ -15,9 +18,10 @@ import '../logica/calculos_agenda.dart';
 import 'widgets/boton_tarea.dart';
 import 'widgets/estado_agenda_mixin.dart';
 
-/// Agenda de un día (HU-09): las tareas ordenadas por hora, cada una con un
-/// botón «Ver». Se distinguen la tarea de ahora y la de después (HU-10).
-/// Se ven todas a la vez: si hay muchas, se hacen más pequeñas.
+/// Agenda de un día (HU-09, T-156): las tareas en fila, de izquierda a
+/// derecha y por orden de hora, igual que cada día de la vista semanal. Se
+/// distinguen la tarea de ahora y la de después (HU-10). Si no caben con un
+/// tamaño legible, se pasa a las siguientes con las flechas laterales.
 class PantallaAgendaDiaria extends StatefulWidget {
   const PantallaAgendaDiaria({super.key, required this.estudiante, this.dia});
 
@@ -26,12 +30,30 @@ class PantallaAgendaDiaria extends StatefulWidget {
   /// Día a mostrar. Si es `null`, hoy.
   final DateTime? dia;
 
+  /// Cuántas tareas caben por página en [ancho] con la letra a escala
+  /// [escalaTexto], sin pasar de [total].
+  static int tareasPorPagina({
+    required int total,
+    required double ancho,
+    required double escalaTexto,
+  }) {
+    final anchoMinimo = 220 * escalaTexto.clamp(1.0, 2.0);
+    return ((ancho + _separacion) / (anchoMinimo + _separacion)).floor().clamp(
+      1,
+      math.max(1, total),
+    );
+  }
+
+  static const _separacion = Dimensiones.espaciadoPequeno;
+
   @override
   State<PantallaAgendaDiaria> createState() => _PantallaAgendaDiariaState();
 }
 
 class _PantallaAgendaDiariaState extends State<PantallaAgendaDiaria>
     with EstadoAgendaMixin {
+  int _pagina = 0;
+
   @override
   String get idEstudiante => widget.estudiante.id;
 
@@ -40,10 +62,81 @@ class _PantallaAgendaDiariaState extends State<PantallaAgendaDiaria>
 
   DateTime get _dia => widget.dia ?? agenda.ahora;
 
-  DestacadoTarea _destacado(Tarea tarea) {
-    if (tarea.id == agenda.tareaActual?.id) return DestacadoTarea.ahora;
-    if (tarea.id == agenda.siguienteTarea?.id) return DestacadoTarea.despues;
-    return DestacadoTarea.ninguno;
+  DestacadoTarea _destacado(Tarea tarea) => switch (tarea.id) {
+    final id when id == agenda.tareaActual?.id => DestacadoTarea.ahora,
+    final id when id == agenda.siguienteTarea?.id => DestacadoTarea.despues,
+    _ => DestacadoTarea.ninguno,
+  };
+
+  Widget _fila(BuildContext context, List<Tarea> tareas) {
+    final area = PantallaEstudiante.areaCuerpo(context);
+    final escala = MediaQuery.textScalerOf(context);
+    int porPaginaEn(double ancho) => PantallaAgendaDiaria.tareasPorPagina(
+      total: tareas.length,
+      ancho: ancho,
+      escalaTexto: escala.scale(1),
+    );
+    final completo = porPaginaEn(area.width);
+    final paginar = tareas.length > completo;
+    final ancho = paginar
+        ? area.width - ConFlechasLaterales.anchoReservado
+        : area.width;
+    final porPagina = paginar ? porPaginaEn(ancho) : completo;
+    final totalPaginas = (tareas.length / porPagina).ceil();
+    final pagina = _pagina.clamp(0, totalPaginas - 1);
+    const separacion = PantallaAgendaDiaria._separacion;
+    final anchoTarjeta = (ancho - separacion * (porPagina - 1)) / porPagina;
+    final altoTarjeta = math.min(area.height, 420 * escala.scale(1));
+
+    final estilo = Theme.of(context).textTheme.titleLarge ?? const TextStyle();
+    const relleno = 2 * Dimensiones.rellenoCompacto;
+    final tamanoTexto = MedidaTexto.tamanoComun(
+      tarjetas: [
+        for (final tarea in tareas)
+          BotonTarea.textos(tarea, destacado: _destacado(tarea)),
+      ],
+      estilo: estilo,
+      escala: escala,
+      ancho: anchoTarjeta - relleno,
+      alto: altoTarjeta / 2 - relleno,
+      maximo: estilo.fontSize ?? 22,
+    );
+    final visibles = tareas.skip(pagina * porPagina).take(porPagina).toList();
+
+    // Los huecos se mantienen en la última página para que las tarjetas no
+    // cambien de tamaño.
+    final fila = Center(
+      child: SizedBox(
+        height: altoTarjeta,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (var hueco = 0; hueco < porPagina; hueco++) ...[
+              if (hueco > 0) const SizedBox(width: separacion),
+              Expanded(
+                child: hueco < visibles.length
+                    ? BotonTarea(
+                        tarea: visibles[hueco],
+                        tamanoTexto: tamanoTexto,
+                        disposicion: DisposicionBoton.vertical,
+                        destacado: _destacado(visibles[hueco]),
+                        alPulsar: () => abrirTarea(visibles[hueco]),
+                      )
+                    : const SizedBox.shrink(),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+    return paginar
+        ? ConFlechasLaterales(
+            pagina: pagina,
+            totalPaginas: totalPaginas,
+            alCambiar: (nueva) => setState(() => _pagina = nueva),
+            child: fila,
+          )
+        : fila;
   }
 
   @override
@@ -61,46 +154,13 @@ class _PantallaAgendaDiariaState extends State<PantallaAgendaDiaria>
         controlador: agenda,
         constructor: (context, _) {
           final tareas = agenda.tareasDelDia(_dia);
-          if (tareas.isEmpty) {
-            return const MensajeInformativo(
-              icono: Icons.event_available_rounded,
-              pictograma: Pictogramas.descansar,
-              texto: 'Este día no tienes tareas.',
-            );
-          }
-          return CuadriculaAjustada<Tarea>(
-            elementos: tareas,
-            maxColumnas: tareas.length > 6 ? 2 : 1,
-            anchoMinimoCelda: 400,
-            altoMinimoCelda: 104,
-            altoMaximoCelda: 140,
-            espaciado: Dimensiones.espaciadoPequeno,
-            constructor: (context, tarea) => Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(
-                  child: BotonTarea(
-                    tarea: tarea,
-                    destacado: _destacado(tarea),
-                    alPulsar: () => abrirTarea(tarea),
-                  ),
-                ),
-                const SizedBox(width: Dimensiones.espaciadoPequeno),
-                SizedBox(
-                  width: 160,
-                  child: BotonAccesible(
-                    texto: 'Ver',
-                    etiquetaSemantica: 'Ver ${tarea.titulo}',
-                    pictograma: Pictogramas.ojo,
-                    icono: Icons.visibility_rounded,
-                    color: ColorPastel.cielo,
-                    disposicion: DisposicionBoton.horizontal,
-                    alPulsar: () => abrirTarea(tarea),
-                  ),
-                ),
-              ],
-            ),
-          );
+          return tareas.isEmpty
+              ? const MensajeInformativo(
+                  icono: Icons.event_available_rounded,
+                  pictograma: Pictogramas.descansar,
+                  texto: 'Este día no tienes tareas.',
+                )
+              : _fila(context, tareas);
         },
       ),
     );
@@ -109,7 +169,6 @@ class _PantallaAgendaDiariaState extends State<PantallaAgendaDiaria>
   String _textoVoz(bool esHoy, String nombreDia) {
     final tareas = agenda.tareasDelDia(_dia);
     final inicio = esHoy ? 'Hoy es $nombreDia.' : '$nombreDia.';
-    if (tareas.isEmpty) return '$inicio No tienes tareas.';
     final lista = tareas
         .map(
           (t) =>
@@ -117,6 +176,8 @@ class _PantallaAgendaDiariaState extends State<PantallaAgendaDiaria>
               '${t.inicio.minute.toString().padLeft(2, '0')}',
         )
         .join('. ');
-    return '$inicio Tus tareas son: $lista.';
+    return tareas.isEmpty
+        ? '$inicio No tienes tareas.'
+        : '$inicio Tus tareas son: $lista.';
   }
 }

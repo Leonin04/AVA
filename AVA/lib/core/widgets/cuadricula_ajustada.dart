@@ -18,7 +18,8 @@ import 'barra_paginas.dart';
 /// Con [permitirPaginas] (pantallas con muchas opciones, como el perfil),
 /// si no caben con celdas de al menos [anchoMinimoCelda] × [altoMinimoCelda]
 /// (multiplicado por el tamaño de letra elegido), en lugar de hacerlos
-/// ilegibles se reparten en páginas con «Anterior» y «Siguiente».
+/// ilegibles se reparten en páginas con una flecha a cada lado
+/// ([ConFlechasLaterales]).
 class CuadriculaAjustada<T> extends StatefulWidget {
   const CuadriculaAjustada({
     super.key,
@@ -116,52 +117,45 @@ class _CuadriculaAjustadaState<T> extends State<CuadriculaAjustada<T>> {
         ? const SizedBox.shrink()
         : LayoutBuilder(
             builder: (context, restricciones) {
-              final ancho = restricciones.maxWidth;
+              final anchoTotal = restricciones.maxWidth;
               final alto = restricciones.maxHeight;
-              int capacidadEn(double altoDisponible) =>
-                  DistribucionCuadricula.capacidad(
-                    ancho: ancho,
-                    alto: altoDisponible,
-                    espaciado: widget.espaciado,
-                    anchoMinimo: math.min(
-                      widget.anchoMinimoCelda * escala,
-                      ancho,
-                    ),
-                    altoMinimo: math.min(
-                      widget.altoMinimoCelda * escala,
-                      altoDisponible,
-                    ),
-                    maxColumnas: widget.maxColumnas,
-                  );
+              int capacidadEn(double ancho) => DistribucionCuadricula.capacidad(
+                ancho: ancho,
+                alto: alto,
+                espaciado: widget.espaciado,
+                anchoMinimo: math.min(widget.anchoMinimoCelda * escala, ancho),
+                altoMinimo: math.min(widget.altoMinimoCelda * escala, alto),
+                maxColumnas: widget.maxColumnas,
+              );
 
-              double? letraCon(int porPagina, double altoDisponible) =>
-                  _letraComun(
-                    context,
-                    porPagina: porPagina,
-                    ancho: ancho,
-                    alto: altoDisponible,
-                    escala: escala,
-                  );
-              bool legible(int porPagina, double altoDisponible) =>
-                  (letraCon(porPagina, altoDisponible) ??
+              double? letraCon(int porPagina, double ancho) => _letraComun(
+                context,
+                porPagina: porPagina,
+                ancho: ancho,
+                alto: alto,
+                escala: escala,
+              );
+              bool legible(int porPagina, double ancho) =>
+                  (letraCon(porPagina, ancho) ??
                       Dimensiones.letraMinimaLegible) >=
                   Dimensiones.letraMinimaLegible;
 
+              // Si no cabe todo legible, se reparte en páginas y se dejan
+              // los huecos de las flechas a los lados.
               final paginar =
                   widget.permitirPaginas &&
-                  (total > capacidadEn(alto) || !legible(total, alto));
-              final altoCuadricula = paginar
-                  ? alto - Dimensiones.altoBarraPaginas - widget.espaciado
-                  : alto;
+                  (total > capacidadEn(anchoTotal) ||
+                      !legible(total, anchoTotal));
+              final ancho = paginar
+                  ? anchoTotal - ConFlechasLaterales.anchoReservado
+                  : anchoTotal;
               var porPagina = paginar
-                  ? math.min(capacidadEn(altoCuadricula), total)
+                  ? math.min(capacidadEn(ancho), total)
                   : total;
-              while (paginar &&
-                  porPagina > 1 &&
-                  !legible(porPagina, altoCuadricula)) {
+              while (paginar && porPagina > 1 && !legible(porPagina, ancho)) {
                 porPagina--;
               }
-              final letra = letraCon(porPagina, altoCuadricula);
+              final letra = letraCon(porPagina, ancho);
               final totalPaginas = math.max(1, (total / porPagina).ceil());
               final pagina = _pagina.clamp(0, totalPaginas - 1);
               final visibles = widget.elementos
@@ -169,31 +163,25 @@ class _CuadriculaAjustadaState<T> extends State<CuadriculaAjustada<T>> {
                   .take(porPagina)
                   .toList();
 
-              return Column(
-                children: [
-                  Expanded(
-                    child: _LetraComun(
-                      tamano: letra,
-                      child: _Rejilla<T>(
-                        elementos: visibles,
-                        // Todas las páginas usan las mismas celdas, para que nada
-                        // cambie de tamaño al pasar de página.
-                        huecos: porPagina,
-                        cuadricula: widget,
-                        escala: escala,
-                      ),
-                    ),
-                  ),
-                  if (paginar) ...[
-                    SizedBox(height: widget.espaciado),
-                    BarraPaginas(
+              final rejilla = _LetraComun(
+                tamano: letra,
+                child: _Rejilla<T>(
+                  elementos: visibles,
+                  // Todas las páginas usan las mismas celdas, para que nada
+                  // cambie de tamaño al pasar de página.
+                  huecos: porPagina,
+                  cuadricula: widget,
+                  escala: escala,
+                ),
+              );
+              return paginar
+                  ? ConFlechasLaterales(
                       pagina: pagina,
                       totalPaginas: totalPaginas,
                       alCambiar: (nueva) => setState(() => _pagina = nueva),
-                    ),
-                  ],
-                ],
-              );
+                      child: rejilla,
+                    )
+                  : rejilla;
             },
           );
   }

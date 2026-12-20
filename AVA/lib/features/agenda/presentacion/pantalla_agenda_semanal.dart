@@ -8,6 +8,7 @@ import '../../../core/constantes/paleta.dart';
 import '../../../core/constantes/pictogramas.dart';
 import '../../../core/utilidades/formato_fecha.dart';
 import '../../../core/utilidades/medida_texto.dart';
+import '../../../core/widgets/barra_paginas.dart';
 import '../../../core/widgets/boton_accesible.dart';
 import '../../../core/widgets/pantalla_estudiante.dart';
 import '../../../core/widgets/vista_carga.dart';
@@ -33,9 +34,9 @@ typedef RepartoSemana = ({
 /// tareas en columnas, por orden de hora.
 ///
 /// [finDeSemana] separa la semana en dos vistas: de lunes a viernes, o
-/// sábado y domingo. Si todo no cabe con un tamaño legible, abajo a la
-/// derecha aparece «Siguiente», que pasa a las tareas siguientes (y luego a
-/// los días siguientes). Nunca hay que desplazarse.
+/// sábado y domingo. Si todo no cabe con un tamaño legible, se reparte en
+/// páginas con una flecha a cada lado (T-158): primero las tareas siguientes
+/// y luego los días siguientes. Nunca hay que desplazarse.
 class PantallaAgendaSemanal extends StatefulWidget {
   const PantallaAgendaSemanal({
     super.key,
@@ -108,15 +109,21 @@ class _PantallaAgendaSemanalState extends State<PantallaAgendaSemanal>
   RepartoSemana _reparto(BuildContext context) {
     final area = PantallaEstudiante.areaCuerpo(context);
     final dias = _dias;
-    return PantallaAgendaSemanal.repartir(
+    RepartoSemana en(double ancho) => PantallaAgendaSemanal.repartir(
       dias: dias.length,
       maxTareas: dias
           .map((dia) => agenda.tareasDelDia(dia).length)
           .fold(0, math.max),
-      ancho: area.width,
+      ancho: ancho,
       alto: area.height,
       escalaTexto: MediaQuery.textScalerOf(context).scale(1),
     );
+    // Si hacen falta páginas, se repite el reparto sin el hueco de las
+    // flechas laterales.
+    final completo = en(area.width);
+    return completo.paginasDias * completo.paginasTareas > 1
+        ? en(area.width - ConFlechasLaterales.anchoReservado)
+        : completo;
   }
 
   /// Letra común a todas las tarjetas: la mayor con la que caben todas, para
@@ -158,7 +165,6 @@ class _PantallaAgendaSemanalState extends State<PantallaAgendaSemanal>
     final reparto = _reparto(context);
     final total = reparto.paginasDias * reparto.paginasTareas;
     final pagina = _pagina.clamp(0, total - 1);
-    final esUltima = pagina == total - 1;
 
     return PantallaEstudiante(
       titulo: _titulo,
@@ -170,24 +176,6 @@ class _PantallaAgendaSemanalState extends State<PantallaAgendaSemanal>
           : Icons.view_week_rounded,
       color: widget.finDeSemana ? ColorPastel.lavanda : ColorPastel.cielo,
       textoVoz: '$_titulo. Toca un día para ver sus tareas.',
-      // «Siguiente» abajo a la derecha, como en todas las pantallas, solo si
-      // no cabe todo; en la última página vuelve al principio.
-      accion: total > 1
-          ? BotonAccesible(
-              texto: esUltima ? 'Al principio' : 'Siguiente',
-              textoSecundario: '${pagina + 1} de $total',
-              etiquetaSemantica: esUltima
-                  ? 'Volver a la primera página, ${pagina + 1} de $total'
-                  : 'Ver la página siguiente, ${pagina + 1} de $total',
-              icono: esUltima
-                  ? Icons.first_page_rounded
-                  : Icons.arrow_forward_rounded,
-              color: ColorPastel.menta,
-              disposicion: DisposicionBoton.horizontal,
-              alPulsar: () =>
-                  setState(() => _pagina = esUltima ? 0 : pagina + 1),
-            )
-          : null,
       cuerpo: VistaCarga<List<Tarea>>(
         controlador: agenda,
         constructor: (context, _) {
@@ -206,7 +194,7 @@ class _PantallaAgendaSemanalState extends State<PantallaAgendaSemanal>
               .take(reparto.filas)
               .toList();
 
-          return Column(
+          final filas = Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               for (final (indice, dia) in visibles.indexed) ...[
@@ -234,6 +222,14 @@ class _PantallaAgendaSemanalState extends State<PantallaAgendaSemanal>
               ],
             ],
           );
+          return total > 1
+              ? ConFlechasLaterales(
+                  pagina: pagina,
+                  totalPaginas: total,
+                  alCambiar: (nueva) => setState(() => _pagina = nueva),
+                  child: filas,
+                )
+              : filas;
         },
       ),
     );

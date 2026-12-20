@@ -2,80 +2,91 @@ import 'package:flutter/material.dart';
 
 import '../constantes/dimensiones.dart';
 import '../constantes/paleta.dart';
+import '../tema/ajustes_interfaz.dart';
 import 'boton_accesible.dart';
 
-/// Barra para pasar de página cuando el contenido no cabe legible en una
-/// sola pantalla: «Anterior», el texto de la página y «Siguiente».
+/// Contenido repartido en páginas, con una flecha a cada lado para pasar de
+/// una a otra dentro del mismo menú o vista (HU-14, T-158).
 ///
-/// Los botones mantienen su hueco aunque no aparezcan (primera o última
-/// página), para que nada cambie de sitio (WCAG 3.2.3).
-class BarraPaginas extends StatelessWidget {
-  const BarraPaginas({
+/// Las dos flechas miden lo mismo y van centradas en vertical. Una flecha
+/// solo aparece si hay otra página en esa dirección, pero su hueco se
+/// mantiene para que el contenido no cambie de sitio (WCAG 3.2.3). Para
+/// avanzar a otro paso u otra pantalla se usa «Siguiente», abajo a la
+/// derecha; estas flechas no lo sustituyen.
+class ConFlechasLaterales extends StatelessWidget {
+  const ConFlechasLaterales({
     super.key,
     required this.pagina,
     required this.totalPaginas,
     required this.alCambiar,
-    this.texto,
+    required this.child,
   });
 
   /// Página actual, empezando en 0.
   final int pagina;
   final int totalPaginas;
   final ValueChanged<int> alCambiar;
+  final Widget child;
 
-  /// Texto central. Por defecto, «1 de 3».
-  final String? texto;
+  /// Ancho que ocupan las dos flechas con su separación, para descontarlo
+  /// al repartir el contenido.
+  static const double anchoReservado =
+      2 * (Dimensiones.anchoFlechaPagina + Dimensiones.espaciadoPequeno);
+
+  Widget _flecha(
+    BuildContext context, {
+    required bool hacia,
+    required bool visible,
+  }) {
+    final destino = hacia ? pagina + 1 : pagina - 1;
+    final icono = hacia
+        ? Icons.arrow_forward_ios_rounded
+        : Icons.arrow_back_ios_new_rounded;
+    final color = AjustesInterfaz.of(
+      context,
+    ).estiloDe(ColorPastel.lavanda).acento;
+    return SizedBox(
+      width: Dimensiones.anchoFlechaPagina,
+      child: Center(
+        child: SizedBox(
+          width: Dimensiones.anchoFlechaPagina,
+          height: Dimensiones.altoFlechaPagina,
+          child: visible
+              ? BotonAccesible(
+                  texto: hacia ? 'Siguiente página' : 'Página anterior',
+                  etiquetaSemantica:
+                      '${hacia ? 'Página siguiente' : 'Página anterior'}, '
+                      '${destino + 1} de $totalPaginas',
+                  ocultarTexto: true,
+                  icono: icono,
+                  // La flecha ocupa todo el botón para que se vea bien.
+                  imagen: (lado) => Icon(icono, size: lado, color: color),
+                  color: ColorPastel.lavanda,
+                  alPulsar: () => alCambiar(destino),
+                )
+              : const SizedBox.shrink(),
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    final hayAnterior = pagina > 0;
-    final haySiguiente = pagina < totalPaginas - 1;
-    final textoPagina = texto ?? '${pagina + 1} de $totalPaginas';
-
-    return SizedBox(
-      height: Dimensiones.altoBarraPaginas,
-      child: Row(
-        children: [
-          Expanded(
-            child: hayAnterior
-                ? BotonAccesible(
-                    texto: 'Anterior',
-                    etiquetaSemantica: 'Página anterior',
-                    icono: Icons.arrow_back_rounded,
-                    color: ColorPastel.lavanda,
-                    disposicion: DisposicionBoton.horizontal,
-                    alPulsar: () => alCambiar(pagina - 1),
-                  )
-                : const SizedBox.shrink(),
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _flecha(context, hacia: false, visible: pagina > 0),
+        const SizedBox(width: Dimensiones.espaciadoPequeno),
+        Expanded(
+          child: Semantics(
+            liveRegion: true,
+            label: 'Página ${pagina + 1} de $totalPaginas',
+            child: child,
           ),
-          Expanded(
-            child: Semantics(
-              liveRegion: true,
-              child: Center(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    textoPagina,
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
-                ),
-              ),
-            ),
-          ),
-          Expanded(
-            child: haySiguiente
-                ? BotonAccesible(
-                    texto: 'Siguiente',
-                    etiquetaSemantica: 'Página siguiente',
-                    icono: Icons.arrow_forward_rounded,
-                    color: ColorPastel.menta,
-                    disposicion: DisposicionBoton.horizontal,
-                    alPulsar: () => alCambiar(pagina + 1),
-                  )
-                : const SizedBox.shrink(),
-          ),
-        ],
-      ),
+        ),
+        const SizedBox(width: Dimensiones.espaciadoPequeno),
+        _flecha(context, hacia: true, visible: pagina < totalPaginas - 1),
+      ],
     );
   }
 }

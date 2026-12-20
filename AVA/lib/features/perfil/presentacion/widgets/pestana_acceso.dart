@@ -2,12 +2,15 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/constantes/dimensiones.dart';
 import '../../../../core/utilidades/controlador_carga.dart';
+import '../../../../core/widgets/dialogo_confirmacion.dart';
 import '../../../../core/widgets/pantalla_gestion.dart';
 import '../../../autenticacion/dominio/clave_acceso.dart';
 import '../../../autenticacion/presentacion/widgets/editor_clave.dart';
 import '../../logica/ficha_estudiante_controlador.dart';
 
-/// Método de acceso del alumno y su clave (HU-09).
+/// Método de acceso del alumno y su clave (HU-09). Solo la administración
+/// o su profesor del centro pueden ponerle una clave nueva (HU-34, T-145).
+/// La clave no se guarda en la base de datos ni en ningún registro.
 class PestanaAcceso extends StatefulWidget {
   const PestanaAcceso({super.key, required this.controlador});
 
@@ -31,10 +34,21 @@ class _PestanaAccesoState extends State<PestanaAcceso> {
       return;
     }
 
+    final nombre = widget.controlador.datos?.nombre ?? 'el alumno';
+    final confirmado = await mostrarDialogoConfirmacion(
+      context,
+      titulo: '¿Cambiar la clave de $nombre?',
+      mensaje: 'A partir de ahora entrará con la clave nueva.',
+      textoConfirmar: 'Sí, cambiar',
+    );
+    if (!confirmado) return;
+
     setState(() => _guardando = true);
     try {
       await widget.controlador.guardarAcceso(clave);
-      avisos.showSnackBar(const SnackBar(content: Text('Acceso guardado.')));
+      avisos.showSnackBar(
+        SnackBar(content: Text('Clave cambiada. $nombre ya puede entrar.')),
+      );
     } on ErrorConMensaje catch (error) {
       avisos.showSnackBar(SnackBar(content: Text(error.mensaje)));
     } finally {
@@ -45,6 +59,15 @@ class _PestanaAccesoState extends State<PestanaAcceso> {
   @override
   Widget build(BuildContext context) {
     final estudiante = widget.controlador.datos!;
+
+    if (!widget.controlador.puedeCambiarClave) {
+      return TituloSeccion(
+        'Método actual: ${estudiante.metodoAcceso.nombre}',
+        descripcion:
+            'Solo la administración o su profesor del centro pueden '
+            'cambiar la clave del alumno.',
+      );
+    }
 
     return SingleChildScrollView(
       padding: const EdgeInsets.only(bottom: Dimensiones.espaciado * 2),
@@ -67,7 +90,7 @@ class _PestanaAccesoState extends State<PestanaAcceso> {
             child: FilledButton.icon(
               onPressed: _guardando ? null : _guardar,
               icon: const Icon(Icons.save_rounded),
-              label: const Text('Guardar acceso'),
+              label: const Text('Cambiar la clave'),
             ),
           ),
         ],

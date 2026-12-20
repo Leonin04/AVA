@@ -23,7 +23,7 @@ class PantallaPanelGestion extends StatelessWidget {
   Widget build(BuildContext context) {
     final opciones = <_OpcionPanel>[
       _OpcionPanel(
-        Permisos.esAdministrador(cuenta) ? 'Alumnos' : 'Mis alumnos',
+        Permisos.nombreListaAlumnos(cuenta),
         'Perfil, accesibilidad, acceso y tareas',
         Pictogramas.alumno,
         Icons.groups_rounded,
@@ -47,6 +47,42 @@ class PantallaPanelGestion extends StatelessWidget {
           Icons.restaurant_rounded,
           ColorPastel.rosa,
           Rutas.comedorGestion,
+        ),
+      if (Permisos.puedeUsarChat(cuenta))
+        const _OpcionPanel(
+          'Mensajes',
+          'Chat accesible con tus alumnos',
+          Pictogramas.hablar,
+          Icons.chat_rounded,
+          ColorPastel.turquesa,
+          Rutas.mensajesGestion,
+        ),
+      if (Permisos.puedeVerProgresoFamilia(cuenta))
+        const _OpcionPanel(
+          'Progreso en el colegio',
+          'Tareas terminadas y resumen de cada día',
+          Pictogramas.exito,
+          Icons.emoji_events_rounded,
+          ColorPastel.lima,
+          Rutas.progresoFamilia,
+        ),
+      if (Permisos.puedeCrearRutinasCasa(cuenta))
+        const _OpcionPanel(
+          'Rutinas para casa',
+          'Actividades de casa con pasos',
+          Pictogramas.casa,
+          Icons.home_work_rounded,
+          ColorPastel.melocoton,
+          Rutas.rutinasCasa,
+        ),
+      if (Permisos.puedeGestionarTareasCentro(cuenta))
+        const _OpcionPanel(
+          'Otras tareas',
+          'Reprografía y otras tareas: encargado, listas y peticiones',
+          Pictogramas.fotocopiadora,
+          Icons.work_rounded,
+          ColorPastel.amarillo,
+          Rutas.otrasTareasGestion,
         ),
       if (Permisos.puedeCrearEncargos(cuenta))
         const _OpcionPanel(

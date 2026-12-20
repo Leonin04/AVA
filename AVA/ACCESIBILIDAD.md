@@ -18,19 +18,18 @@ comprobado con pruebas automáticas (`flutter test`).
 
 - **Todo a la vista, sin desplazamiento.** Ninguna pantalla del alumno
   tiene scroll: los elementos se reparten el espacio (`CuadriculaAjustada`).
-  Solo hay botones para avanzar en dos sitios donde, si no, se verían
-  demasiado pequeños: la semana y las opciones del perfil. Los botones
-  «Anterior» y «Siguiente» también aparecen en los pasos de una tarea, para
-  verlos de uno en uno. Hay pruebas que lo comprueban en todo el recorrido y
-  con letra muy grande.
-- **Semana con tareas grandes.** Se ven siempre los 7 días, cada uno en su
-  columna, con 3 tareas como mucho para que se lean bien. Si un día tiene
-  más, debajo aparece «Ver más» para pasar a las 3 siguientes; en la última
-  tanda el botón se llama «Volver» y regresa a las primeras. Con letra muy
-  grande, si 3 no caben legibles, se ven menos por tanda.
-- **Perfil por páginas.** Si las opciones de accesibilidad no caben con
-  letra legible, se reparten en páginas con «Anterior», «1 de 2» y
-  «Siguiente» (`BarraPaginas`).
+  Hay pruebas que lo comprueban en todo el recorrido y con letra muy grande.
+- **Flechas laterales para pasar de página** (iteración 3, T-158). Cuando un
+  menú o una vista no cabe con letra legible (la semana, «Hoy», los
+  submenús del perfil, los mensajes…), se reparte en páginas con una flecha
+  a cada lado, centradas en vertical y del mismo tamaño. Una flecha solo
+  aparece si hay otra página en esa dirección, pero su hueco se mantiene
+  para que nada cambie de sitio (`ConFlechasLaterales`). «Siguiente», abajo
+  a la derecha, queda solo para avanzar a otro paso u otra pantalla.
+- **Semana y Hoy en filas.** En la semana, un día por fila y sus tareas en
+  columnas, por la hora; en «Hoy», las tareas del día en una fila, de
+  izquierda a derecha (T-156). «Semana» y «Fin de semana» van por separado
+  y el tutor elige cuáles ve cada alumno (T-158).
 - **Misma letra en todas las tarjetas.** En la semana y en el perfil se
   calcula una sola letra, la mayor con la que caben todas, para que las de
   nombre largo no se vean más pequeñas; el pictograma usa el espacio que
@@ -60,8 +59,12 @@ comprobado con pruebas automáticas (`flutter test`).
   fondo claro para todos; no hay modo oscuro.
 - **Barra de progreso** al empezar una tarea: se llena en tiempo real
   durante lo que dura la tarea.
-- **Ahora / después** (HU-11): formato habitual en agendas visuales, con la
-  parte del día en pictograma para quien no lee el reloj (persona Álex).
+- **Ahora / después** (HU-11): la tarea actual y la siguiente se marcan en
+  «Hoy» y «Semana». La vista propia «Ahora y después» se quitó en la
+  iteración 3 (T-157) para que «Mi agenda» tenga menos opciones.
+- **Chat con frases rápidas** (HU-30): el alumno no tiene que escribir; toca
+  una frase con pictograma («Necesito ayuda», «Tengo una duda»…) y puede
+  oír cada mensaje al tocarlo.
 - **Pasos de uno en uno** en el detalle de la tarea (persona Diego). Mientras
   se hace, solo se ve el paso actual con su pictograma o foto (HU-20) y se
   avanza confirmando «He terminado este paso»; «Todavía no» deja el paso como

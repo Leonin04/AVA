@@ -31,8 +31,8 @@ class PreferenciasAccesibilidad {
     this.filtroAntitemblor = false,
     this.vistasAgenda = const {
       VistaAgenda.semanal,
+      VistaAgenda.finDeSemana,
       VistaAgenda.diaria,
-      VistaAgenda.siguienteTarea,
     },
   });
 
@@ -91,16 +91,17 @@ class PreferenciasAccesibilidad {
     'botonEscuchar': botonEscuchar,
     'filtroAntitemblor': filtroAntitemblor,
     'vistasAgenda': [for (final vista in vistasAgenda) vista.name],
+    'vistasAgendaVersion': VistaAgenda.versionGuardada,
   };
 
   factory PreferenciasAccesibilidad.fromMap(Object? datos) {
     const porDefecto = PreferenciasAccesibilidad();
     if (datos is! Map) return porDefecto;
 
-    final vistas = {
-      for (final nombre in datos['vistasAgenda'] as List? ?? const [])
-        ?VistaAgenda.porNombre(nombre as String),
-    };
+    final vistas = VistaAgenda.desdeGuardadas(
+      datos['vistasAgenda'],
+      datos['vistasAgendaVersion'],
+    );
     return PreferenciasAccesibilidad(
       tamanoTexto: TamanoTexto.values.firstWhere(
         (t) => t.name == datos['tamanoTexto'],

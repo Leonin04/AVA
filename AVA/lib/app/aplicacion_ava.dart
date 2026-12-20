@@ -27,9 +27,15 @@ import '../features/tareas/dominio/repositorio_tareas_firebase.dart';
 import '../features/tareas/dominio/repositorio_tareas_simulado.dart';
 import '../features/avisos/logica/avisos_estudiante_controlador.dart';
 import '../features/avisos/presentacion/con_aviso_previo.dart';
+import '../features/chat/dominio/repositorio_chat.dart';
+import '../features/chat/dominio/repositorio_chat_firebase.dart';
+import '../features/chat/dominio/repositorio_chat_simulado.dart';
 import '../features/comedor/dominio/repositorio_comedor.dart';
 import '../features/comedor/dominio/repositorio_comedor_firebase.dart';
 import '../features/comedor/dominio/repositorio_comedor_simulado.dart';
+import '../features/otras_tareas/dominio/repositorio_tareas_centro.dart';
+import '../features/otras_tareas/dominio/repositorio_tareas_centro_firebase.dart';
+import '../features/otras_tareas/dominio/repositorio_tareas_centro_simulado.dart';
 import 'datos_iniciales.dart';
 import 'rutas.dart';
 
@@ -91,6 +97,10 @@ class AplicacionAva extends StatelessWidget {
     ),
     Provider<RepositorioTareas>(create: (_) => RepositorioTareasFirebase()),
     Provider<RepositorioComedor>(create: (_) => RepositorioComedorFirebase()),
+    Provider<RepositorioTareasCentro>(
+      create: (_) => RepositorioTareasCentroFirebase(),
+    ),
+    Provider<RepositorioChat>(create: (_) => RepositorioChatFirebase()),
   ];
 
   List<SingleChildWidget> _repositoriosSimulados() => [
@@ -115,6 +125,12 @@ class AplicacionAva extends StatelessWidget {
     ),
     Provider<RepositorioComedor>(
       create: (c) => RepositorioComedorSimulado(c.read<AlmacenSimulado>()),
+    ),
+    Provider<RepositorioTareasCentro>(
+      create: (c) => RepositorioTareasCentroSimulado(c.read<AlmacenSimulado>()),
+    ),
+    Provider<RepositorioChat>(
+      create: (c) => RepositorioChatSimulado(c.read<AlmacenSimulado>()),
     ),
   ];
 }

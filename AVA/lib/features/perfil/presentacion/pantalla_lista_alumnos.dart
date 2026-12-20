@@ -55,9 +55,7 @@ class _PantallaListaAlumnosState extends State<PantallaListaAlumnos> {
   @override
   Widget build(BuildContext context) {
     return PantallaGestion(
-      titulo: Permisos.esAdministrador(widget.cuenta)
-          ? 'Alumnos'
-          : 'Mis alumnos',
+      titulo: Permisos.nombreListaAlumnos(widget.cuenta),
       desplazable: false,
       cuerpo: VistaCarga<List<AlumnoConAula>>(
         controlador: _controlador,

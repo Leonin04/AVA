@@ -39,6 +39,35 @@ abstract final class Permisos {
   static bool puedeGestionarComedor(Cuenta? cuenta) =>
       esAdministrador(cuenta) || _esTutorDelCentro(cuenta);
 
+  /// Nombre de la lista de alumnos de la cuenta: «Alumnos» para la
+  /// administración, «Mis hijos» para la familia y «Mis alumnos» para el
+  /// profesorado.
+  static String nombreListaAlumnos(Cuenta? cuenta) => esAdministrador(cuenta)
+      ? 'Alumnos'
+      : (cuenta?.esFamiliar ?? false)
+      ? 'Mis hijos'
+      : 'Mis alumnos';
+
+  /// Configurar las otras tareas del centro, nombrar a su encargado,
+  /// corregir sus listas y hacer peticiones, como las de reprografía
+  /// (HU-33, HU-35): administración y tutores del centro.
+  static bool puedeGestionarTareasCentro(Cuenta? cuenta) =>
+      esAdministrador(cuenta) || _esTutorDelCentro(cuenta);
+
+  /// Crear rutinas para casa con pasos para sus alumnos (HU-31): el
+  /// familiar autorizado, los tutores y la administración.
+  static bool puedeCrearRutinasCasa(Cuenta? cuenta) =>
+      cuenta?.esGestion ?? false;
+
+  /// Consultar desde casa el progreso de su hijo (HU-32): el familiar.
+  static bool puedeVerProgresoFamilia(Cuenta? cuenta) =>
+      cuenta?.rol == Rol.tutor && cuenta!.esFamiliar;
+
+  /// Hablar por el chat accesible con sus alumnos (HU-30): sus profesores
+  /// del centro y la administración. La familia no tiene chat.
+  static bool puedeUsarChat(Cuenta? cuenta) =>
+      esAdministrador(cuenta) || _esTutorDelCentro(cuenta);
+
   /// Ver y cambiar la información de dietas (HU-24, T-116, T-117): solo
   /// administración y tutores del centro. Nunca el estudiante, ni el
   /// encargado del comedor, ni el tutor familiar.
@@ -65,6 +94,17 @@ abstract final class Permisos {
       Rol.estudiante => cuenta.id == estudiante.id,
     };
   }
+
+  /// Poner una clave nueva a un alumno (HU-34): la administración o un
+  /// profesor del centro que lo tenga asignado. El tutor familiar no.
+  static bool puedeCambiarClaveAlumno(
+    Cuenta? cuenta,
+    Estudiante estudiante,
+    List<Aula> aulas,
+  ) =>
+      esAdministrador(cuenta) ||
+      (_esTutorDelCentro(cuenta) &&
+          puedeGestionarEstudiante(cuenta, estudiante, aulas));
 
   /// Aulas que [cuenta] puede gestionar: todas para el administrador y las
   /// suyas para un tutor.

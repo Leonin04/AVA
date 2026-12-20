@@ -9,9 +9,10 @@ abstract final class Dimensiones {
   static const double altoBarraNavegacion = 96;
   static const double altoCabecera = 88;
 
-  /// Alto de la barra «Anterior / 1 de 3 / Siguiente» cuando el contenido
-  /// no cabe legible en una sola pantalla.
-  static const double altoBarraPaginas = 80;
+  /// Flechas laterales para pasar de página dentro de un menú o vista
+  /// (T-158): las dos miden lo mismo.
+  static const double anchoFlechaPagina = 72;
+  static const double altoFlechaPagina = 140;
 
   /// Tamaño de letra mínimo (antes de aplicar la escala elegida por el
   /// alumno) para considerar un texto legible. Si no se alcanza, se

@@ -66,6 +66,29 @@ El estado de los registros sigue usando los valores que ya había
 (`pendiente`, `iniciada`, `terminada`), no los del entregable (`pendiente`,
 `en curso`, `completada`), para no romper los datos guardados.
 
+## Iteración 3
+
+Hay que publicar **las reglas** y **la función de servidor**:
+
+```
+firebase deploy --only firestore:rules
+cd functions && npm install && cd ..
+firebase deploy --only functions
+```
+
+La función necesita el plan Blaze (de pago por uso); el uso de AVA entra en
+la cuota gratuita. Sin ella, cambiar la clave de un alumno avisa de que el
+servicio de claves no está activado.
+
+| Documento | Campo o colección | Para qué |
+|---|---|---|
+| `tareas_centro/{id}` | `nombre`, `pictograma`, `color`, `encargado`, `conPeticiones` | Otras tareas del centro (HU-35). Reprografía (`reprografia`) existe siempre y no se puede borrar (HU-33). **Colección nueva** |
+| `tareas_centro_dias/{idTarea}_{yyyy-MM-dd}` | `idTarea`, `fecha`, `participacion.{estudianteId}` | Quién va a cada tarea ese día (T-155, T-153). **Colección nueva** |
+| `peticiones_centro/{id}` | `idTarea`, `texto`, `creadaEn`, `idSolicitante`, `nombreSolicitante`, `hecha`, `hechaPor` | Peticiones a reprografía u otras tareas; el encargado solo puede marcarlas como hechas (T-143). **Colección nueva** |
+| `chats/{estudianteId}/mensajes/{id}` | `idAutor`, `nombreAutor`, `deEstudiante`, `texto`, `pictograma`, `enviadoEn`, `leido` | Chat accesible (HU-30). Solo lo ven el alumno, sus profesores del centro y la administración; la familia no tiene chat. **Colección nueva** |
+| `estudiantes/{id}.preferencias.ava` | `vistasAgendaVersion` | Formato nuevo de las vistas de «Mi agenda» (T-158): con datos antiguos, «Semana» activa también «Fin de semana» |
+| Función `cambiarClaveAlumno` | — | Pone la clave nueva de un alumno con el Admin SDK (HU-34). Comprueba en el servidor que quien la pide es la administración o un profesor del centro del alumno. No guarda la clave |
+
 ## Correspondencias
 
 - **Preferencias:** `comunicacion.pictogramas/texto/voz` ↔ ver dibujos,
@@ -81,7 +104,7 @@ El estado de los registros sigue usando los valores que ya había
 
 ## Limitaciones (las mismas de `database/README.md`)
 
-- La clave de un alumno no se puede cambiar desde la app: la ficha lo
-  explica en pantalla.
+- La clave de un alumno solo se puede cambiar con la función de servidor
+  `cambiarClaveAlumno` publicada (HU-34).
 - La contraseña de tutores y administradores la cambia cada persona con
   «¿Has olvidado la contraseña?».

@@ -74,10 +74,10 @@ abstract final class ConversionFirestore {
 
     final colores = visual['colores'] as String?;
     final tamano = (visual['tamanoLetra'] as num?)?.toDouble() ?? 22;
-    final vistas = {
-      for (final nombre in ava['vistasAgenda'] as List? ?? const [])
-        ?VistaAgenda.porNombre(nombre as String),
-    };
+    final vistas = VistaAgenda.desdeGuardadas(
+      ava['vistasAgenda'],
+      ava['vistasAgendaVersion'],
+    );
 
     return PreferenciasAccesibilidad(
       mostrarPictogramas: comunicacion['pictogramas'] as bool? ?? true,
@@ -125,6 +125,7 @@ abstract final class ConversionFirestore {
         'botonEscuchar': p.botonEscuchar,
         'filtroAntitemblor': p.filtroAntitemblor,
         'vistasAgenda': [for (final v in p.vistasAgenda) v.name],
+        'vistasAgendaVersion': VistaAgenda.versionGuardada,
       },
     };
   }

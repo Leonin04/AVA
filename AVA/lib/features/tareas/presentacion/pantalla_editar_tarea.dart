@@ -24,10 +24,15 @@ class ArgumentosFormularioTarea {
     required this.idEstudiante,
     required this.dia,
     this.tarea,
+    this.tipoInicial = TipoTarea.escolar,
   });
 
   final String idEstudiante;
   final DateTime dia;
+
+  /// Tipo con el que empieza una tarea nueva; por ejemplo, «Casa» para las
+  /// rutinas que crea la familia (HU-31).
+  final TipoTarea tipoInicial;
 
   /// Tarea a editar, o `null` para crear una nueva.
   final Tarea? tarea;
@@ -60,7 +65,7 @@ class _PantallaFormularioTareaState extends State<PantallaFormularioTarea> {
   late final _descripcion = TextEditingController(
     text: _existente?.descripcion,
   );
-  late TipoTarea _tipo = _existente?.tipo ?? TipoTarea.escolar;
+  late TipoTarea _tipo = _existente?.tipo ?? widget.argumentos.tipoInicial;
   late RecursoVisual? _pictograma = _existente?.pictograma;
   late List<PasoTarea> _pasos = List.of(_existente?.pasos ?? const []);
   late final Set<int> _diasSemana = {...?_existente?.diasSemana};

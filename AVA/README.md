@@ -2,7 +2,7 @@
 
 Estructura y código fuente del proyecto Flutter desarrollado para el **Colegio de Educación Especial (CEE) Fundación Purísima Concepción** de Granada, dentro del marco de las asignaturas **Dirección y Gestión de Proyectos (DGP)** y **Metodologías de Desarrollo Ágil (MDA)** (Curso 2026–2027, UGR).
 
-> **Estado actual:** **Iteración 2 implementada**. Sobre la iteración 1 (37 puntos de historia, 17 historias) se han añadido el comedor, el seguimiento del tutor, el historial, los avisos, las tareas paso a paso con temporizador, la repetición semanal y la desactivación de cuentas (HU-13, HU-14 y HU-20 a HU-29), y se han corregido T-60 y T-81. Tras la prueba con alumnos del centro se ajustó la interfaz con el feedback del cliente. **138 pruebas automáticas superadas.** El detalle, con la prueba que comprueba cada cambio, está en [`ITERACION_2.md`](ITERACION_2.md).
+> **Estado actual:** **Iteración 3 implementada**. Sobre las iteraciones 1 y 2 se han añadido reprografía y otras tareas del centro, el chat accesible con el tutor, las rutinas para casa y el progreso desde casa para la familia y el cambio de clave de un alumno por su profesor (HU-30 a HU-35), además de las mejoras de «Mi agenda», «Hoy» en horizontal y las flechas laterales. **161 pruebas automáticas superadas.** El detalle está en [`ITERACION_2.md`](ITERACION_2.md) y [`ITERACION_3.md`](ITERACION_3.md).
 
 ---
 
@@ -104,9 +104,21 @@ En la **Iteración 1** se han completado los **37 puntos de historia** distribui
 
 ---
 
+## 🗺 Iteración 3
+
+| Módulo (`lib/features/`) | Historias | Qué hace |
+|---|---|---|
+| **`otras_tareas/`** (nuevo) | HU-33, HU-35, HU-07 (T-155) | Reprografía y otras tareas del centro: el alumno marca qué días va, un encargado para todo el centro consulta la lista y hace las peticiones, y el tutor las configura. |
+| **`familia/`** (nuevo) | HU-31, HU-32 | Rutinas para casa con pasos y progreso de las tareas del colegio para la familia. |
+| **`chat/`** (nuevo) | HU-30 | Chat accesible con frases rápidas y voz entre el alumno y sus profesores (la familia no tiene chat). |
+| **`autenticacion/`** y `functions/` | HU-34 | Cambio de clave de un alumno por su profesor con una función de servidor (Admin SDK). |
+| **`agenda/`** y `core/` | HU-03, HU-09, HU-10, HU-14 (T-154 a T-158) | «Crear tarea» en «Mi agenda», sin «Ahora y después», vistas elegibles, «Hoy» en horizontal y flechas laterales. |
+
+---
+
 ## 🧪 Pruebas Automáticas y Verificación de Accesibilidad
 
-El código está respaldado por **138 pruebas automáticas** ejecutadas con `flutter test` (92 al cierre de la iteración 1):
+El código está respaldado por **161 pruebas automáticas** ejecutadas con `flutter test` (92 al cierre de la iteración 1 y 138 al de la 2):
 
 1. **Pruebas de modelos y lógica de dominio:**
    - Inmutabilidad y clonado (`copyWith`) de entidades `Usuario`, `Estudiante`, `Tarea`, `Paso`, `Aula` y `RegistroActividad`.
@@ -136,8 +148,8 @@ Gracias al patrón **Feature-First** y al desacoplamiento por repositorios abstr
    - Creación de `lib/features/comedor/` (HU-23 a HU-25: registro de comensales, dietas especiales y listado de cocina).
    - Creación de `lib/features/seguimiento/` (HU-26, HU-27, HU-29: monitorización en tiempo real y alertas para el profesorado).
    - Incorporación de temporizadores visuales y avisos previos ampliando `lib/features/tareas/` (HU-13, HU-14, HU-20 a HU-22, HU-28).
-2. **Iteración 3:**
-   - Creación de `lib/features/hogar/` (coordinación con la familia) y `lib/features/chat/` (comunicación adaptada bidireccional).
+2. **Iteración 3 (hecha, ver arriba):**
+   - Creación de `lib/features/familia/` (coordinación con la familia), `lib/features/chat/` (comunicación adaptada bidireccional) y `lib/features/otras_tareas/` (reprografía y otras tareas del centro).
 
 ---
 

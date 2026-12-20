@@ -38,6 +38,12 @@ abstract final class Pictogramas {
   static const hola = PictogramaArasaac(6009);
   static const configuracion = PictogramaArasaac(39466);
 
+  // Chat accesible con el tutor (HU-30).
+  static const hablar = PictogramaArasaac(6517);
+  static const pregunta = PictogramaArasaac(7217);
+  static const gracias = PictogramaArasaac(8129);
+  static const enfermo = PictogramaArasaac(7040);
+
   // Personas y lugares.
   static const colegio = PictogramaArasaac(3082);
   static const aula = PictogramaArasaac(5913);

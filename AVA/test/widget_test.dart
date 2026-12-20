@@ -5,7 +5,10 @@ import 'package:ava/core/constantes/paleta.dart';
 import 'package:ava/core/servicios/servicio_voz.dart';
 import 'package:ava/core/tema/tema_app.dart';
 import 'package:ava/core/utilidades/formato_fecha.dart';
+import 'package:ava/core/widgets/boton_accesible.dart';
 import 'package:ava/features/agenda/logica/calculos_agenda.dart';
+import 'package:ava/features/otras_tareas/dominio/repositorio_tareas_centro_simulado.dart';
+import 'package:ava/features/otras_tareas/dominio/tarea_centro.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -28,12 +31,16 @@ void main() {
       await entrarComoDiego(tester);
       expect(find.text('Hola, Diego'), findsOneWidget);
 
+      // «Mi agenda»: Semana, Fin de semana y Hoy; sin «Ahora y después»
+      // (T-157) y con «Crear tarea» porque Diego tiene permiso (T-154).
       await pulsar(tester, 'Mi agenda');
       expect(find.text('Semana'), findsOneWidget);
-      expect(find.text('Ahora y después'), findsOneWidget);
+      expect(find.text('Fin de semana'), findsOneWidget);
+      expect(find.text('Ahora y después'), findsNothing);
+      expect(find.text('Crear tarea'), findsOneWidget);
 
       await pulsar(tester, 'Hoy');
-      expect(find.text('Ver'), findsWidgets);
+      expect(find.text('Asamblea'), findsOneWidget);
     });
 
     testWidgets('una clave incorrecta muestra un aviso y no deja entrar', (
@@ -230,14 +237,14 @@ void main() {
       expect(find.byType(Scrollable), findsNothing, reason: 'Semana');
       await pulsar(tester, 'Atrás');
 
-      await pulsar(tester, 'Ahora y después');
-      expect(find.byType(Scrollable), findsNothing, reason: 'Ahora/después');
+      await pulsar(tester, 'Fin de semana');
+      expect(find.byType(Scrollable), findsNothing, reason: 'Fin de semana');
       await pulsar(tester, 'Atrás');
 
       await pulsar(tester, 'Hoy');
       expect(find.byType(Scrollable), findsNothing, reason: 'Día');
 
-      await tester.tap(find.text('Ver').first);
+      await tester.tap(find.text('Asamblea').first);
       await tester.pumpAndSettle();
       expect(find.byType(Scrollable), findsNothing, reason: 'Detalle');
       expect(find.text('Empezar'), findsOneWidget);
@@ -314,7 +321,7 @@ void main() {
       expect(find.text('Hacer la cama'), findsNWidgets(2));
     });
 
-    testWidgets('si no cabe, «Siguiente» abajo a la derecha (Samuel)', (
+    testWidgets('si no cabe, flechas a los lados (Samuel, T-158)', (
       tester,
     ) async {
       await arrancarApp(tester);
@@ -326,24 +333,48 @@ void main() {
       await pulsar(tester, 'Mi agenda');
       await pulsar(tester, 'Semana');
 
-      // Con la letra muy grande no caben las cinco tareas de cada día.
-      expect(find.text('Siguiente'), findsOneWidget);
-      final siguiente = tester.getCenter(find.text('Siguiente'));
-      expect(siguiente.dx, greaterThan(880));
-      expect(siguiente.dy, greaterThan(650));
+      // Con la letra muy grande no caben las cinco tareas de cada día: hay
+      // flecha a la derecha y no a la izquierda, y no hay «Siguiente».
+      expect(flechaSiguiente, findsOneWidget);
+      expect(flechaAnterior, findsNothing);
+      expect(find.text('Siguiente'), findsNothing);
       expect(find.text('Comida'), findsNothing);
 
-      // «Siguiente» llega hasta la última página, que vuelve al principio.
-      while (find.text('Al principio').evaluate().isEmpty) {
-        await pulsar(tester, 'Siguiente');
-        await tester.runAsync(
-          () => Future.delayed(Dimensiones.esperaDobleToque),
-        );
+      // Las flechas van a los lados, centradas en vertical y del mismo
+      // tamaño (pantalla de 1280 × 800).
+      final derecha = tester.getRect(flechaSiguiente);
+      expect(derecha.center.dx, greaterThan(1150));
+      await paginaSiguiente(tester);
+      final izquierda = tester.getRect(flechaAnterior);
+      expect(izquierda.center.dx, lessThan(130));
+      expect(izquierda.center.dy, closeTo(derecha.center.dy, 1));
+      expect(
+        tester.getSize(
+          find
+              .ancestor(
+                of: flechaAnterior,
+                matching: find.byType(BotonAccesible),
+              )
+              .first,
+        ),
+        tester.getSize(
+          find
+              .ancestor(
+                of: flechaSiguiente,
+                matching: find.byType(BotonAccesible),
+              )
+              .first,
+        ),
+      );
+
+      // La flecha de la derecha llega hasta la última página y entonces
+      // desaparece.
+      while (flechaSiguiente.evaluate().isNotEmpty) {
+        await paginaSiguiente(tester);
         expect(find.byType(Scrollable), findsNothing);
       }
       expect(find.text('Comida'), findsWidgets);
-      await pulsar(tester, 'Al principio');
-      expect(find.text('Asamblea'), findsWidgets);
+      expect(flechaAnterior, findsOneWidget);
     });
 
     testWidgets('cada submenú del perfil cabe sin desplazarse', (tester) async {
@@ -360,7 +391,7 @@ void main() {
         await pulsar(tester, apartado);
         expect(find.byType(Scrollable), findsNothing, reason: apartado);
         while (find.text(ultima).evaluate().isEmpty) {
-          await pulsar(tester, 'Siguiente');
+          await paginaSiguiente(tester);
         }
         expect(find.text(ultima), findsOneWidget, reason: apartado);
         await pulsar(tester, 'Atrás');
@@ -462,7 +493,7 @@ void main() {
       await pulsar(tester, 'Mi agenda');
 
       await pulsar(tester, 'Hoy');
-      await tester.tap(find.text('Ver').first);
+      await tester.tap(find.text('Asamblea').first);
       await tester.pumpAndSettle();
 
       // «Ayuda» arriba en el centro; «Atrás» abajo a la izquierda y
@@ -505,6 +536,118 @@ void main() {
         find.text('El correo o la contraseña no son correctos.'),
         findsOneWidget,
       );
+    });
+  });
+
+  group('Iteración 3', () {
+    testWidgets('el alumno marca los días de reprografía sin desplazarse', (
+      tester,
+    ) async {
+      await arrancarApp(tester);
+      await entrarComoDiego(tester);
+      // «Crear tarea» ya no está en el menú principal: va en «Mi agenda».
+      expect(find.text('Crear tarea'), findsNothing);
+      await pulsar(tester, 'Otras tareas');
+      expect(find.text('Reprografía'), findsOneWidget);
+      expect(find.byType(Scrollable), findsNothing);
+
+      await pulsar(tester, 'Reprografía');
+      expect(find.text('Lunes'), findsOneWidget);
+      expect(find.text('Toca para elegir'), findsNWidgets(5));
+      // No es el encargado: no ve la lista ni las peticiones.
+      expect(find.text('Quién va hoy'), findsNothing);
+
+      await pulsar(tester, 'Lunes');
+      expect(find.text('Voy'), findsOneWidget);
+      expect(find.text('No voy'), findsNWidgets(4));
+      expect(find.byType(Scrollable), findsNothing);
+    });
+
+    testWidgets('el encargado de reprografía hace las peticiones', (
+      tester,
+    ) async {
+      final almacen = almacenDePrueba();
+      final repositorio = RepositorioTareasCentroSimulado(almacen);
+      await repositorio.guardar(
+        TareaCentro.reprografia.copyWith(idEncargado: 'e01'),
+      );
+      await repositorio.crearPeticion(
+        PeticionTareaCentro(
+          id: 'p1',
+          idTarea: TareaCentro.idReprografia,
+          texto: '20 copias de la ficha de mates',
+          creadaEn: DateTime(2026, 12, 14, 8),
+          nombreSolicitante: 'Javier',
+        ),
+      );
+
+      await arrancarApp(tester, almacen: almacen);
+      await entrarComoDiego(tester);
+      await pulsar(tester, 'Otras tareas');
+      expect(find.text('Eres el encargado'), findsOneWidget);
+      await pulsar(tester, 'Reprografía');
+
+      await pulsar(tester, 'Quién va hoy');
+      expect(find.text('Hoy no va nadie.'), findsOneWidget);
+      await pulsar(tester, 'Atrás');
+
+      await pulsar(tester, 'Peticiones');
+      expect(find.text('20 copias de la ficha de mates'), findsOneWidget);
+      expect(find.text('Lo pide Javier'), findsOneWidget);
+      await pulsar(tester, '20 copias de la ficha de mates');
+      await pulsar(tester, 'Sí, está hecha');
+      expect(find.text('No hay peticiones pendientes.'), findsOneWidget);
+    });
+
+    testWidgets('el alumno envía un mensaje con una frase (HU-30)', (
+      tester,
+    ) async {
+      await arrancarApp(tester);
+      await entrarComoDiego(tester);
+      await pulsar(tester, 'Mensajes');
+      expect(find.text('Todavía no hay mensajes.'), findsOneWidget);
+      expect(find.byType(Scrollable), findsNothing);
+
+      await pulsar(tester, 'Necesito ayuda');
+      expect(find.text('Mensaje enviado: Necesito ayuda'), findsOneWidget);
+      // El mensaje aparece arriba, firmado por el alumno.
+      expect(find.textContaining('Tú ·'), findsOneWidget);
+    });
+
+    testWidgets('cada perfil ve sus opciones en el panel', (tester) async {
+      await arrancarApp(tester);
+      await entrarComoGestion(tester, 'javier', 'tutor1234');
+      expect(find.text('Otras tareas'), findsOneWidget);
+      expect(find.text('Mensajes'), findsOneWidget);
+      expect(find.text('Rutinas para casa'), findsOneWidget);
+      expect(find.text('Progreso en el colegio'), findsNothing);
+
+      await pulsar(tester, 'Otras tareas');
+      expect(find.text('Reprografía'), findsWidgets);
+      expect(find.text('Quitar tarea'), findsNothing);
+    });
+
+    testWidgets('la familia ve el progreso y las rutinas de su hijo', (
+      tester,
+    ) async {
+      await arrancarApp(tester);
+      await entrarComoGestion(tester, 'familia', 'familia1234');
+      expect(find.text('Progreso en el colegio'), findsOneWidget);
+      expect(find.text('Rutinas para casa'), findsOneWidget);
+      expect(find.text('Mis hijos'), findsOneWidget);
+      expect(find.text('Mensajes'), findsNothing);
+      expect(find.text('Otras tareas'), findsNothing);
+
+      await pulsar(tester, 'Progreso en el colegio');
+      expect(find.text('Semana de Diego'), findsOneWidget);
+      expect(find.text('Lunes'), findsOneWidget);
+      expect(find.textContaining('Terminadas el'), findsOneWidget);
+      tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+      await tester.pumpAndSettle();
+
+      await pulsar(tester, 'Rutinas para casa');
+      expect(find.text('Rutinas de Diego'), findsOneWidget);
+      expect(find.text('Nueva rutina'), findsOneWidget);
     });
   });
 }

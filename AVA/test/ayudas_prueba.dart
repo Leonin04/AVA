@@ -1,5 +1,6 @@
 import 'package:ava/app/aplicacion_ava.dart';
 import 'package:ava/app/datos_iniciales.dart';
+import 'package:ava/core/constantes/dimensiones.dart';
 import 'package:ava/core/servicios/almacen_simulado.dart';
 import 'package:ava/core/servicios/servicio_voz.dart';
 import 'package:flutter/material.dart';
@@ -46,12 +47,26 @@ Future<void> pulsar(WidgetTester tester, String texto) async {
   await tester.pumpAndSettle();
 }
 
-/// Como [pulsar], pero si [texto] no está en la página actual pasa con
-/// «Siguiente» hasta encontrarlo (pantallas repartidas en páginas).
+/// Flecha lateral para ir a la página siguiente dentro de un menú o vista.
+final flechaSiguiente = find.byIcon(Icons.arrow_forward_ios_rounded);
+
+/// Flecha lateral para volver a la página anterior.
+final flechaAnterior = find.byIcon(Icons.arrow_back_ios_new_rounded);
+
+/// Pasa a la página siguiente con la flecha de la derecha.
+Future<void> paginaSiguiente(WidgetTester tester) async {
+  await tester.tap(flechaSiguiente);
+  await tester.pumpAndSettle();
+  // El botón ignora un segundo toque seguido (evitar dobles toques).
+  await tester.runAsync(() => Future.delayed(Dimensiones.esperaDobleToque));
+}
+
+/// Como [pulsar], pero si [texto] no está en la página actual pasa con la
+/// flecha de la derecha hasta encontrarlo (pantallas repartidas en páginas).
 Future<void> pulsarEnPaginas(WidgetTester tester, String texto) async {
   while (find.text(texto).evaluate().isEmpty &&
-      find.text('Siguiente').evaluate().isNotEmpty) {
-    await pulsar(tester, 'Siguiente');
+      flechaSiguiente.evaluate().isNotEmpty) {
+    await paginaSiguiente(tester);
   }
   await pulsar(tester, texto);
 }

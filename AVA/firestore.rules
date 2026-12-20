@@ -1,6 +1,6 @@
 rules_version = '2';
 
-// Reglas de seguridad de AVA (iteración 2)
+// Reglas de seguridad de AVA (iteración 3)
 //
 // Quién es quién:
 //  - admin y tutor: tienen documento en /usuarios/{uid}
@@ -10,6 +10,10 @@ rules_version = '2';
 // Iteración 2: cuentas desactivadas (HU-13), confirmación de tareas por el
 // tutor (T-124), historial de estados (HU-27), comedor (HU-23 a HU-25) y la
 // matriz de permisos del entregable 2.
+//
+// Iteración 3: otras tareas del centro y reprografía (HU-33, HU-35), chat
+// accesible (HU-30). El cambio de clave de un alumno (HU-34) lo hace la
+// función de servidor `cambiarClaveAlumno` (carpeta functions/).
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -200,6 +204,71 @@ service cloud.firestore {
     match /ajustes/comedor {
       allow read: if sesion();
       allow write: if esAdmin() || esTutorDelCentro();
+    }
+
+    // ---------- otras tareas del centro (iteración 3: HU-33, HU-35, T-155) ----------
+    // tareas_centro/{id}: nombre, pictograma, color, encargado y si recibe
+    // peticiones (reprografía). Las ve cualquier sesión; las configuran la
+    // administración y los tutores del centro.
+    match /tareas_centro/{tareaId} {
+      allow read: if sesion();
+      allow create, update: if esAdmin() || esTutorDelCentro();
+      allow delete: if (esAdmin() || esTutorDelCentro()) && tareaId != 'reprografia';
+    }
+
+    // tareas_centro_dias/{tareaId}_{yyyy-MM-dd}: quién va ese día. Cada alumno
+    // marca solo lo suyo; el encargado de esa tarea consulta la lista; el
+    // tutor del centro la corrige (T-153).
+    match /tareas_centro_dias/{diaId} {
+      function cambiaSoloLoSuyo() {
+        return resource == null
+            ? request.resource.data.participacion.keys().hasOnly([uid()])
+            : request.resource.data.participacion.diff(resource.data.participacion).affectedKeys().hasOnly([uid()]);
+      }
+
+      allow read: if esPersonal() || esEstudiante();
+      allow create, update: if request.resource.data.idTarea is string
+                            && diaId.matches(request.resource.data.idTarea + '_.*')
+                            && (esAdmin() || esTutorDelCentro()
+                                || (esEstudiante() && cambiaSoloLoSuyo()));
+      allow delete: if esAdmin();
+    }
+
+    // peticiones_centro/{id}: peticiones a una tarea (por ejemplo, 20 copias
+    // para reprografía). Las crea el personal del centro; el encargado de la
+    // tarea las ve y solo puede marcarlas como hechas (T-143).
+    match /peticiones_centro/{peticionId} {
+      function esEncargadoDePeticion(tareaId) {
+        return esEstudiante()
+            && get(/databases/$(database)/documents/tareas_centro/$(tareaId)).data.get('encargado', '') == uid();
+      }
+      allow read: if esAdmin() || esTutorDelCentro()
+                  || esEncargadoDePeticion(resource.data.idTarea);
+      allow create: if (esAdmin() || esTutorDelCentro())
+                    && request.resource.data.idSolicitante == uid();
+      allow update: if esAdmin() || esTutorDelCentro()
+                    || (esEncargadoDePeticion(resource.data.idTarea)
+                        && soloCambia(['hecha', 'hechaPor']));
+      allow delete: if esAdmin();
+    }
+
+    // ---------- chat accesible (iteración 3: HU-30, T-147 a T-149) ----------
+    // chats/{estudianteId}/mensajes/{id}: conversación del alumno con sus
+    // profesores del centro. Solo la ven el propio alumno, sus profesores y la
+    // administración; la familia no tiene chat.
+    match /chats/{estId}/mensajes/{mensajeId} {
+      allow read: if esElEstudiante(estId) || esTutorDelCentroDe(estId) || esAdmin();
+      allow create: if request.resource.data.idAutor == uid()
+                    && request.resource.data.idEstudiante == estId
+                    && ((esElEstudiante(estId) && request.resource.data.deEstudiante == true)
+                        || ((esTutorDelCentroDe(estId) || esAdmin())
+                            && request.resource.data.deEstudiante == false));
+      // Solo se marca como leído el mensaje de la otra parte.
+      allow update: if soloCambia(['leido'])
+                    && ((esElEstudiante(estId) && resource.data.deEstudiante == false)
+                        || ((esTutorDelCentroDe(estId) || esAdmin())
+                            && resource.data.deEstudiante == true));
+      allow delete: if esAdmin();
     }
 
     // ---------- dietas (HU-24) ----------
