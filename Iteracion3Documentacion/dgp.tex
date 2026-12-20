@@ -1,0 +1,418 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage{microtype}
+\usepackage[a4paper, margin=2.6cm, headheight=15pt]{geometry}
+\usepackage{graphicx}
+\usepackage[table]{xcolor}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{tocloft}
+\usepackage{float}
+\usepackage[font=small, labelfont=bf]{caption}
+\usepackage[
+  colorlinks=true,
+  linkcolor=avaNavy,
+  urlcolor=avaTeal,
+  citecolor=avaNavy,
+  pdftitle={Entregable 3: Iteración 3},
+  bookmarksdepth=1
+]{hyperref}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+
+% Paleta de colores
+\definecolor{avaNavy}{HTML}{17324D}
+\definecolor{avaTeal}{HTML}{168C8C}
+\definecolor{avaMuted}{HTML}{536273}
+\definecolor{avaBorder}{HTML}{D6E1E7}
+\definecolor{avaLight}{HTML}{F1F6F8}
+
+% Cabecera y pie de página
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{avaMuted}Entregable 3}
+\fancyhead[R]{\small\color{avaMuted}Iteración 3}
+\fancyfoot[C]{\small\color{avaMuted}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{{\color{avaBorder}\hrule height \headrulewidth width\headwidth\vskip-\headrulewidth}}
+\renewcommand{\footrulewidth}{0pt}
+
+% Formato de secciones y subsecciones
+\titleformat{\section}
+  {\Large\bfseries\color{avaNavy}}
+  {\thesection}
+  {0.7em}
+  {}
+  [\vspace{-4pt}{\color{avaTeal}\titlerule[0.4pt]}]
+
+\titlespacing*{\section}{0pt}{0pt}{10pt}
+
+\titleformat{\subsection}
+  {\large\bfseries\color{avaTeal}}
+  {\thesubsection}
+  {0.7em}
+  {}
+
+\titlespacing*{\subsection}{0pt}{18.5pt}{6pt}
+
+% Formato del índice
+\setcounter{tocdepth}{1}
+\tocloftpagestyle{fancy}
+\renewcommand{\cfttoctitlefont}{\Large\bfseries\color{avaNavy}}
+\renewcommand{\cftaftertoctitle}{\par\vspace{-4pt}{\color{avaTeal}\rule{\textwidth}{0.4pt}}\par}
+\renewcommand{\cftsecfont}{\bfseries\color{avaNavy}}
+\renewcommand{\cftsecpagefont}{\bfseries\color{black}}
+\renewcommand{\cftsecleader}{\hfill}
+\renewcommand{\cftsecaftersnum}{.}
+\setlength{\cftbeforesecskip}{14pt}
+\setlength{\cftsecnumwidth}{1.6em}
+
+% Formato de listas
+\setlist[itemize,1]{label=\textcolor{avaTeal}{\textbullet}, leftmargin=1.5em, itemsep=4pt, topsep=3pt, parsep=3.2pt}
+\setlist[enumerate,1]{leftmargin=1.8em, itemsep=6pt, topsep=4pt, parsep=3.1pt}
+\setlist[enumerate,2]{label=\textit{\alph*}), leftmargin=1.8em, itemsep=4pt, topsep=4pt, parsep=1.8pt}
+
+% Macro auxiliar para historias de usuario en 2.2
+\newcommand{\huitem}[3]{%
+  \vspace{12pt}%
+  \noindent\textbf{#1}\par\nopagebreak[4]%
+  \vspace{5pt}%
+  \textit{#2}\par\nopagebreak[4]%
+  #3\par
+}
+
+% Macro auxiliar para insertar bocetos con borde sutil
+\newcommand{\bocetofig}[2]{%
+  \begin{figure}[H]
+    \centering
+    {\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.5pt}%
+    \fcolorbox{avaBorder}{white}{\includegraphics[width=0.80\textwidth]{#1}}}
+    \caption{#2}
+  \end{figure}
+}
+
+\begin{document}
+
+% ==================== PORTADA ====================
+\pagenumbering{alph}
+\begin{titlepage}
+\thispagestyle{empty}
+\vspace*{1.5cm}
+{\color{avaTeal}\rule{\linewidth}{3pt}}
+
+\vspace{1.2cm}
+\begin{center}
+  \includegraphics[width=0.42\textwidth]{images/logo-ava.jpg}\\[0.75cm]
+  {\large\bfseries\color{avaMuted}Dirección y Gestión de Proyectos}
+\end{center}
+
+\vspace{1.15cm}
+{\large\bfseries\color{avaTeal}DOCUMENTACIÓN DEL PROYECTO}\par
+\vspace{0.35cm}
+{\Huge\bfseries\color{avaNavy}Entregable 3}\par
+\vspace{0.3cm}
+{\Large\bfseries\color{avaTeal}Resultados de la Iteración 3}\par
+\vspace{0.25cm}
+{\Large\color{avaMuted}Tercera iteración (fechas pendientes)}\par
+
+\vfill
+
+{\large\bfseries\color{avaNavy}Equipo}\par
+\vspace{0.25cm}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}p{0.46\textwidth}p{0.46\textwidth}@{}}
+  David Bacas Posadas & Adam Ben Chacha \\
+  Paula Cobos González & Manuel José Fernández Poyatos \\
+  Alberto David Gómez Gijón & Daniel Viloria Prieto \\
+\end{tabular}
+
+\vspace{0.05cm}
+\begin{tabular}{@{}p{2.1cm}l@{}}
+  \textbf{\color{avaNavy}Contenido} & Planificación, análisis, implementación y seguimiento de la iteración 3 \\
+  \textbf{\color{avaNavy}Fecha} & 11 de diciembre de 2026 \\
+\end{tabular}
+
+\vspace{0.55cm}
+{\color{avaTeal}\rule{\linewidth}{1.5pt}}
+\end{titlepage}
+
+% ==================== ÍNDICE ====================
+\clearpage
+\pagenumbering{arabic}
+\setcounter{page}{1}
+\pagestyle{fancy}
+\tableofcontents
+\clearpage
+
+% ==================== 1. ORGANIZACIÓN DE LA ITERACIÓN ====================
+\section{Organización de la iteración}
+
+\subsection{Equipo y funciones}
+
+Los roles organizativos y las responsabilidades técnicas de la iteración 3 se muestran en la tabla.
+
+\begin{center}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{p{0.30\textwidth} p{0.30\textwidth} p{0.30\textwidth}}
+\toprule
+\textbf{Integrante} & \textbf{Rol organizativo} & \textbf{Responsabilidad técnica} \\
+\midrule
+David Bacas Posadas & Moderador & Planificación, gestión y documentación \\
+Adam Ben Chacha & Calidad & Especificación y diseño \\
+Paula Cobos González & Usabilidad y accesibilidad & Implementación y pruebas \\
+Manuel José Fernández Poyatos & Presentador & Implementación y pruebas \\
+Alberto David Gómez Gijón & Catalogador & Implementación y pruebas \\
+Daniel Viloria Prieto & Coordinador & Implementación y pruebas \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+% ==================== 2. PLANIFICACIÓN DE LA ITERACIÓN ====================
+\clearpage
+\section{Planificación de la iteración}
+
+\subsection{Planificación inicial}
+
+La planificación de la Iteración 3 toma como base el plan del documento de MDA de la Iteración 2: las historias HU-30--HU-34, estimadas en 12 puntos, y una ventana prevista del 3--4 al 21 de diciembre de 2026. El día exacto de inicio y las asignaciones concretas se confirmarán en Jira.
+
+Tras la retrospectiva se acordó mantener las cinco historias anteriores iguales a las originales y crear tareas para incorporar las mejoras de esta iteración. Además, se añade una nueva historia para la configuración de «Otras tareas». Las tareas asociadas a HU-03, HU-07, HU-09, HU-10 y HU-14 suman 10 puntos, y HU-35 está estimada en 2 puntos. El alcance total previsto es de 24 puntos, incluidos los 12 puntos del plan original de HU-30--HU-34.
+
+\subsection{Historias a abarcar}
+
+El alcance conserva HU-30--HU-34 del plan original de MDA y añade HU-35. Las historias anteriores se reproducen iguales a las originales; las mejoras previstas para esta iteración se documentan como tareas asociadas a ellas, sin modificar sus textos.
+
+\huitem{HU-30 -- Chat accesible con el tutor}
+  {Prioridad baja {\normalfont\textperiodcentered} 3 puntos.}
+  {Como alumno, quiero comunicarme con mi tutor autorizado mediante un chat accesible y consultar el historial de mensajes, para expresar mis necesidades y mantener el seguimiento de la conversación.}
+
+\huitem{HU-31 -- Crear una rutina guiada para casa}
+  {Prioridad media {\normalfont\textperiodcentered} 3 puntos.}
+  {Como familiar autorizado, quiero crear una rutina doméstica con pasos y asociarla al alumno correspondiente, para que pueda realizar actividades cotidianas en casa de forma guiada.}
+
+\huitem{HU-32 -- Consultar el progreso desde casa}
+  {Prioridad media {\normalfont\textperiodcentered} 2 puntos.}
+  {Como familiar, quiero consultar las tareas escolares completadas por mi hijo y un resumen de su progreso diario, para conocer su evolución desde casa; solo podré acceder a la información del alumno vinculado a mi cuenta.}
+
+\huitem{HU-33 -- Gestionar la reprografía del colegio}
+  {Prioridad alta {\normalfont\textperiodcentered} 2 puntos.}
+  {Como miembro autorizado del centro, quiero designar un encargado único de reprografía y centralizar las solicitudes y tareas relacionadas con este servicio, para que se puedan gestionar de forma coordinada.}
+
+\huitem{HU-34 -- Cambiar la contraseña de un alumno}
+  {Prioridad media {\normalfont\textperiodcentered} 2 puntos.}
+  {Como profesor autorizado, quiero establecer una nueva contraseña para un alumno que tengo asignado, para que pueda recuperar el acceso a AVA cuando tenga problemas con sus credenciales.}
+
+\huitem{HU-35 -- Configurar otras tareas del centro}
+  {Prioridad media {\normalfont\textperiodcentered} 2 puntos.}
+  {Como tutor, quiero modificar las tareas rutinarias que puedo asignar a un alumno, para cubrir las actividades que vayan surgiendo o se vayan eliminando del centro.}
+
+\textbf{Historias anteriores (iguales a las originales)}
+
+\begin{itemize}
+  \item \textbf{HU-03 -- Gestionar una tarea personal}: Como estudiante o tutor autorizado, quiero crear, modificar y eliminar tareas personales, para organizar las actividades del estudiante.
+  \item \textbf{HU-07 -- Crear y asignar un encargo del centro}: Como tutor del centro, quiero crear un encargo y asignarlo a uno o varios estudiantes o a un aula para una fecha concreta, para organizar las tareas del centro (RF-16).
+  \item \textbf{HU-09 -- Consultar la agenda diaria y semanal}: Como estudiante o tutor, quiero consultar las actividades programadas por día o por semana, para conocer la secuencia temporal de la jornada.
+  \item \textbf{HU-10 -- Anticipar la siguiente tarea}: Como estudiante, quiero ver únicamente la tarea actual y la siguiente, para anticipar el cambio de actividad con menos carga cognitiva (RF-24).
+  \item \textbf{HU-14 -- Personalizar las preferencias de accesibilidad}: Como tutor autorizado, quiero adaptar las preferencias visuales y de comunicación de la agenda, para ajustarla a las necesidades de cada estudiante.
+  \item \textbf{HU-22}: se mantiene sin cambios y sirve de modelo para «Otras tareas».
+\end{itemize}
+
+\textbf{Tareas asociadas a las historias anteriores}
+
+\begin{itemize}
+  \item \textbf{HU-03 (1 punto)}: habilitar la creación de tareas desde «Mi agenda» únicamente cuando el tutor haya concedido al alumno permiso para gestionarlas.
+  \item \textbf{HU-07 (3 puntos)}: incorporar «Otras tareas», permitir que el alumno indique de lunes a viernes si asistirá y facilitar al alumno encargado la consulta de la lista diaria.
+  \item \textbf{HU-09 (2 puntos)}: mostrar horizontalmente las tareas de «Hoy», de izquierda a derecha, siguiendo la disposición de la vista semanal.
+  \item \textbf{HU-10 (1 punto)}: retirar la vista independiente «Ahora y después» y conservar las marcas de tarea actual y siguiente en las vistas «Hoy» y «Semana».
+  \item \textbf{HU-14 (3 puntos)}: permitir al tutor elegir las vistas disponibles en «Mi agenda», manteniendo al menos una; añadir flechas laterales centradas y del mismo tamaño, visibles solo si hay otra página en esa dirección. «Siguiente» se reservará para avanzar a otro paso o pantalla.
+\end{itemize}
+
+Estas tareas suman 10 puntos y no alteran la redacción ni el alcance original de las historias. La personalización de vistas ---antes descrita aparte como HU-39--- se realiza como tarea asociada a HU-14 para evitar duplicidades. HU-22 no cambia. Las limitaciones pendientes de HU-28 y HU-29 (avisos con la aplicación cerrada) quedan fuera de los 24 puntos y requieren una decisión separada sobre infraestructura y coste.
+
+\subsection{Desglose de tareas}
+
+Las historias con prioridad explícita se ordenan de mayor a menor; las historias anteriores se mantienen agrupadas con sus tareas asociadas. Las tareas T-136--T-149 del plan del sprint de la Iteración 2 conservan su numeración. Las tareas de HU-35 y de las historias reabiertas continúan desde T-150; las asignaciones se concretarán en Jira.
+
+\begin{enumerate}
+  \item \textbf{HU-33 -- Gestionar la reprografía del colegio (prioridad alta)}
+  \begin{enumerate}
+    \item \textbf{T-142}: permitir designar un único encargado de reprografía para el centro y restringir esta gestión a los perfiles autorizados.
+    \item \textbf{T-143}: registrar y consultar las solicitudes o tareas de reprografía para que el encargado pueda gestionarlas; verificar permisos y flujo completo.
+  \end{enumerate}
+
+  \item \textbf{HU-32 -- Consultar el progreso desde casa (prioridad media)}
+  \begin{enumerate}
+    \item \textbf{T-136}: consultar y mostrar al familiar las tareas escolares completadas por su hijo y un resumen del progreso diario.
+    \item \textbf{T-137}: restringir la consulta al estudiante vinculado a la cuenta familiar y verificar las reglas de acceso.
+    \item \textbf{T-138}: actualizar la vista con los cambios de estado y probar días con y sin tareas completadas.
+  \end{enumerate}
+
+  \item \textbf{HU-31 -- Crear una rutina guiada para casa (prioridad media)}
+  \begin{enumerate}
+    \item \textbf{T-139}: permitir al familiar autorizado crear y guardar una rutina doméstica con pasos para una actividad cotidiana.
+    \item \textbf{T-140}: asociar la rutina al estudiante correcto y mostrarla en su agenda diaria.
+    \item \textbf{T-141}: presentar y completar la rutina paso a paso; verificar el orden, los permisos del perfil familiar y la accesibilidad.
+  \end{enumerate}
+
+  \item \textbf{HU-34 -- Cambiar la contraseña de un alumno (prioridad media)}
+  \begin{enumerate}
+    \item \textbf{T-144}: implementar una operación de servidor con Firebase Admin SDK que permita establecer la nueva contraseña solo al profesor autorizado para ese alumno, sin exponer credenciales privilegiadas al cliente.
+    \item \textbf{T-145}: añadir en la ficha del alumno el flujo para introducir y confirmar la nueva contraseña, mostrar el resultado y no persistirla en Firestore ni en registros.
+    \item \textbf{T-146}: probar el cambio y el acceso posterior con la nueva contraseña, así como el rechazo de profesores no asignados, otros perfiles y errores del servicio.
+  \end{enumerate}
+
+  \item \textbf{HU-35 -- Configurar otras tareas del centro (prioridad media)}
+  \begin{enumerate}
+    \item \textbf{T-150}: permitir al tutor crear, modificar y eliminar las tareas rutinarias disponibles para asignar a los alumnos.
+    \item \textbf{T-151}: permitir editar el nombre y el pictograma de cada tarea y mantener reprografía creada por defecto.
+    \item \textbf{T-152}: permitir designar al alumno encargado de las tareas del centro y consultar quién tiene esa responsabilidad.
+    \item \textbf{T-153}: permitir al tutor revisar y corregir las listas diarias de asistencia, coordinándolas con las respuestas de los alumnos en «Otras tareas».
+  \end{enumerate}
+
+  \item \textbf{HU-03 -- Gestionar una tarea personal}
+  \begin{enumerate}
+    \item \textbf{T-154}: habilitar la creación de tareas desde «Mi agenda» únicamente cuando el tutor haya concedido al alumno permiso para gestionarlas.
+  \end{enumerate}
+
+  \item \textbf{HU-07 -- Crear y asignar un encargo del centro}
+  \begin{enumerate}
+    \item \textbf{T-155}: incorporar «Otras tareas», permitir que el alumno indique de lunes a viernes si asistirá y facilitar al alumno encargado la consulta de la lista diaria.
+  \end{enumerate}
+
+  \item \textbf{HU-09 -- Consultar la agenda diaria y semanal}
+  \begin{enumerate}
+    \item \textbf{T-156}: mostrar horizontalmente las tareas de «Hoy», de izquierda a derecha, siguiendo la disposición de la vista semanal.
+  \end{enumerate}
+
+  \item \textbf{HU-10 -- Anticipar la siguiente tarea}
+  \begin{enumerate}
+    \item \textbf{T-157}: retirar la vista independiente «Ahora y después» y conservar las marcas de tarea actual y siguiente en las vistas «Hoy» y «Semana».
+  \end{enumerate}
+
+  \item \textbf{HU-14 -- Personalizar las preferencias de accesibilidad}
+  \begin{enumerate}
+    \item \textbf{T-158}: permitir al tutor elegir las vistas disponibles en «Mi agenda», manteniendo al menos una; añadir flechas laterales centradas y del mismo tamaño, visibles solo si hay otra página en esa dirección. «Siguiente» se reservará para avanzar a otro paso o pantalla.
+  \end{enumerate}
+
+  \item \textbf{HU-30 -- Chat accesible con el tutor (prioridad baja)}
+  \begin{enumerate}
+    \item \textbf{T-147}: crear la conversación vinculada al estudiante y a su profesor o tutor autorizado.
+    \item \textbf{T-148}: permitir el envío y la consulta de mensajes, conservando el historial de la conversación.
+    \item \textbf{T-149}: proteger el acceso a los mensajes y probar el intercambio con una interfaz accesible.
+  \end{enumerate}
+\end{enumerate}
+
+\subsection{Secuencia de trabajo propuesta}
+
+Para organizar el trabajo hasta el cierre del lunes 21 de diciembre de 2026, se mantendrá una única entrega final en esa fecha. El equipo avanzará de forma coordinada y resolverá las dudas con los acuerdos y la documentación disponibles.
+
+\begin{itemize}
+  \item \textbf{Semana 1 (10--11 de diciembre)}: confirmar en Jira los criterios de aceptación acordados y el estado de cada tarea; revisar las dependencias técnicas y la solución segura de HU-34. Comenzar por HU-33, de prioridad alta, y HU-32, preparando en paralelo el trabajo de las demás historias.
+  \item \textbf{Semana 2 (14--18 de diciembre)}: completar HU-32 y HU-31; avanzar HU-34 y HU-35, además de las tareas asociadas a HU-03, HU-07, HU-09, HU-10 y HU-14. Dejar HU-30 para el final de la semana, como se previó en el plan inicial. Integrar los cambios y probar cada historia durante el desarrollo. El viernes 18 se congelará el alcance funcional y se registrarán los defectos o bloqueos que queden pendientes.
+  \item \textbf{Cierre (21 de diciembre)}: verificar los flujos completos, ejecutar pruebas de regresión y revisar permisos, seguridad y accesibilidad. Corregir los defectos que impidan la aceptación, completar las evidencias y la documentación, y realizar la revisión y entrega final de la iteración.
+\end{itemize}
+
+\textbf{Seguimiento.} Mantener Jira actualizado y revisar diariamente el avance y los impedimentos. Si surge una duda de alcance, resolverla según los acuerdos existentes y registrar la decisión; priorizar el trabajo imprescindible para completar la iteración el día 21.
+
+% ==================== 3. ANÁLISIS Y DISEÑO ====================
+\clearpage
+\section{Análisis y diseño}
+
+\subsection{Bocetos de la iteración 3}
+
+Se presentan los bocetos de las pantallas diseñadas para la iteración 3, organizados por perfil de usuario: las vistas del alumnado (chat accesible con el tutor, ejecución guiada de rutinas domésticas y pasos de reprografía), las del perfil familiar (inicio, consulta del progreso diario y creación de rutinas para casa) y las del panel del profesorado o tutor (inicio con mensajes, gestión de reprografía, configuración de «Otras tareas» y listas diarias, cambio de contraseña, personalización de vistas y permisos, y bandeja de mensajes).
+
+\bocetofig{images/bocetos/boceto-01-chat-alumno.jpg}{Vista del chat accesible con el tutor desde el perfil del alumno, con respuestas rápidas y lectura en voz (HU-30).}
+
+\bocetofig{images/bocetos/boceto-02-rutina-casa-alumno.jpg}{Ejecución paso a paso de una rutina doméstica guiada desde el perfil del alumno, con indicador de progreso y tiempo restante (HU-31).}
+
+\bocetofig{images/bocetos/boceto-03-reprografia-alumno.jpg}{Vista de un encargo de reprografía para el alumno encargado, con secuencia de pasos y fecha prevista (HU-33).}
+
+\bocetofig{images/bocetos/boceto-04-inicio-familiar.jpg}{Pantalla principal del perfil familiar con acceso al progreso diario y a las rutinas para casa del alumno vinculado (HU-31, HU-32).}
+
+\bocetofig{images/bocetos/boceto-05-progreso-familiar.jpg}{Consulta del progreso diario y de las tareas escolares completadas desde el perfil familiar (HU-32).}
+
+\bocetofig{images/bocetos/boceto-06-nueva-rutina-familiar.jpg}{Formulario de creación y edición de una rutina guiada para casa desde el perfil familiar, vinculada al alumno (HU-31).}
+
+\bocetofig{images/bocetos/boceto-07-inicio-tutor.jpg}{Pantalla principal del perfil de tutor con accesos a «Otras tareas», «Reprografía» y bandeja de mensajes (HU-30, HU-33, HU-35).}
+
+\bocetofig{images/bocetos/boceto-08-reprografia-tutor.jpg}{Panel de reprografía del tutor para designar al encargado único del centro y consultar los encargos pendientes o realizados (HU-33).}
+
+\bocetofig{images/bocetos/boceto-09-nuevo-encargo-reprografia.jpg}{Diálogo para crear un nuevo encargo de reprografía especificando aula, número de copias, destinatario y fecha (HU-33).}
+
+\bocetofig{images/bocetos/boceto-10-otras-tareas-tutor.jpg}{Panel de configuración de «Otras tareas» del centro, con reprografía creada por defecto y designación del alumno encargado (HU-35, HU-07).}
+
+\bocetofig{images/bocetos/boceto-11-editar-otra-tarea.jpg}{Diálogo de edición del nombre y pictograma de una tarea rutinaria del centro (HU-35).}
+
+\bocetofig{images/bocetos/boceto-12-listas-diarias-tutor.jpg}{Revisión y corrección de las listas diarias de asistencia por tarea, aula y fecha desde el panel del tutor (HU-35, HU-07).}
+
+\bocetofig{images/bocetos/boceto-13-cambiar-contrasena.jpg}{Flujo seguro en la ficha del alumno para cambiar su contraseña mediante operación de servidor sin persistir credenciales (HU-34).}
+
+\bocetofig{images/bocetos/boceto-14-accesibilidad-permisos.jpg}{Pestaña de accesibilidad en la ficha del alumno para seleccionar las vistas disponibles de la agenda y sus permisos de edición (HU-03, HU-14).}
+
+\bocetofig{images/bocetos/boceto-15-mensajes-tutor.jpg}{Bandeja de mensajería del tutor con listado de conversaciones e historial de mensajes con los alumnos asignados (HU-30).}
+
+% ==================== 4. IMPLEMENTACIÓN ====================
+\clearpage
+\section{Implementación}
+
+% ==================== 5. VERIFICACIÓN Y PRUEBAS ====================
+\clearpage
+\section{Verificación y pruebas}
+
+% ==================== 6. INFORME DE SEGUIMIENTO ====================
+\clearpage
+\section{Informe de seguimiento}
+
+% ==================== 7. DEDICACIÓN POR INTEGRANTE ====================
+\clearpage
+\section{Dedicación por integrante}
+
+% ==================== 8. ACTAS DE REUNIONES ====================
+\clearpage
+\section{Actas de reuniones}
+
+\subsection{Acta de planificación de la iteración 3}
+
+{\renewcommand{\arraystretch}{1.25}
+\renewcommand{\tabularxcolumn}[1]{m{#1}}
+\begin{tabularx}{\textwidth}{@{}>{\bfseries\color{avaNavy}}m{4.0cm} >{\raggedright\arraybackslash}X@{}}
+\toprule
+\rowcolor{avaLight} Fecha y hora & 10/12/2026, 8:30 -- 10:30 \\
+\midrule
+Lugar o modalidad & En clase (presencial) \\
+\midrule
+\rowcolor{avaLight} Asistentes & David Bacas Posadas, Manuel José Fernández Poyatos, Paula Cobos González y Alberto David Gómez Gijón \\
+\midrule
+Modera / redacta & Paula Cobos González / Alberto David Gómez Gijón \\
+\bottomrule
+\end{tabularx}}
+
+\textbf{Objetivo}
+
+Avanzar en la redacción y el formato de los documentos entregables y acordar el alcance real de la Iteración 3.
+
+\textbf{Orden del día}
+
+\begin{enumerate}
+  \item Avanzar en la redacción y el formato de los documentos entregables.
+  \item Revisar las historias de usuario y tareas pendientes para concretar el alcance real de la iteración.
+  \item Debatir el alcance de la iteración ante la escasa cantidad de historias de usuario y tareas pendientes.
+  \item Acordar mejoras de calidad en tareas anteriores mediante la modificación de historias de usuario cerradas en iteraciones previas.
+\end{enumerate}
+
+\textbf{Desarrollo y conclusiones}
+
+Se avanzó en la redacción y el formato de los documentos entregables. También se debatió el alcance real de la Iteración 3, dada la escasa cantidad de historias de usuario y tareas pendientes. Se acordó dedicar la iteración a mejoras de calidad en tareas anteriores, modificando historias de usuario que ya se habían cerrado en iteraciones previas.
+
+\textbf{Próxima reunión:} Jueves 17/12/2026, de 8:30 a 10:30 (prevista).
+
+\end{document}

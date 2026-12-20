@@ -1,0 +1,418 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage{microtype}
+\usepackage[a4paper, margin=2.5cm, headheight=15pt]{geometry}
+\usepackage{graphicx}
+\usepackage[table]{xcolor}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{tocloft}
+\usepackage{float}
+\usepackage[font=small, labelfont=bf]{caption}
+\usepackage[
+  colorlinks=true,
+  linkcolor=avaNavy,
+  urlcolor=avaTeal,
+  citecolor=avaNavy,
+  pdftitle={SPRINT 3: planificación y cierre},
+  bookmarksdepth=2
+]{hyperref}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+
+% Paleta de colores (idéntica a la plantilla de MDA SPRINT 2)
+\definecolor{avaNavy}{HTML}{17324D}
+\definecolor{avaTeal}{HTML}{168C8C}
+\definecolor{avaMuted}{HTML}{536273}
+\definecolor{avaBorder}{HTML}{D6E1E7}
+\definecolor{avaLight}{HTML}{F1F6F8}
+
+% Cabecera y pie de página
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{avaMuted}Proyecto AUTOVIDA}
+\fancyhead[R]{\small\color{avaMuted}SPRINT 3}
+\fancyfoot[C]{\small\color{avaMuted}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{{\color{avaBorder}\hrule height \headrulewidth width\headwidth\vskip-\headrulewidth}}
+\renewcommand{\footrulewidth}{0pt}
+
+% Formato de secciones y subsecciones
+\titleformat{\section}
+  {\Large\bfseries\color{avaNavy}}
+  {\thesection}
+  {0.7em}
+  {}
+  [\vspace{-4pt}{\color{avaTeal}\titlerule[0.4pt]}]
+
+\titlespacing*{\section}{0pt}{0pt}{10pt}
+
+\titleformat{\subsection}
+  {\large\bfseries\color{avaTeal}}
+  {\thesubsection}
+  {0.7em}
+  {}
+
+\titlespacing*{\subsection}{0pt}{16pt}{6pt}
+
+% Formato del índice (secciones + subsecciones con puntos)
+\setcounter{tocdepth}{2}
+\tocloftpagestyle{fancy}
+\renewcommand{\cfttoctitlefont}{\Large\bfseries\color{avaNavy}}
+\renewcommand{\cftaftertoctitle}{\par\vspace{-4pt}{\color{avaTeal}\rule{\textwidth}{0.4pt}}\par}
+\renewcommand{\cftsecfont}{\bfseries\color{avaNavy}}
+\renewcommand{\cftsecpagefont}{\bfseries\color{black}}
+\renewcommand{\cftsecleader}{\hfill}
+\renewcommand{\cftsecaftersnum}{.}
+\setlength{\cftbeforesecskip}{10pt}
+\setlength{\cftsecnumwidth}{1.8em}
+
+\renewcommand{\cftsubsecfont}{\color{avaNavy}}
+\renewcommand{\cftsubsecpagefont}{\color{black}}
+\renewcommand{\cftsubsecleader}{\cftdotfill{\cftdotsep}}
+\renewcommand{\cftsubsecaftersnum}{.}
+\setlength{\cftbeforesubsecskip}{3pt}
+\setlength{\cftsubsecindent}{1.8em}
+\setlength{\cftsubsecnumwidth}{2.5em}
+
+% Formato de listas
+\setlist[itemize,1]{label=\textcolor{avaTeal}{\textbullet}, leftmargin=1.5em, itemsep=4pt, topsep=3pt, parsep=3.2pt}
+\setlist[enumerate,1]{leftmargin=1.8em, itemsep=6pt, topsep=4pt, parsep=3.1pt}
+
+% Macro auxiliar para cabeceras oscuras de tablas (estilo MDA SPRINT 2)
+\newcommand{\mdath}[1]{\leavevmode\textcolor{white}{\textbf{#1}}}
+
+% Macro auxiliar para tablas de actas
+\newcommand{\actatabla}[4]{%
+  {\renewcommand{\arraystretch}{1.25}
+  \renewcommand{\tabularxcolumn}[1]{m{##1}}
+  \begin{tabularx}{\textwidth}{@{}>{\bfseries\color{avaNavy}}m{4.0cm} >{\raggedright\arraybackslash}X@{}}
+  \toprule
+  \rowcolor{avaLight} Fecha y hora & #1 \\
+  \midrule
+  Lugar o modalidad & #2 \\
+  \midrule
+  \rowcolor{avaLight} Asistentes & #3 \\
+  \midrule
+  Modera / redacta & #4 \\
+  \bottomrule
+  \end{tabularx}}
+}
+
+\begin{document}
+
+% ==================== PORTADA ====================
+\pagenumbering{alph}
+\begin{titlepage}
+\thispagestyle{empty}
+\vspace*{1.5cm}
+{\color{avaTeal}\rule{\linewidth}{3pt}}
+
+\vspace{1.2cm}
+\begin{center}
+  \includegraphics[width=0.42\textwidth]{images/logo-ava-mda.jpg}\\[0.75cm]
+  {\large\bfseries\color{avaMuted}Metodologías de Desarrollo Ágil}
+\end{center}
+
+\vspace{1.15cm}
+{\large\bfseries\color{avaTeal}DOCUMENTACIÓN DEL PROYECTO}\par
+\vspace{0.35cm}
+{\Huge\bfseries\color{avaNavy}SPRINT 3}\par
+\vspace{0.3cm}
+{\Large\bfseries\color{avaTeal}Planificación y cierre del SPRINT 3}\par
+\vspace{0.25cm}
+{\Large\color{avaMuted}Tercera iteración (04/12/2026 -- 21/12/2026)}\par % Actualizar fechas exactas si cambian
+
+\vfill
+
+{\large\bfseries\color{avaNavy}Equipo}\par
+\vspace{0.25cm}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}p{0.46\textwidth}p{0.46\textwidth}@{}}
+  David Bacas Posadas & Alberto David Gómez Gijón \\
+  Paula Cobos González & Manuel José Fernández Poyatos \\
+\end{tabular}
+
+\vspace{0.05cm}
+\begin{tabular}{@{}p{2.1cm}l@{}}
+  \textbf{\color{avaNavy}Contenido} & Planificación, implementación, pruebas y balance de cierre del SPRINT 3 \\
+  \textbf{\color{avaNavy}Fecha} & 21 de diciembre de 2026 \\ % Actualizar si cambia la fecha de entrega
+\end{tabular}
+
+\vspace{0.55cm}
+{\color{avaTeal}\rule{\linewidth}{1.5pt}}
+\end{titlepage}
+
+% ==================== ÍNDICE ====================
+\clearpage
+\pagenumbering{arabic}
+\setcounter{page}{1}
+\pagestyle{fancy}
+\tableofcontents
+\clearpage
+
+% ==================== 1. RESUMEN DEL SPRINT 3 ====================
+\section{Resumen del SPRINT 3}
+
+La tercera iteración cierra el desarrollo de la aplicación incorporando el chat accesible entre alumno y tutor (HU-30), las rutinas guiadas para casa y la consulta de progreso desde el perfil familiar (HU-31 y HU-32), la gestión centralizada de reprografía (HU-33), el cambio seguro de contraseña de un alumno desde el perfil docente (HU-34) y la configuración de «Otras tareas» del centro (HU-35), junto con mejoras de calidad y accesibilidad asociadas a historias anteriores (HU-03, HU-07, HU-09, HU-10 y HU-14).
+
+El alcance total previsto suma 24 puntos: 14 puntos correspondientes a HU-30--HU-35 y 10 puntos de tareas asociadas a las historias anteriores. La iteración comprende la ventana del 4 al 21 de diciembre de 2026.
+
+\textit{[Pendiente de completar al cierre: resumir el grado de cumplimiento del sprint, el número de tareas completadas en Jira y el resultado final de las pruebas automáticas y de validación.]}
+
+% ==================== 2. ALCANCE DEL SPRINT 3 ====================
+\clearpage
+\section{Alcance del SPRINT 3}
+
+El objetivo del SPRINT 3 es completar la comunicación y coordinación entre centro, alumnado y familias, asegurar la gestión segura de credenciales y consolidar la accesibilidad y experiencia de uso en la agenda y los encargos del centro.
+
+\begin{center}
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{>{\bfseries\color{avaNavy}}p{1.9cm} p{9.3cm} >{\centering\arraybackslash}p{1.8cm} >{\centering\arraybackslash}p{1.4cm}}
+\toprule
+\rowcolor{avaNavy} \multicolumn{1}{l}{\mdath{HU}} & \mdath{Historia y alcance previsto} & \mdath{Tipo} & \mdath{Puntos} \\
+\midrule
+\endfirsthead
+\toprule
+\rowcolor{avaNavy} \multicolumn{1}{l}{\mdath{HU}} & \mdath{Historia y alcance previsto} & \mdath{Tipo} & \mdath{Puntos} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\rowcolor{avaLight}
+HU-30 & Chat accesible con el tutor: comunicación y consulta del historial de mensajes entre alumno y tutor autorizado. & Nueva & 3 \\
+HU-31 & Crear una rutina guiada para casa: creación de rutinas domésticas con pasos y asociación al alumno vinculado. & Nueva & 3 \\
+\rowcolor{avaLight}
+HU-32 & Consultar el progreso desde casa: visualización de tareas escolares completadas y resumen diario por el familiar vinculado. & Nueva & 2 \\
+HU-33 & Gestionar la reprografía del colegio: designación de un encargado único y centralización de solicitudes y tareas. & Nueva & 2 \\
+\rowcolor{avaLight}
+HU-34 & Cambiar la contraseña de un alumno: restablecimiento seguro mediante operación de servidor por el profesor asignado. & Nueva & 2 \\
+HU-35 & Configurar otras tareas del centro: creación, edición, borrado y gestión de listas diarias de asistencia. & Nueva & 2 \\
+\rowcolor{avaLight}
+HU-03 & Habilitar la creación de tareas en «Mi agenda» solo cuando el tutor haya concedido permiso al alumno. & Mejora & 1 \\
+HU-07 & Incorporar «Otras tareas», respuesta semanal del alumno y consulta de la lista diaria por el encargado. & Mejora & 3 \\
+\rowcolor{avaLight}
+HU-09 & Mostrar horizontalmente las tareas de «Hoy» de izquierda a derecha, siguiendo la disposición semanal. & Mejora & 2 \\
+HU-10 & Retirar la vista independiente «Ahora y después» y conservar las marcas de tarea actual y siguiente en «Hoy» y «Semana». & Mejora & 1 \\
+\rowcolor{avaLight}
+HU-14 & Permitir elegir las vistas disponibles en «Mi agenda» (mínimo una) y añadir flechas laterales centradas y uniformes. & Mejora & 3 \\
+\midrule
+\multicolumn{3}{r}{\textbf{\color{avaNavy}Total comprometido}} & \textbf{24} \\
+\end{longtable}
+\end{center}
+
+\subsection{Desglose de tareas por historia}
+
+Las tareas T-136--T-149 conservan la numeración planificada al cierre de la Iteración 2, mientras que las tareas de HU-35 y de las mejoras sobre historias anteriores continúan desde T-150.
+
+\begin{itemize}
+  \item \textbf{HU-33 (T-142--T-143):} T-142 designar un único encargado de reprografía y restringir la gestión a perfiles autorizados; T-143 registrar y consultar solicitudes o tareas de reprografía y verificar permisos y flujo completo.
+  \item \textbf{HU-32 (T-136--T-138):} T-136 consultar y mostrar al familiar las tareas escolares completadas y el resumen diario; T-137 restringir la consulta al estudiante vinculado; T-138 actualizar la vista con los cambios de estado y probar días con y sin tareas.
+  \item \textbf{HU-31 (T-139--T-141):} T-139 crear y guardar una rutina doméstica con pasos; T-140 asociar la rutina al estudiante y mostrarla en su agenda diaria; T-141 presentar y completar la rutina paso a paso verificando orden, permisos y accesibilidad.
+  \item \textbf{HU-34 (T-144--T-146):} T-144 implementar operación de servidor con Firebase Admin SDK autorizada solo al profesor asignado; T-145 añadir flujo en la ficha del alumno sin persistir la contraseña en Firestore ni registros; T-146 probar el cambio, acceso posterior y rechazo de perfiles no autorizados.
+  \item \textbf{HU-35 (T-150--T-153):} T-150 crear, modificar y eliminar tareas rutinarias disponibles; T-151 editar nombre y pictograma manteniendo reprografía por defecto; T-152 designar y consultar al alumno encargado de las tareas del centro; T-153 revisar y corregir las listas diarias de asistencia.
+  \item \textbf{HU-30 (T-147--T-149):} T-147 crear conversación vinculada a estudiante y tutor autorizado; T-148 permitir el envío y consulta de mensajes conservando historial; T-149 proteger el acceso y probar la interfaz accesible.
+\end{itemize}
+
+\subsection{Mejoras sobre historias anteriores}
+
+\begin{itemize}
+  \item \textbf{HU-03 / T-154:} habilitar la creación de tareas desde «Mi agenda» únicamente cuando el tutor haya concedido permiso al alumno.
+  \item \textbf{HU-07 / T-155:} incorporar «Otras tareas», permitir al alumno indicar su asistencia de lunes a viernes y facilitar la lista diaria al encargado.
+  \item \textbf{HU-09 / T-156:} mostrar horizontalmente las tareas de «Hoy», de izquierda a derecha, siguiendo la disposición semanal.
+  \item \textbf{HU-10 / T-157:} retirar la vista independiente «Ahora y después» y conservar las marcas de tarea actual y siguiente en «Hoy» y «Semana».
+  \item \textbf{HU-14 / T-158:} permitir al tutor elegir las vistas disponibles en «Mi agenda» (manteniendo al menos una) y añadir flechas laterales centradas y del mismo tamaño, reservando «Siguiente» para avanzar de paso o pantalla.
+\end{itemize}
+
+% ==================== 3. PRUEBAS REALIZADAS ====================
+\clearpage
+\section{Pruebas realizadas}
+
+\textit{[Pendiente de completar al cierre: indicar el número total de pruebas automáticas ejecutadas con \texttt{flutter test}, el entorno de ejecución (repositorios simulados, emulador o Firebase) y las comprobaciones manuales o de accesibilidad realizadas.]}
+
+\begin{center}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{>{\bfseries\color{avaNavy}}p{3.0cm} p{4.6cm} p{2.8cm} p{4.4cm}}
+\toprule
+\rowcolor{avaNavy} \multicolumn{1}{l}{\mdath{HU / tarea}} & \mdath{Comprobación} & \mdath{Resultado} & \mdath{Evidencia} \\
+\midrule
+\endfirsthead
+\toprule
+\rowcolor{avaNavy} \multicolumn{1}{l}{\mdath{HU / tarea}} & \mdath{Comprobación} & \mdath{Resultado} & \mdath{Evidencia} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\rowcolor{avaLight}
+Chat accesible (HU-30) & Creación de conversación, envío/lectura de mensajes, permisos y accesibilidad. & [Pendiente] & [Archivo de prueba / referencia] \\
+Rutina para casa (HU-31) & Creación por familiar vinculado, visualización en agenda y ejecución paso a paso. & [Pendiente] & [Archivo de prueba / referencia] \\
+\rowcolor{avaLight}
+Progreso familiar (HU-32) & Consulta de tareas completadas, resumen diario y aislamiento de datos. & [Pendiente] & [Archivo de prueba / referencia] \\
+Reprografía (HU-33) & Encargado único, gestión de encargos y control de permisos. & [Pendiente] & [Archivo de prueba / referencia] \\
+\rowcolor{avaLight}
+Cambio de contraseña (HU-34) & Operación segura en servidor, validación de asignación y rechazo a no autorizados. & [Pendiente] & [Archivo de prueba / referencia] \\
+Otras tareas (HU-35) & Alta, edición/borrado, reprografía por defecto, encargado y listas diarias. & [Pendiente] & [Archivo de prueba / referencia] \\
+\rowcolor{avaLight}
+Mejoras (HU-03, 07, 09, 10, 14) & Permisos de creación, disposición horizontal en «Hoy», vistas configurables y flechas. & [Pendiente] & [Archivo de prueba / referencia] \\
+Suite automática & Ejecución completa de la suite del repositorio. & [Pendiente] & [Total superadas / referencia] \\
+\end{longtable}
+\end{center}
+
+% ==================== 4. REVISIÓN DEL SPRINT 3 ====================
+\clearpage
+\section{Revisión del SPRINT 3}
+
+\textit{[Pendiente de completar al cierre: resumir las funcionalidades entregadas en el SPRINT 3, las demostraciones realizadas y las limitaciones o incidencias detectadas.]}
+
+\subsection{Cambios y ajustes finales}
+
+\begin{enumerate}
+  \item \textit{[Pendiente: describir los ajustes de interacción, accesibilidad o diseño aplicados durante el sprint.]}
+\end{enumerate}
+
+\subsection{Desviaciones respecto al diseño inicial}
+
+\begin{enumerate}
+  \item \textit{[Pendiente: documentar cualquier desviación en colecciones de Firestore, reglas de seguridad, flujos de usuario o alcance respecto a lo planificado.]}
+\end{enumerate}
+
+% ==================== 5. ACEPTACIÓN DE LAS HISTORIAS DE USUARIO ====================
+\clearpage
+\section{Aceptación de las historias de usuario}
+
+\begin{center}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{>{\bfseries\color{avaNavy}}p{2.4cm} p{5.5cm} p{2.7cm} p{4.2cm}}
+\toprule
+\rowcolor{avaNavy} \multicolumn{1}{l}{\mdath{Historia}} & \mdath{Criterio / evidencia} & \mdath{Estado} & \mdath{Validación} \\
+\midrule
+\endfirsthead
+\toprule
+\rowcolor{avaNavy} \multicolumn{1}{l}{\mdath{Historia}} & \mdath{Criterio / evidencia} & \mdath{Estado} & \mdath{Validación} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\rowcolor{avaLight}
+HU-30 & Chat accesible con historial entre alumno y tutor autorizado. & [Pendiente] & [Pruebas / revisión] \\
+HU-31 & Rutinas domésticas creadas por familiar y completadas paso a paso. & [Pendiente] & [Pruebas / revisión] \\
+\rowcolor{avaLight}
+HU-32 & Consulta de progreso diario limitada al estudiante vinculado. & [Pendiente] & [Pruebas / revisión] \\
+HU-33 & Encargado único de reprografía y gestión centralizada de encargos. & [Pendiente] & [Pruebas / revisión] \\
+\rowcolor{avaLight}
+HU-34 & Cambio de contraseña en servidor autorizado solo al profesor asignado. & [Pendiente] & [Pruebas / revisión] \\
+HU-35 & Configuración de «Otras tareas», encargado y listas diarias revisables. & [Pendiente] & [Pruebas / revisión] \\
+\rowcolor{avaLight}
+HU-03, 07, 09, 10, 14 & Tareas de mejora integradas sin alterar las historias originales. & [Pendiente] & [Pruebas / revisión] \\
+\end{longtable}
+\end{center}
+
+% ==================== 6. BALANCE DE CIERRE DEL SPRINT 3 ====================
+\clearpage
+\section{Balance de cierre del SPRINT 3}
+
+\textit{[Pendiente de completar al cierre (21 de diciembre de 2026):]}
+
+\begin{itemize}
+  \item \textbf{Cumplimiento de alcance:} \textit{[X de 24 puntos completados; estado final de T-136--T-158 en Jira.]}
+  \item \textbf{Organización y ritmo de trabajo:} \textit{[Comparativa respecto al SPRINT 2, bloqueos resueltos e integración final.]}
+  \item \textbf{Estado técnico y próximos pasos:} \textit{[Despliegue final, reglas de Firestore, validación con cuentas de prueba y preparación de la presentación final del proyecto.]}
+\end{itemize}
+
+% ==================== 7. ACTAS DE LAS REUNIONES ====================
+\clearpage
+\section{Actas de las reuniones}
+
+\subsection{Acta 1 -- Planificación de la iteración 3}
+
+\actatabla
+  {Jueves 10/12/2026, 8:30 -- 10:30}
+  {En clase (presencial)}
+  {David Bacas Posadas, Manuel José Fernández Poyatos, Paula Cobos González y Alberto David Gómez Gijón}
+  {Paula Cobos González / Alberto David Gómez Gijón}
+
+\textbf{Objetivo}
+
+Avanzar en la redacción y el formato de los documentos entregables y acordar el alcance real de la Iteración 3.
+
+\textbf{Orden del día}
+\begin{enumerate}
+  \item Avanzar en la redacción y el formato de los documentos entregables.
+  \item Revisar las historias de usuario y tareas pendientes para concretar el alcance real de la iteración.
+  \item Debatir el alcance de la iteración ante la escasa cantidad de historias de usuario y tareas pendientes.
+  \item Acordar mejoras de calidad en tareas anteriores mediante la modificación de historias de usuario cerradas en iteraciones previas.
+\end{enumerate}
+
+\textbf{Desarrollo y conclusiones}
+
+Se avanzó en la redacción y el formato de los documentos entregables. También se debatió el alcance real de la Iteración 3, dada la escasa cantidad de historias de usuario y tareas pendientes. Se acordó dedicar la iteración a mejoras de calidad en tareas anteriores, modificando historias de usuario que ya se habían cerrado en iteraciones previas.
+
+\textbf{Próxima reunión:} Jueves 17/12/2026, de 8:30 a 10:30 (prevista).
+
+\subsection{Acta 2 -- Reunión de MDA (plantilla)}
+
+\actatabla
+  {[Fecha, HH:MM -- HH:MM]}
+  {[En clase / Google Meet]}
+  {David Bacas Posadas, Alberto David Gómez Gijón, Paula Cobos González y Manuel José Fernández Poyatos}
+  {[Moderador / Redactor]}
+
+\textbf{Objetivo}
+
+\textit{[Indicar el objetivo de la reunión.]}
+
+\textbf{Orden del día}
+\begin{enumerate}
+  \item \textit{[Punto 1]}
+  \item \textit{[Punto 2]}
+  \item \textit{[Punto 3]}
+\end{enumerate}
+
+\textbf{Desarrollo y conclusiones}
+
+\textit{[Resumen de los acuerdos adoptados y siguientes pasos.]}
+
+\textbf{Próxima reunión:} \textit{[Fecha y hora prevista.]}
+
+% ==================== 8. SEGUIMIENTO Y CIERRE ====================
+\clearpage
+\section{Seguimiento y cierre}
+
+\textit{[Pendiente de completar: añadir enlaces al repositorio y despliegue, capturas del tablero de Jira (estado inicial, seguimiento intermedio, cierre y gráfico de actividad) y tabla de dedicación horaria de los cuatro integrantes de MDA.]}
+
+\begin{center}
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{@{}>{\bfseries\color{avaNavy}}p{5.6cm} X >{\centering\arraybackslash}p{2.6cm}@{}}
+\toprule
+\rowcolor{avaNavy} \multicolumn{1}{@{}l}{\mdath{Integrante (MDA)}} & \mdath{Tareas principales} & \mdath{Horas totales} \\
+\midrule
+\rowcolor{avaLight} David Bacas Posadas & [Pendiente] & [0 h] \\
+Alberto David Gómez Gijón & [Pendiente] & [0 h] \\
+\rowcolor{avaLight} Paula Cobos González & [Pendiente] & [0 h] \\
+Manuel José Fernández Poyatos & [Pendiente] & [0 h] \\
+\midrule
+\multicolumn{2}{r}{\textbf{\color{avaNavy}Total del subgrupo MDA}} & \textbf{[0 h]} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+% ==================== 9. ANEXO: PRESENTACIÓN DEL BALANCE ====================
+\clearpage
+\section{Anexo: presentación del balance de la Iteración 3}
+
+\textit{[Pendiente de incorporar la presentación del balance de cierre de la Iteración 3 (diapositivas exportadas o resumen de la exposición).]}
+
+\end{document}

@@ -12,6 +12,7 @@ import '../../aulas/dominio/repositorio_aulas.dart';
 import '../../perfil/dominio/repositorio_estudiantes.dart';
 import '../dominio/clave_acceso.dart';
 import '../dominio/cuenta.dart';
+import '../dominio/pictograma_clave.dart';
 import '../dominio/repositorio_autenticacion.dart';
 import '../dominio/repositorio_cuentas.dart';
 import '../dominio/rol.dart';
@@ -19,6 +20,7 @@ import '../logica/gestion_cuentas_controlador.dart';
 import '../logica/sesion_controlador.dart';
 import 'widgets/aviso_error.dart';
 import 'widgets/editor_clave.dart';
+import 'widgets/editor_pictogramas_acceso.dart';
 
 /// Lista de cuentas con su rol, para crearlas y editarlas (HU-01 a HU-03).
 /// Solo para la administración.
@@ -215,10 +217,27 @@ class _FormularioCuentaState extends State<_FormularioCuenta> {
   late bool _esFamiliar = widget.cuenta?.esFamiliar ?? false;
   String? _idAula;
   ClaveAcceso? _claveEstudiante;
+  Map<PictogramaClave, PictogramaPersonalizado> _pictogramasAcceso = const {};
   String? _error;
   bool _guardando = false;
 
   bool get _esNueva => widget.cuenta == null;
+
+  @override
+  void initState() {
+    super.initState();
+    if (!_esNueva && _rol == Rol.estudiante) {
+      unawaited(_cargarPictogramasEstudiante());
+    }
+  }
+
+  Future<void> _cargarPictogramasEstudiante() async {
+    final estudiante = await widget.controlador.obtenerEstudiante(
+      widget.cuenta!.id,
+    );
+    if (!mounted || estudiante == null) return;
+    setState(() => _pictogramasAcceso = estudiante.pictogramasAcceso);
+  }
 
   @override
   void dispose() {
@@ -278,8 +297,13 @@ class _FormularioCuentaState extends State<_FormularioCuenta> {
             cuenta: cuenta,
             clave: clave!,
             idAula: _idAula,
+            pictogramasAcceso: esEstudiante ? _pictogramasAcceso : const {},
           )
-        : await widget.controlador.actualizar(cuenta, nuevaClave: clave);
+        : await widget.controlador.actualizar(
+            cuenta,
+            nuevaClave: clave,
+            pictogramasAcceso: esEstudiante ? _pictogramasAcceso : null,
+          );
     if (!mounted) return;
     setState(() {
       _guardando = false;
@@ -411,6 +435,16 @@ class _FormularioCuentaState extends State<_FormularioCuenta> {
                     ),
                   ],
                   if (_rol == Rol.estudiante) ...[
+                    const TituloSeccion(
+                      'Pictogramas de inicio de sesión',
+                      descripcion:
+                          'Opcional: sustituye cualquiera de los 6 dibujos '
+                          'por otro de ARASAAC.',
+                    ),
+                    EditorPictogramasAcceso(
+                      pictogramas: _pictogramasAcceso,
+                      alCambiar: (p) => setState(() => _pictogramasAcceso = p),
+                    ),
                     TituloSeccion(
                       'Clave de acceso',
                       descripcion: _esNueva
@@ -418,7 +452,10 @@ class _FormularioCuentaState extends State<_FormularioCuenta> {
                           : 'Déjala vacía para no cambiarla. También se '
                                 'puede cambiar desde la ficha del alumno.',
                     ),
-                    EditorClave(alCambiar: (clave) => _claveEstudiante = clave),
+                    EditorClave(
+                      pictogramasAcceso: _pictogramasAcceso,
+                      alCambiar: (clave) => _claveEstudiante = clave,
+                    ),
                   ],
                   if (_error case final mensaje?) ...[
                     const SizedBox(height: Dimensiones.espaciado),

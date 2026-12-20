@@ -1,4 +1,6 @@
+import 'package:ava/core/widgets/boton_accesible.dart';
 import 'package:ava/features/agenda/logica/calculos_agenda.dart';
+import 'package:ava/features/agenda/presentacion/pantalla_agenda_semanal.dart';
 import 'package:ava/features/tareas/dominio/tarea_agenda.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -46,6 +48,82 @@ void main() {
       expect(dias, hasLength(7));
       expect(dias.first, DateTime(2026, 11, 27));
       expect(dias.last, DateTime(2026, 12, 3));
+    });
+
+    test('paginasPorGrupo no crea páginas vacías en días sin tareas', () {
+      expect(
+        PantallaAgendaSemanal.paginasPorGrupo(
+          tareasPorDia: const [4, 0, 0, 0, 0],
+          filas: 3,
+          columnas: 3,
+        ),
+        const [
+          (grupo: 0, tanda: 0),
+          (grupo: 0, tanda: 1),
+          (grupo: 1, tanda: 0),
+        ],
+      );
+
+      expect(
+        PantallaAgendaSemanal.paginasPorGrupo(
+          tareasPorDia: const [4, 2, 0, 5, 1],
+          filas: 3,
+          columnas: 3,
+        ),
+        const [
+          (grupo: 0, tanda: 0),
+          (grupo: 0, tanda: 1),
+          (grupo: 1, tanda: 0),
+          (grupo: 1, tanda: 1),
+        ],
+      );
+
+      expect(
+        PantallaAgendaSemanal.paginasPorGrupo(
+          tareasPorDia: const [],
+          filas: 3,
+          columnas: 3,
+        ),
+        const [(grupo: 0, tanda: 0)],
+      );
+    });
+
+    test('repartir mantiene columnas estables y deja sitio para el icono', () {
+      final una = PantallaAgendaSemanal.repartir(
+        dias: 5,
+        maxTareas: 1,
+        ancho: 1232,
+        alto: 520,
+        escalaTexto: 1.0,
+      );
+      final tres = PantallaAgendaSemanal.repartir(
+        dias: 5,
+        maxTareas: 3,
+        ancho: 1232,
+        alto: 520,
+        escalaTexto: 1.0,
+      );
+      final cinco = PantallaAgendaSemanal.repartir(
+        dias: 5,
+        maxTareas: 5,
+        ancho: 1232,
+        alto: 520,
+        escalaTexto: 1.0,
+      );
+
+      expect(una.columnas, 3);
+      expect(tres.columnas, 3);
+      expect(una.anchoTarjeta, tres.anchoTarjeta);
+      expect(cinco.columnas, 5);
+
+      final medidas = BotonAccesible.medidasHorizontales(
+        ancho: cinco.anchoTarjeta - 16,
+        alto: cinco.altoFila - 16,
+        conImagen: true,
+        compacto: true,
+      );
+      expect(medidas.ladoImagen, greaterThanOrEqualTo(48));
+      expect(medidas.anchoTexto, greaterThanOrEqualTo(48));
     });
   });
 

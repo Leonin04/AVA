@@ -16,6 +16,7 @@ class HuecosClave extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final pictogramas = controlador.pictogramas;
+    final personalizados = controlador.estudiante.pictogramasAcceso;
     final digitos = controlador.digitos;
     final rellenos = pictogramas.isNotEmpty
         ? pictogramas.length
@@ -32,7 +33,10 @@ class HuecosClave extends StatelessWidget {
           for (var i = 0; i < controlador.longitudClave; i++)
             _Hueco(
               contenido: i < pictogramas.length
-                  ? Pictograma(recurso: pictogramas[i].pictograma, tamano: 56)
+                  ? Pictograma(
+                      recurso: pictogramas[i].pictogramaPara(personalizados),
+                      tamano: 56,
+                    )
                   : i < digitos.length
                   ? Text(
                       digitos[i],

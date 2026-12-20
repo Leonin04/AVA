@@ -96,6 +96,32 @@ class BotonAccesible extends StatefulWidget {
   /// y el pictograma ocupa el espacio que quede (o no aparece si no cabe).
   final double? tamanoTexto;
 
+  /// Reparto del ancho horizontal entre la imagen y el texto.
+  static ({double ladoImagen, double separacion, double anchoTexto})
+  medidasHorizontales({
+    required double ancho,
+    required double alto,
+    required bool conImagen,
+    bool compacto = false,
+  }) {
+    final maxProporcionAncho = compacto ? 0.34 : 0.45;
+    final ladoImagen = math
+        .min(alto * (compacto ? 0.85 : 0.9), ancho * maxProporcionAncho)
+        .clamp(24.0, 140.0);
+    final separacion = compacto
+        ? 8.0
+        : (ancho < 240 ? Dimensiones.espaciadoPequeno : Dimensiones.espaciado);
+    final anchoTexto = math.max(
+      48.0,
+      ancho - (conImagen ? ladoImagen + separacion : 0),
+    );
+    return (
+      ladoImagen: ladoImagen,
+      separacion: separacion,
+      anchoTexto: anchoTexto,
+    );
+  }
+
   TextStyle? estiloTexto(TextTheme textos) {
     final base = textoGrande ? textos.displaySmall : textos.titleLarge;
     final tamano = tamanoTexto;
@@ -376,13 +402,15 @@ class _ContenidoHorizontal extends StatelessWidget {
             : 400.0;
         // La imagen nunca ocupa más de la mitad del ancho, para que el
         // texto siempre quepa aunque el botón sea estrecho.
-        final ladoImagen = math
-            .min(alto * 0.9, ancho * 0.45)
-            .clamp(24.0, 140.0);
-        final separacion = ancho < 240
-            ? Dimensiones.espaciadoPequeno
-            : Dimensiones.espaciado;
-        final anchoTexto = ancho - (conImagen ? ladoImagen + separacion : 0);
+        final medidas = BotonAccesible.medidasHorizontales(
+          ancho: ancho,
+          alto: alto,
+          conImagen: conImagen,
+          compacto: boton.tamanoTexto != null,
+        );
+        final ladoImagen = medidas.ladoImagen;
+        final separacion = medidas.separacion;
+        final anchoTexto = medidas.anchoTexto;
 
         return Row(
           children: [

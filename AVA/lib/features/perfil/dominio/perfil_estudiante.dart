@@ -1,6 +1,7 @@
 import '../../../core/constantes/paleta.dart';
 import '../../../core/modelos/recurso_visual.dart';
 import '../../autenticacion/dominio/metodo_acceso.dart';
+import '../../autenticacion/dominio/pictograma_clave.dart';
 import 'preferencias_accesibilidad.dart';
 
 /// Perfil de un estudiante tal como lo usa la interfaz (HU-19, RI01).
@@ -14,6 +15,7 @@ class Estudiante {
     required this.nombre,
     required this.idAula,
     required this.metodoAcceso,
+    this.pictogramasAcceso = const {},
     this.usuario = '',
     this.lugarResidencia = '',
     this.avatar,
@@ -33,6 +35,9 @@ class Estudiante {
   final String nombre;
   final String? idAula;
   final MetodoAcceso metodoAcceso;
+
+  /// Sustituciones personalizadas de los 6 pictogramas de inicio de sesión.
+  final Map<PictogramaClave, PictogramaPersonalizado> pictogramasAcceso;
 
   /// Nombre corto con el que se crea su cuenta de acceso.
   final String usuario;
@@ -76,6 +81,7 @@ class Estudiante {
     String? idAula,
     bool quitarAula = false,
     MetodoAcceso? metodoAcceso,
+    Map<PictogramaClave, PictogramaPersonalizado>? pictogramasAcceso,
     String? lugarResidencia,
     RecursoVisual? avatar,
     bool quitarAvatar = false,
@@ -95,6 +101,7 @@ class Estudiante {
       nombre: nombre ?? this.nombre,
       idAula: quitarAula ? null : idAula ?? this.idAula,
       metodoAcceso: metodoAcceso ?? this.metodoAcceso,
+      pictogramasAcceso: pictogramasAcceso ?? this.pictogramasAcceso,
       usuario: usuario,
       lugarResidencia: lugarResidencia ?? this.lugarResidencia,
       avatar: quitarAvatar ? null : avatar ?? this.avatar,
@@ -116,6 +123,7 @@ class Estudiante {
     'nombre': nombre,
     'idAula': idAula,
     'metodoAcceso': metodoAcceso.toMap(),
+    'pictogramasAcceso': PictogramaClave.mapaA(pictogramasAcceso),
     'usuario': usuario,
     'lugarResidencia': lugarResidencia,
     'avatar': avatar?.toMap(),
@@ -137,6 +145,9 @@ class Estudiante {
         nombre: datos['nombre'] as String? ?? '',
         idAula: datos['idAula'] as String?,
         metodoAcceso: MetodoAcceso.fromMap(datos['metodoAcceso']),
+        pictogramasAcceso: PictogramaClave.mapaDesde(
+          datos['pictogramasAcceso'],
+        ),
         usuario: datos['usuario'] as String? ?? id,
         lugarResidencia: datos['lugarResidencia'] as String? ?? '',
         avatar: RecursoVisual.fromMap(datos['avatar']),

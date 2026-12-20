@@ -6,6 +6,7 @@ import '../../../app/rutas.dart';
 import '../../../core/constantes/dimensiones.dart';
 import '../../../core/constantes/paleta.dart';
 import '../../../core/constantes/pictogramas.dart';
+import '../../../core/tema/ajustes_interfaz.dart';
 import '../../../core/utilidades/formato_fecha.dart';
 import '../../../core/utilidades/medida_texto.dart';
 import '../../../core/widgets/barra_paginas.dart';
@@ -64,9 +65,14 @@ class PantallaAgendaSemanal extends StatefulWidget {
     final totalDias = math.max(1, dias);
     final totalTareas = math.max(1, maxTareas);
 
-    final columnas = ((ancho - anchoDia) / (anchoMinimoTarea + separacion))
-        .floor()
-        .clamp(1, totalTareas);
+    final capacidadColumnas =
+        ((ancho - anchoDia) / (anchoMinimoTarea + separacion)).floor().clamp(
+          1,
+          5,
+        );
+    // Mantiene un mínimo de columnas estable al pasar de 1 a 3 tareas para
+    // que añadir tareas no encoja las existentes de golpe.
+    final columnas = math.min(capacidadColumnas, math.max(3, totalTareas));
     final filas = ((alto + separacion) / (altoMinimoFila + separacion))
         .floor()
         .clamp(1, totalDias);
@@ -82,6 +88,38 @@ class PantallaAgendaSemanal extends StatefulWidget {
       ),
       anchoTarjeta: (ancho - anchoDia - separacion * columnas) / columnas,
     );
+  }
+
+  /// Páginas reales de la semana: cada grupo de [filas] días solo tiene las
+  /// tandas de [columnas] tareas que necesitan los días de ese grupo (como
+  /// mínimo una). Así los días sin tareas no generan páginas vacías extra.
+  static List<({int grupo, int tanda})> paginasPorGrupo({
+    required List<int> tareasPorDia,
+    required int filas,
+    required int columnas,
+  }) {
+    final filasValidas = math.max(1, filas);
+    final columnasValidas = math.max(1, columnas);
+    final totalGrupos = (tareasPorDia.length / filasValidas).ceil();
+    final paginas = [
+      for (var grupo = 0; grupo < totalGrupos; grupo++)
+        for (
+          var tanda = 0;
+          tanda <
+              math.max(
+                1,
+                (tareasPorDia
+                            .skip(grupo * filasValidas)
+                            .take(filasValidas)
+                            .fold(0, math.max) /
+                        columnasValidas)
+                    .ceil(),
+              );
+          tanda++
+        )
+          (grupo: grupo, tanda: tanda),
+    ];
+    return paginas.isEmpty ? const [(grupo: 0, tanda: 0)] : paginas;
   }
 
   @override
@@ -121,10 +159,19 @@ class _PantallaAgendaSemanalState extends State<PantallaAgendaSemanal>
     // Si hacen falta páginas, se repite el reparto sin el hueco de las
     // flechas laterales.
     final completo = en(area.width);
-    return completo.paginasDias * completo.paginasTareas > 1
+    return _paginas(completo).length > 1
         ? en(area.width - ConFlechasLaterales.anchoReservado)
         : completo;
   }
+
+  List<({int grupo, int tanda})> _paginas(RepartoSemana reparto) =>
+      PantallaAgendaSemanal.paginasPorGrupo(
+        tareasPorDia: [
+          for (final dia in _dias) agenda.tareasDelDia(dia).length,
+        ],
+        filas: reparto.filas,
+        columnas: reparto.columnas,
+      );
 
   /// Letra común a todas las tarjetas: la mayor con la que caben todas, para
   /// que ninguna se vea más pequeña por tener un nombre más largo.
@@ -137,6 +184,14 @@ class _PantallaAgendaSemanalState extends State<PantallaAgendaSemanal>
     final escala = MediaQuery.textScalerOf(context);
     final estilo = Theme.of(context).textTheme.titleLarge ?? const TextStyle();
     const relleno = 2 * Dimensiones.rellenoCompacto;
+    // Las tarjetas van en horizontal: el texto tiene el ancho que deja el
+    // pictograma.
+    final medidas = BotonAccesible.medidasHorizontales(
+      ancho: reparto.anchoTarjeta - relleno,
+      alto: reparto.altoFila - relleno,
+      conImagen: AjustesInterfaz.of(context).mostrarPictogramas,
+      compacto: true,
+    );
     return MedidaTexto.tamanoComun(
       tarjetas: [
         for (final dia in _dias)
@@ -149,7 +204,7 @@ class _PantallaAgendaSemanalState extends State<PantallaAgendaSemanal>
       ],
       estilo: estilo,
       escala: escala,
-      ancho: reparto.anchoTarjeta - relleno,
+      ancho: medidas.anchoTexto,
       alto: reparto.altoFila - relleno,
       maximo: estilo.fontSize ?? 22,
     );
@@ -163,7 +218,8 @@ class _PantallaAgendaSemanalState extends State<PantallaAgendaSemanal>
   @override
   Widget build(BuildContext context) {
     final reparto = _reparto(context);
-    final total = reparto.paginasDias * reparto.paginasTareas;
+    final paginas = _paginas(reparto);
+    final total = paginas.length;
     final pagina = _pagina.clamp(0, total - 1);
 
     return PantallaEstudiante(
@@ -187,8 +243,7 @@ class _PantallaAgendaSemanalState extends State<PantallaAgendaSemanal>
             idActual: idActual,
             idSiguiente: idSiguiente,
           );
-          final grupo = pagina ~/ reparto.paginasTareas;
-          final tanda = pagina % reparto.paginasTareas;
+          final (:grupo, :tanda) = paginas[pagina];
           final visibles = _dias
               .skip(grupo * reparto.filas)
               .take(reparto.filas)
@@ -308,7 +363,7 @@ class _FilaDia extends StatelessWidget {
                     tarea: tareas[columna],
                     compacta: true,
                     tamanoTexto: tamanoTexto,
-                    disposicion: DisposicionBoton.vertical,
+                    disposicion: DisposicionBoton.horizontal,
                     destacado: destacadoDe(
                       tareas[columna],
                       idActual,

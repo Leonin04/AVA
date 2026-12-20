@@ -6,6 +6,7 @@ import '../../../core/servicios/almacenamiento.dart';
 import '../../../core/servicios/autenticacion.dart';
 import '../../../core/servicios/base_datos.dart';
 import '../../../core/utilidades/orden_alfabetico.dart';
+import '../../autenticacion/dominio/pictograma_clave.dart';
 import 'conversion_firestore.dart';
 import 'perfil_estudiante.dart';
 import 'repositorio_estudiantes.dart';
@@ -56,7 +57,11 @@ class RepositorioEstudiantesFirebase implements RepositorioEstudiantes {
             nombre: a.nombre,
             usuario: a.usuario,
             idAula: a.aulaId,
-            metodoAcceso: ConversionFirestore.metodoDesde(a.metodoLogin.name),
+            metodoAcceso: ConversionFirestore.metodoDesde(
+              a.metodoLogin.name,
+              longitudClave: a.longitudClave,
+            ),
+            pictogramasAcceso: a.pictogramasAcceso,
             avatar: RecursoVisual.desdeUrl(a.fotoUrl),
             color: ColorPastel.paraIndice(i),
             activo: a.activo,
@@ -146,6 +151,19 @@ class RepositorioEstudiantesFirebase implements RepositorioEstudiantes {
         nuevo.id,
         ConversionFirestore.metodoA(nuevo.metodoAcceso),
       );
+    }
+
+    if (!PictogramaClave.mapasIguales(
+      anterior.pictogramasAcceso,
+      nuevo.pictogramasAcceso,
+    )) {
+      final mapa = PictogramaClave.mapaA(nuevo.pictogramasAcceso);
+      final batch = _db.batch();
+      batch.update(ref, {'pictogramasAcceso': mapa});
+      batch.set(_db.collection('acceso').doc(nuevo.id), {
+        'pictogramasAcceso': mapa,
+      }, SetOptions(merge: true));
+      await batch.commit();
     }
 
     if (anterior.idAula != nuevo.idAula) {

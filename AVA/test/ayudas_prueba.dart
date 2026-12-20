@@ -47,6 +47,16 @@ Future<void> pulsar(WidgetTester tester, String texto) async {
   await tester.pumpAndSettle();
 }
 
+/// Primera tarea de hoy en los datos de prueba: la asamblea de lunes a
+/// viernes y «Hacer la cama» el fin de semana. Así las pruebas no dependen
+/// del día en que se ejecutan.
+String primeraTareaDeHoy() =>
+    DateTime.now().weekday >= DateTime.saturday ? 'Hacer la cama' : 'Asamblea';
+
+/// Hora de [primeraTareaDeHoy], como la dice la voz.
+String horaPrimeraTareaDeHoy() =>
+    DateTime.now().weekday >= DateTime.saturday ? '10:00' : '9:00';
+
 /// Flecha lateral para ir a la página siguiente dentro de un menú o vista.
 final flechaSiguiente = find.byIcon(Icons.arrow_forward_ios_rounded);
 

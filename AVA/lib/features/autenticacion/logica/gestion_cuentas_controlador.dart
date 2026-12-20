@@ -1,9 +1,11 @@
 import '../../../core/utilidades/controlador_carga.dart';
 import '../../aulas/dominio/ficha_aula.dart';
 import '../../aulas/dominio/repositorio_aulas.dart';
+import '../../perfil/dominio/perfil_estudiante.dart';
 import '../../perfil/dominio/repositorio_estudiantes.dart';
 import '../dominio/clave_acceso.dart';
 import '../dominio/cuenta.dart';
+import '../dominio/pictograma_clave.dart';
 import '../dominio/repositorio_autenticacion.dart';
 import '../dominio/repositorio_cuentas.dart';
 import '../dominio/rol.dart';
@@ -37,6 +39,8 @@ class GestionCuentasControlador extends ControladorCarga<List<Cuenta>> {
   String get mensajeErrorCarga => 'No se han podido cargar las cuentas.';
 
   Future<List<Aula>> aulas() => _aulas.obtenerAulas();
+
+  Future<Estudiante?> obtenerEstudiante(String id) => _estudiantes.obtener(id);
 
   String? validarUsuario(String? valor) {
     final usuario = valor?.trim() ?? '';
@@ -77,9 +81,15 @@ class GestionCuentasControlador extends ControladorCarga<List<Cuenta>> {
     required Cuenta cuenta,
     required ClaveAcceso clave,
     String? idAula,
+    Map<PictogramaClave, PictogramaPersonalizado> pictogramasAcceso = const {},
   }) async {
     try {
-      await _cuentas.crear(cuenta, clave, idAula: idAula);
+      await _cuentas.crear(
+        cuenta,
+        clave,
+        idAula: idAula,
+        pictogramasAcceso: pictogramasAcceso,
+      );
     } on CuentaDuplicada catch (error) {
       return error.toString();
     } on ErrorConMensaje catch (error) {
@@ -114,8 +124,14 @@ class GestionCuentasControlador extends ControladorCarga<List<Cuenta>> {
   }
 
   /// Actualiza nombre, rol y correo. Si [nuevaClave] no es `null`, cambia
-  /// también la clave. Devuelve un mensaje de error o `null`.
-  Future<String?> actualizar(Cuenta cuenta, {ClaveAcceso? nuevaClave}) async {
+  /// también la clave. Si [pictogramasAcceso] no es `null`, actualiza los
+  /// pictogramas de inicio de sesión del estudiante. Devuelve un mensaje de
+  /// error o `null`.
+  Future<String?> actualizar(
+    Cuenta cuenta, {
+    ClaveAcceso? nuevaClave,
+    Map<PictogramaClave, PictogramaPersonalizado>? pictogramasAcceso,
+  }) async {
     try {
       await _cuentas.actualizar(cuenta);
       if (nuevaClave != null) {
@@ -128,6 +144,7 @@ class GestionCuentasControlador extends ControladorCarga<List<Cuenta>> {
             perfil.copyWith(
               nombre: cuenta.nombre,
               metodoAcceso: nuevaClave?.metodo,
+              pictogramasAcceso: pictogramasAcceso,
             ),
           );
         }

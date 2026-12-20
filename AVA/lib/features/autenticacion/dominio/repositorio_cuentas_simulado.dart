@@ -5,6 +5,7 @@ import '../../perfil/dominio/perfil_estudiante.dart';
 import '../../perfil/dominio/repositorio_estudiantes_simulado.dart';
 import 'clave_acceso.dart';
 import 'cuenta.dart';
+import 'pictograma_clave.dart';
 import 'repositorio_autenticacion_simulado.dart';
 import 'repositorio_cuentas.dart';
 import 'rol.dart';
@@ -34,6 +35,7 @@ class RepositorioCuentasSimulado implements RepositorioCuentas {
     Cuenta cuenta,
     ClaveAcceso clave, {
     String? idAula,
+    Map<PictogramaClave, PictogramaPersonalizado> pictogramasAcceso = const {},
   }) async {
     final email = cuenta.email?.trim().toLowerCase();
     final id = cuenta.id.isNotEmpty
@@ -69,6 +71,7 @@ class RepositorioCuentasSimulado implements RepositorioCuentas {
           usuario: id,
           idAula: idAula,
           metodoAcceso: clave.metodo,
+          pictogramasAcceso: pictogramasAcceso,
           color: ColorPastel.paraIndice(total.length),
         ).toMap(),
       );

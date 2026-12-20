@@ -40,7 +40,7 @@ void main() {
       expect(find.text('Crear tarea'), findsOneWidget);
 
       await pulsar(tester, 'Hoy');
-      expect(find.text('Asamblea'), findsOneWidget);
+      expect(find.text(primeraTareaDeHoy()), findsOneWidget);
     });
 
     testWidgets('una clave incorrecta muestra un aviso y no deja entrar', (
@@ -95,7 +95,10 @@ void main() {
 
       await pulsar(tester, 'Escuchar');
       expect(voz.dichos.last, contains('Tus tareas son'));
-      expect(voz.dichos.last, contains('Asamblea a las 9:00'));
+      expect(
+        voz.dichos.last,
+        contains('${primeraTareaDeHoy()} a las ${horaPrimeraTareaDeHoy()}'),
+      );
     });
 
     testWidgets('sin voz activada, Ayuda no habla pero «Escuchar» sí', (
@@ -244,7 +247,7 @@ void main() {
       await pulsar(tester, 'Hoy');
       expect(find.byType(Scrollable), findsNothing, reason: 'Día');
 
-      await tester.tap(find.text('Asamblea').first);
+      await tester.tap(find.text(primeraTareaDeHoy()).first);
       await tester.pumpAndSettle();
       expect(find.byType(Scrollable), findsNothing, reason: 'Detalle');
       expect(find.text('Empezar'), findsOneWidget);
@@ -493,7 +496,7 @@ void main() {
       await pulsar(tester, 'Mi agenda');
 
       await pulsar(tester, 'Hoy');
-      await tester.tap(find.text('Asamblea').first);
+      await tester.tap(find.text(primeraTareaDeHoy()).first);
       await tester.pumpAndSettle();
 
       // «Ayuda» arriba en el centro; «Atrás» abajo a la izquierda y

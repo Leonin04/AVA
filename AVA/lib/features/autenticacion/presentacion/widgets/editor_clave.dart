@@ -15,10 +15,12 @@ class EditorClave extends StatefulWidget {
     super.key,
     required this.alCambiar,
     this.metodoInicial = const AccesoConPictogramas(longitudClave: 3),
+    this.pictogramasAcceso = const {},
   });
 
   final ValueChanged<ClaveAcceso?> alCambiar;
   final MetodoAcceso metodoInicial;
+  final Map<PictogramaClave, PictogramaPersonalizado> pictogramasAcceso;
 
   @override
   State<EditorClave> createState() => _EditorClaveState();
@@ -128,8 +130,11 @@ class _EditorClaveState extends State<EditorClave> {
           children: [
             for (final p in PictogramaClave.values)
               ActionChip(
-                avatar: Pictograma(recurso: p.pictograma, tamano: 32),
-                label: Text(p.nombre),
+                avatar: Pictograma(
+                  recurso: p.pictogramaPara(widget.pictogramasAcceso),
+                  tamano: 32,
+                ),
+                label: Text(p.nombrePara(widget.pictogramasAcceso)),
                 onPressed: llena
                     ? null
                     : () {
@@ -146,7 +151,7 @@ class _EditorClaveState extends State<EditorClave> {
               child: Text(
                 _secuencia.isEmpty
                     ? 'Clave: (vacía)'
-                    : 'Clave: ${_secuencia.map((p) => p.nombre).join(' → ')}',
+                    : 'Clave: ${_secuencia.map((p) => p.nombrePara(widget.pictogramasAcceso)).join(' → ')}',
                 style: textos.titleMedium,
               ),
             ),

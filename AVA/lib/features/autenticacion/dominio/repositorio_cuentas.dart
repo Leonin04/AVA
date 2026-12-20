@@ -1,5 +1,6 @@
 import 'clave_acceso.dart';
 import 'cuenta.dart';
+import 'pictograma_clave.dart';
 
 /// Gestión de las cuentas de usuario (HU-01 a HU-03).
 ///
@@ -14,7 +15,12 @@ abstract interface class RepositorioCuentas {
   /// estudiante, crea también su perfil en [idAula].
   ///
   /// Lanza [CuentaDuplicada] si ya existe una con el mismo usuario o correo.
-  Future<String> crear(Cuenta cuenta, ClaveAcceso clave, {String? idAula});
+  Future<String> crear(
+    Cuenta cuenta,
+    ClaveAcceso clave, {
+    String? idAula,
+    Map<PictogramaClave, PictogramaPersonalizado> pictogramasAcceso = const {},
+  });
 
   /// Cambia nombre, rol y correo.
   Future<void> actualizar(Cuenta cuenta);
