@@ -130,7 +130,7 @@
 \vspace{0.3cm}
 {\Large\bfseries\color{avaTeal}Planificación y cierre del SPRINT 3}\par
 \vspace{0.25cm}
-{\Large\color{avaMuted}Tercera iteración (04/12/2026 -- 21/12/2026)}\par % Actualizar fechas exactas si cambian
+{\Large\color{avaMuted}Tercera iteración (11/12/2026 -- 22/12/2026)}\par
 
 \vfill
 
@@ -145,7 +145,7 @@
 \vspace{0.05cm}
 \begin{tabular}{@{}p{2.1cm}l@{}}
   \textbf{\color{avaNavy}Contenido} & Planificación, implementación, pruebas y balance de cierre del SPRINT 3 \\
-  \textbf{\color{avaNavy}Fecha} & 21 de diciembre de 2026 \\ % Actualizar si cambia la fecha de entrega
+  \textbf{\color{avaNavy}Fecha} & 22 de diciembre de 2026 \\
 \end{tabular}
 
 \vspace{0.55cm}
@@ -165,9 +165,9 @@
 
 La tercera iteración cierra el desarrollo de la aplicación incorporando el chat accesible entre alumno y tutor (HU-30), las rutinas guiadas para casa y la consulta de progreso desde el perfil familiar (HU-31 y HU-32), la gestión centralizada de reprografía (HU-33), el cambio seguro de contraseña de un alumno desde el perfil docente (HU-34) y la configuración de «Otras tareas» del centro (HU-35), junto con mejoras de calidad y accesibilidad asociadas a historias anteriores (HU-03, HU-07, HU-09, HU-10 y HU-14).
 
-El alcance total previsto suma 24 puntos: 14 puntos correspondientes a HU-30--HU-35 y 10 puntos de tareas asociadas a las historias anteriores. La iteración comprende la ventana del 4 al 21 de diciembre de 2026.
+El alcance total previsto suma 24 puntos: 14 puntos correspondientes a HU-30--HU-35 y 10 puntos de tareas asociadas a las historias anteriores. La iteración comprende la ventana del 11 al 22 de diciembre de 2026.
 
-\textit{[Pendiente de completar al cierre: resumir el grado de cumplimiento del sprint, el número de tareas completadas en Jira y el resultado final de las pruebas automáticas y de validación.]}
+En el tablero de Jira filtrado por \textit{iteracion-3} constan 25 tareas en estado «Listo» y ninguna pendiente, aplazada, en curso o por revisar. La suite automática del repositorio (\texttt{flutter test}) ha alcanzado \textbf{161 pruebas superadas}.
 
 % ==================== 2. ALCANCE DEL SPRINT 3 ====================
 \clearpage
@@ -194,7 +194,7 @@ HU-30 & Chat accesible con el tutor: comunicación y consulta del historial de m
 HU-31 & Crear una rutina guiada para casa: creación de rutinas domésticas con pasos y asociación al alumno vinculado. & Nueva & 3 \\
 \rowcolor{avaLight}
 HU-32 & Consultar el progreso desde casa: visualización de tareas escolares completadas y resumen diario por el familiar vinculado. & Nueva & 2 \\
-HU-33 & Gestionar la reprografía del colegio: designación de un encargado único y centralización de solicitudes y tareas. & Nueva & 2 \\
+HU-33 & Gestionar la reprografía del colegio: designación de un encargado único y encargos estructurados como sucesión guiada de pasos (clase, copias, profesor destinatario). & Nueva & 2 \\
 \rowcolor{avaLight}
 HU-34 & Cambiar la contraseña de un alumno: restablecimiento seguro mediante operación de servidor por el profesor asignado. & Nueva & 2 \\
 HU-35 & Configurar otras tareas del centro: creación, edición, borrado y gestión de listas diarias de asistencia. & Nueva & 2 \\
@@ -216,7 +216,7 @@ HU-14 & Permitir elegir las vistas disponibles en «Mi agenda» (mínimo una) y 
 Las tareas T-136--T-149 conservan la numeración planificada al cierre de la Iteración 2, mientras que las tareas de HU-35 y de las mejoras sobre historias anteriores continúan desde T-150.
 
 \begin{itemize}
-  \item \textbf{HU-33 (T-142--T-143):} T-142 designar un único encargado de reprografía y restringir la gestión a perfiles autorizados; T-143 registrar y consultar solicitudes o tareas de reprografía y verificar permisos y flujo completo.
+  \item \textbf{HU-33 (T-142--T-143):} T-142 designar un único encargado de reprografía y restringir la gestión a perfiles autorizados; T-143 registrar y consultar encargos como sucesión guiada de pasos (clase a la que ir para imprimir, número de copias, profesor destinatario y entrega) y verificar permisos y flujo completo.
   \item \textbf{HU-32 (T-136--T-138):} T-136 consultar y mostrar al familiar las tareas escolares completadas y el resumen diario; T-137 restringir la consulta al estudiante vinculado; T-138 actualizar la vista con los cambios de estado y probar días con y sin tareas.
   \item \textbf{HU-31 (T-139--T-141):} T-139 crear y guardar una rutina doméstica con pasos; T-140 asociar la rutina al estudiante y mostrarla en su agenda diaria; T-141 presentar y completar la rutina paso a paso verificando orden, permisos y accesibilidad.
   \item \textbf{HU-34 (T-144--T-146):} T-144 implementar operación de servidor con Firebase Admin SDK autorizada solo al profesor asignado; T-145 añadir flujo en la ficha del alumno sin persistir la contraseña en Firestore ni registros; T-146 probar el cambio, acceso posterior y rechazo de perfiles no autorizados.
@@ -238,12 +238,12 @@ Las tareas T-136--T-149 conservan la numeración planificada al cierre de la Ite
 \clearpage
 \section{Pruebas realizadas}
 
-\textit{[Pendiente de completar al cierre: indicar el número total de pruebas automáticas ejecutadas con \texttt{flutter test}, el entorno de ejecución (repositorios simulados, emulador o Firebase) y las comprobaciones manuales o de accesibilidad realizadas.]}
+La ejecución de la suite automática del repositorio con \texttt{flutter test} supera \textbf{161 pruebas} (frente a 92 al cierre de la Iteración 1 y 138--143 en la Iteración 2). Las pruebas se ejecutaron con repositorios simulados en memoria, sin conexión a Firebase de producción.
 
 \begin{center}
 \setlength{\tabcolsep}{4pt}
 \renewcommand{\arraystretch}{1.25}
-\begin{longtable}{>{\bfseries\color{avaNavy}}p{3.0cm} p{4.6cm} p{2.8cm} p{4.4cm}}
+\begin{longtable}{>{\leavevmode\bfseries\color{avaNavy}}p{3.0cm} p{4.6cm} p{2.4cm} p{4.8cm}}
 \toprule
 \rowcolor{avaNavy} \multicolumn{1}{l}{\mdath{HU / tarea}} & \mdath{Comprobación} & \mdath{Resultado} & \mdath{Evidencia} \\
 \midrule
@@ -255,36 +255,44 @@ Las tareas T-136--T-149 conservan la numeración planificada al cierre de la Ite
 \bottomrule
 \endfoot
 \rowcolor{avaLight}
-Chat accesible (HU-30) & Creación de conversación, envío/lectura de mensajes, permisos y accesibilidad. & [Pendiente] & [Archivo de prueba / referencia] \\
-Rutina para casa (HU-31) & Creación por familiar vinculado, visualización en agenda y ejecución paso a paso. & [Pendiente] & [Archivo de prueba / referencia] \\
+Chat accesible (HU-30) & Conversación, frases rápidas, voz, permisos y ausencia de chat familiar. & Superada & \texttt{iteracion3\_test.dart} («HU-30», 3 pruebas); \texttt{widget\_test.dart} \\
+Rutina para casa (HU-31) & Creación por familiar vinculado, visualización en agenda y ejecución paso a paso. & Superada & \texttt{iteracion3\_test.dart} («HU-31») \\
 \rowcolor{avaLight}
-Progreso familiar (HU-32) & Consulta de tareas completadas, resumen diario y aislamiento de datos. & [Pendiente] & [Archivo de prueba / referencia] \\
-Reprografía (HU-33) & Encargado único, gestión de encargos y control de permisos. & [Pendiente] & [Archivo de prueba / referencia] \\
+Progreso familiar (HU-32) & Consulta de tareas completadas, resumen semanal y aislamiento de datos. & Superada & \texttt{iteracion3\_test.dart} («HU-32», 3 pruebas); \texttt{widget\_test.dart} \\
+Reprografía (HU-33) & Encargado único y flujo guiado paso a paso (clase, copias, profesor destinatario y entrega). & Base superada; flujo por actualizar* & \texttt{iteracion3\_test.dart} («HU-35 y HU-33», 7 pruebas); \texttt{widget\_test.dart} \\
 \rowcolor{avaLight}
-Cambio de contraseña (HU-34) & Operación segura en servidor, validación de asignación y rechazo a no autorizados. & [Pendiente] & [Archivo de prueba / referencia] \\
-Otras tareas (HU-35) & Alta, edición/borrado, reprografía por defecto, encargado y listas diarias. & [Pendiente] & [Archivo de prueba / referencia] \\
+Cambio de contraseña (HU-34) & Operación segura en servidor, validación de rol y rechazo a no autorizados. & Superada* & \texttt{iteracion3\_test.dart} («HU-34», 2 pruebas) \\
+Otras tareas (HU-35) & Alta, edición/borrado, reprografía por defecto, encargado y listas diarias. & Superada & \texttt{iteracion3\_test.dart} («HU-35 y HU-33»); \texttt{widget\_test.dart} \\
 \rowcolor{avaLight}
-Mejoras (HU-03, 07, 09, 10, 14) & Permisos de creación, disposición horizontal en «Hoy», vistas configurables y flechas. & [Pendiente] & [Archivo de prueba / referencia] \\
-Suite automática & Ejecución completa de la suite del repositorio. & [Pendiente] & [Total superadas / referencia] \\
+Mejoras (HU-03, 07, 09, 10, 14) & Permisos de creación, disposición horizontal en «Hoy», vistas configurables y flechas. & Superada & \texttt{iteracion3\_test.dart} («HU-10 y HU-14», 3 pruebas); \texttt{widget\_test.dart} \\
+Suite automática & Ejecución completa de la suite del repositorio (\texttt{flutter test}). & 161/161 superadas & \texttt{AVA/README.md}; \texttt{AVA/ITERACION\_3.md} \\
 \end{longtable}
 \end{center}
+
+\textbf{Nota sobre el asterisco (*).} La lógica de HU-34 se ha probado con repositorios simulados; la función de servidor \texttt{cambiarClaveAlumno} requiere desplegarse con el plan Blaze de Firebase (\texttt{firebase deploy --only functions}).
 
 % ==================== 4. REVISIÓN DEL SPRINT 3 ====================
 \clearpage
 \section{Revisión del SPRINT 3}
 
-\textit{[Pendiente de completar al cierre: resumir las funcionalidades entregadas en el SPRINT 3, las demostraciones realizadas y las limitaciones o incidencias detectadas.]}
+La Iteración 3 implementa HU-30--HU-35 y las mejoras asociadas a HU-03, HU-07, HU-09, HU-10 y HU-14, respaldadas por 161 pruebas automáticas superadas. Quedan pendientes únicamente los despliegues de reglas y funciones en Firebase (\texttt{firestore:rules} y \texttt{functions}). Las limitaciones de HU-28 y HU-29 (avisos con la web cerrada) permanecen fuera del alcance.
 
 \subsection{Cambios y ajustes finales}
 
 \begin{enumerate}
-  \item \textit{[Pendiente: describir los ajustes de interacción, accesibilidad o diseño aplicados durante el sprint.]}
+  \item «Crear tarea» pasa del menú principal a «Mi agenda» (solo si el tutor autoriza al alumno a gestionar sus tareas).
+  \item Se retira la vista independiente «Ahora y después» y se mantienen las marcas de tarea actual y siguiente en «Hoy» y «Semana».
+  \item «Hoy» adopta la disposición horizontal de izquierda a derecha, con flechas laterales centradas y del mismo tamaño cuando no caben todos los elementos; «Siguiente» se reserva para avanzar de paso o pantalla.
+  \item El tutor puede activar o desactivar por separado Semana, Fin de semana y Hoy (mínimo una vista) con migración automática de los datos guardados anteriormente.
 \end{enumerate}
 
 \subsection{Desviaciones respecto al diseño inicial}
 
 \begin{enumerate}
-  \item \textit{[Pendiente: documentar cualquier desviación en colecciones de Firestore, reglas de seguridad, flujos de usuario o alcance respecto a lo planificado.]}
+  \item \textbf{Reprografía.} Se redefine como una sucesión guiada de pasos para el alumno encargado: cada encargo indica a qué clase ir para imprimir, cuántas copias hacen falta, a qué profesor debe entregarlas y cualquier detalle adicional de realización. La implementación actual en \texttt{features/otras\_tareas/} cubre la base de encargado único y peticiones, pendiente de actualizarse con esta secuencia detallada de pasos.
+  \item \textbf{Encargado único por tarea.} Cada tarea del centro tiene un único encargado para todo el colegio, elegido entre todas las clases.
+  \item \textbf{Rutinas para casa.} Se implementan como tareas de tipo «Casa» para reutilizar pasos con imagen, confirmación, repetición semanal, barra de progreso y avisos.
+  \item \textbf{Chat accesible y perfil familiar.} El alumno se comunica mediante frases rápidas con pictograma y lectura en voz (el tutor responde con frases de hasta 500 caracteres; actualización cada 20 s). La familia no tiene chat; su listado se llama «Mis hijos». Se añade la cuenta familiar de prueba \texttt{familia} / \texttt{familia1234} (Rosa Martín, vinculada a Diego).
 \end{enumerate}
 
 % ==================== 5. ACEPTACIÓN DE LAS HISTORIAS DE USUARIO ====================
@@ -294,7 +302,7 @@ Suite automática & Ejecución completa de la suite del repositorio. & [Pendient
 \begin{center}
 \setlength{\tabcolsep}{4pt}
 \renewcommand{\arraystretch}{1.25}
-\begin{longtable}{>{\bfseries\color{avaNavy}}p{2.4cm} p{5.5cm} p{2.7cm} p{4.2cm}}
+\begin{longtable}{>{\leavevmode\bfseries\color{avaNavy}}p{2.4cm} p{5.5cm} p{2.5cm} p{4.4cm}}
 \toprule
 \rowcolor{avaNavy} \multicolumn{1}{l}{\mdath{Historia}} & \mdath{Criterio / evidencia} & \mdath{Estado} & \mdath{Validación} \\
 \midrule
@@ -306,29 +314,31 @@ Suite automática & Ejecución completa de la suite del repositorio. & [Pendient
 \bottomrule
 \endfoot
 \rowcolor{avaLight}
-HU-30 & Chat accesible con historial entre alumno y tutor autorizado. & [Pendiente] & [Pruebas / revisión] \\
-HU-31 & Rutinas domésticas creadas por familiar y completadas paso a paso. & [Pendiente] & [Pruebas / revisión] \\
+HU-30 & Chat accesible con historial entre alumno y tutor autorizado. & Verificada & \texttt{iteracion3\_test.dart} (3); \texttt{widget\_test.dart} \\
+HU-31 & Rutinas domésticas creadas por familiar y completadas paso a paso. & Verificada & \texttt{iteracion3\_test.dart} («HU-31») \\
 \rowcolor{avaLight}
-HU-32 & Consulta de progreso diario limitada al estudiante vinculado. & [Pendiente] & [Pruebas / revisión] \\
-HU-33 & Encargado único de reprografía y gestión centralizada de encargos. & [Pendiente] & [Pruebas / revisión] \\
+HU-32 & Consulta de progreso diario limitada al estudiante vinculado. & Verificada & \texttt{iteracion3\_test.dart} (3); \texttt{widget\_test.dart} \\
+HU-33 & Encargado único de reprografía y encargos como sucesión guiada de pasos (clase, copias, profesor destinatario). & En actualización* & \texttt{iteracion3\_test.dart} (7 base); \texttt{widget\_test.dart} \\
 \rowcolor{avaLight}
-HU-34 & Cambio de contraseña en servidor autorizado solo al profesor asignado. & [Pendiente] & [Pruebas / revisión] \\
-HU-35 & Configuración de «Otras tareas», encargado y listas diarias revisables. & [Pendiente] & [Pruebas / revisión] \\
+HU-34 & Cambio de contraseña en servidor autorizado solo al profesor asignado. & Verificada* & \texttt{iteracion3\_test.dart} (2) \\
+HU-35 & Configuración de «Otras tareas», encargado y listas diarias revisables. & Verificada & \texttt{iteracion3\_test.dart}; \texttt{widget\_test.dart} \\
 \rowcolor{avaLight}
-HU-03, 07, 09, 10, 14 & Tareas de mejora integradas sin alterar las historias originales. & [Pendiente] & [Pruebas / revisión] \\
+HU-03, 07, 09, 10, 14 & Tareas de mejora integradas sin alterar las historias originales. & Verificada & \texttt{iteracion3\_test.dart} (3); \texttt{widget\_test.dart} \\
 \end{longtable}
 \end{center}
+
+\textbf{Nota (*).} La verificación de HU-34 cubre la lógica con repositorios simulados; para activarla contra Firebase real falta desplegar la función de servidor con el plan Blaze.
 
 % ==================== 6. BALANCE DE CIERRE DEL SPRINT 3 ====================
 \clearpage
 \section{Balance de cierre del SPRINT 3}
 
-\textit{[Pendiente de completar al cierre (21 de diciembre de 2026):]}
+Al cierre del SPRINT 3 (22 de diciembre de 2026):
 
 \begin{itemize}
-  \item \textbf{Cumplimiento de alcance:} \textit{[X de 24 puntos completados; estado final de T-136--T-158 en Jira.]}
-  \item \textbf{Organización y ritmo de trabajo:} \textit{[Comparativa respecto al SPRINT 2, bloqueos resueltos e integración final.]}
-  \item \textbf{Estado técnico y próximos pasos:} \textit{[Despliegue final, reglas de Firestore, validación con cuentas de prueba y preparación de la presentación final del proyecto.]}
+  \item \textbf{Cumplimiento de alcance:} implementadas las 6 historias nuevas (HU-30--HU-35) y las 5 mejoras sobre historias anteriores (HU-03, HU-07, HU-09, HU-10 y HU-14), con \textbf{25 tareas en estado «Listo»} en Jira bajo \textit{iteracion-3} (0 pendientes).
+  \item \textbf{Verificación y calidad:} \textbf{161 pruebas automáticas superadas} con \texttt{flutter test} (frente a 138--143 al cierre del SPRINT 2).
+  \item \textbf{Estado técnico y próximos pasos:} desplegar y probar en emulador las reglas actualizadas (\texttt{firebase deploy --only firestore:rules}) y activar el plan Blaze para desplegar la función \texttt{cambiarClaveAlumno} (\texttt{firebase deploy --only functions}). Las limitaciones de HU-28 y HU-29 (avisos con la web cerrada) permanecen fuera de alcance.
 \end{itemize}
 
 % ==================== 7. ACTAS DE LAS REUNIONES ====================
@@ -361,58 +371,95 @@ Se avanzó en la redacción y el formato de los documentos entregables. También
 
 \textbf{Próxima reunión:} Jueves 17/12/2026, de 8:30 a 10:30 (prevista).
 
-\subsection{Acta 2 -- Reunión de MDA (plantilla)}
+\subsection{Acta 2 -- Reunión de MDA}
 
 \actatabla
-  {[Fecha, HH:MM -- HH:MM]}
-  {[En clase / Google Meet]}
-  {David Bacas Posadas, Alberto David Gómez Gijón, Paula Cobos González y Manuel José Fernández Poyatos}
-  {[Moderador / Redactor]}
+  {Viernes 18/12/2026, 10:30 -- 12:30}
+  {En clase (presencial)}
+  {Alberto David Gómez Gijón, Paula Cobos González y Manuel José Fernández Poyatos}
+  {Alberto David Gómez Gijón / Paula Cobos González}
 
 \textbf{Objetivo}
 
-\textit{[Indicar el objetivo de la reunión.]}
+Continuar el desarrollo de la aplicación y avanzar en la redacción de la documentación de la Iteración 3.
 
 \textbf{Orden del día}
 \begin{enumerate}
-  \item \textit{[Punto 1]}
-  \item \textit{[Punto 2]}
-  \item \textit{[Punto 3]}
+  \item Revisar el estado de la implementación de las historias y mejoras en curso.
+  \item Continuar con el desarrollo de la aplicación.
+  \item Avanzar en la redacción y actualización de la documentación entregable.
 \end{enumerate}
 
 \textbf{Desarrollo y conclusiones}
 
-\textit{[Resumen de los acuerdos adoptados y siguientes pasos.]}
+Los asistentes trabajaron en la implementación de las funcionalidades restantes de la aplicación y en la actualización de la documentación de la Iteración 3.
 
-\textbf{Próxima reunión:} \textit{[Fecha y hora prevista.]}
+\textbf{Próxima reunión:} Domingo 20/12/2026, de 20:00 a 22:00 (por Discord).
+
+\subsection{Acta 3 -- Revisión y cierre de la iteración 3}
+
+\actatabla
+  {Domingo 20/12/2026, 20:00 -- 22:00}
+  {Telemática (Discord)}
+  {David Bacas Posadas, Alberto David Gómez Gijón, Paula Cobos González y Manuel José Fernández Poyatos}
+  {David Bacas Posadas / Manuel José Fernández Poyatos}
+
+\textbf{Objetivo}
+
+Revisar el correcto funcionamiento de la aplicación y terminar la redacción de los documentos de la Iteración 3.
+
+\textbf{Orden del día}
+\begin{enumerate}
+  \item Revisar el correcto funcionamiento de las funcionalidades implementadas en la aplicación.
+  \item Comprobar las pruebas automáticas y el estado de las tareas en Jira.
+  \item Terminar y revisar todos los documentos entregables antes del cierre.
+\end{enumerate}
+
+\textbf{Desarrollo y conclusiones}
+
+Se revisa en conjunto el funcionamiento de la aplicación, la verificación mediante pruebas automáticas y el estado del tablero de Jira, y se finalizan los documentos entregables de la Iteración 3.
 
 % ==================== 8. SEGUIMIENTO Y CIERRE ====================
 \clearpage
 \section{Seguimiento y cierre}
 
-\textit{[Pendiente de completar: añadir enlaces al repositorio y despliegue, capturas del tablero de Jira (estado inicial, seguimiento intermedio, cierre y gráfico de actividad) y tabla de dedicación horaria de los cuatro integrantes de MDA.]}
+El código fuente está disponible en el \href{https://github.com/Leonin04/AVA}{repositorio de GitHub (\texttt{Leonin04/AVA})}. La aplicación está desplegada para su prueba en \href{https://leonin04.github.io/AVA/}{\texttt{leonin04.github.io/AVA}}.
+
+El tablero de Jira permite consultar la planificación, las asignaciones y el estado de las tareas. Las siguientes capturas recogen el tablero de la Iteración 3 y el informe de actividad del proyecto general AUTOVIDA; la portada y las actas de este documento identifican únicamente a los cuatro integrantes del subgrupo de MDA.
+
+\begin{figure}[H]
+  \centering
+  {\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.5pt}%
+  \fcolorbox{avaBorder}{white}{\includegraphics[width=0.95\textwidth]{images/Jira/JiraIt31.png}}}
+  \caption{Tablero de Jira de la Iteración 3 (filtro \textit{iteracion-3}): 25 tareas en estado «Listo» y 0 en «Por hacer», «Aplazadas», «En curso» y «Por revisar».}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  {\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.5pt}%
+  \fcolorbox{avaBorder}{white}{\includegraphics[width=0.95\textwidth]{images/Jira/JiraIt32.png}}}
+  \caption{Resumen e informe de actividad de Jira del proyecto completo (185 elementos de trabajo): distribución por estado, tipo y responsable, tendencia de creación y tiempo medio de ciclo.}
+\end{figure}
+
+\subsection{Dedicación horaria (subgrupo MDA)}
+
+La tabla recoge las horas trabajadas durante la Iteración 3 (11/12/2026 -- 22/12/2026) por los cuatro integrantes del subgrupo de MDA, desglosadas entre trabajo en clase y trabajo en casa.
 
 \begin{center}
-\setlength{\tabcolsep}{5pt}
-\renewcommand{\arraystretch}{1.25}
-\begin{tabularx}{\textwidth}{@{}>{\bfseries\color{avaNavy}}p{5.6cm} X >{\centering\arraybackslash}p{2.6cm}@{}}
+\setlength{\tabcolsep}{6pt}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{>{\leavevmode\bfseries\color{avaNavy}}m{6.8cm} >{\centering\arraybackslash}m{2.4cm} >{\centering\arraybackslash}m{2.4cm} >{\centering\arraybackslash}m{2.4cm}}
 \toprule
-\rowcolor{avaNavy} \multicolumn{1}{@{}l}{\mdath{Integrante (MDA)}} & \mdath{Tareas principales} & \mdath{Horas totales} \\
+\rowcolor{avaNavy} \multicolumn{1}{l}{\mdath{Integrante (MDA)}} & \mdath{Horas clase} & \mdath{Horas casa} & \mdath{Total} \\
 \midrule
-\rowcolor{avaLight} David Bacas Posadas & [Pendiente] & [0 h] \\
-Alberto David Gómez Gijón & [Pendiente] & [0 h] \\
-\rowcolor{avaLight} Paula Cobos González & [Pendiente] & [0 h] \\
-Manuel José Fernández Poyatos & [Pendiente] & [0 h] \\
+\rowcolor{avaLight} David Bacas Posadas & 6 h & 8 h & 14 h \\
+Alberto David Gómez Gijón & 6 h & 8 h & 14 h \\
+\rowcolor{avaLight} Paula Cobos González & 6 h & 8 h & 14 h \\
+Manuel José Fernández Poyatos & 6 h & 8 h & 14 h \\
 \midrule
-\multicolumn{2}{r}{\textbf{\color{avaNavy}Total del subgrupo MDA}} & \textbf{[0 h]} \\
+\textbf{\color{avaNavy}Total del subgrupo MDA} & \textbf{24 h} & \textbf{32 h} & \textbf{56 h} \\
 \bottomrule
-\end{tabularx}
+\end{tabular}
 \end{center}
-
-% ==================== 9. ANEXO: PRESENTACIÓN DEL BALANCE ====================
-\clearpage
-\section{Anexo: presentación del balance de la Iteración 3}
-
-\textit{[Pendiente de incorporar la presentación del balance de cierre de la Iteración 3 (diapositivas exportadas o resumen de la exposición).]}
 
 \end{document}

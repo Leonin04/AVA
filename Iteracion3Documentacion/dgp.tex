@@ -121,7 +121,7 @@
 \vspace{0.3cm}
 {\Large\bfseries\color{avaTeal}Resultados de la Iteración 3}\par
 \vspace{0.25cm}
-{\Large\color{avaMuted}Tercera iteración (fechas pendientes)}\par
+{\Large\color{avaMuted}Tercera iteración (11/12/2026 -- 22/12/2026)}\par
 
 \vfill
 
@@ -137,7 +137,7 @@
 \vspace{0.05cm}
 \begin{tabular}{@{}p{2.1cm}l@{}}
   \textbf{\color{avaNavy}Contenido} & Planificación, análisis, implementación y seguimiento de la iteración 3 \\
-  \textbf{\color{avaNavy}Fecha} & 11 de diciembre de 2026 \\
+  \textbf{\color{avaNavy}Fecha} & 22 de diciembre de 2026 \\
 \end{tabular}
 
 \vspace{0.55cm}
@@ -182,7 +182,7 @@ Daniel Viloria Prieto & Coordinador & Implementación y pruebas \\
 
 \subsection{Planificación inicial}
 
-La planificación de la Iteración 3 toma como base el plan del documento de MDA de la Iteración 2: las historias HU-30--HU-34, estimadas en 12 puntos, y una ventana prevista del 3--4 al 21 de diciembre de 2026. El día exacto de inicio y las asignaciones concretas se confirmarán en Jira.
+La planificación de la Iteración 3 abarca del 11 al 22 de diciembre de 2026 y toma como base el plan del documento de MDA de la Iteración 2: las historias HU-30--HU-34, estimadas en 12 puntos. Las asignaciones concretas se gestionan en Jira.
 
 Tras la retrospectiva se acordó mantener las cinco historias anteriores iguales a las originales y crear tareas para incorporar las mejoras de esta iteración. Además, se añade una nueva historia para la configuración de «Otras tareas». Las tareas asociadas a HU-03, HU-07, HU-09, HU-10 y HU-14 suman 10 puntos, y HU-35 está estimada en 2 puntos. El alcance total previsto es de 24 puntos, incluidos los 12 puntos del plan original de HU-30--HU-34.
 
@@ -204,7 +204,7 @@ El alcance conserva HU-30--HU-34 del plan original de MDA y añade HU-35. Las hi
 
 \huitem{HU-33 -- Gestionar la reprografía del colegio}
   {Prioridad alta {\normalfont\textperiodcentered} 2 puntos.}
-  {Como miembro autorizado del centro, quiero designar un encargado único de reprografía y centralizar las solicitudes y tareas relacionadas con este servicio, para que se puedan gestionar de forma coordinada.}
+  {Como miembro autorizado del centro, quiero designar un encargado único de reprografía y registrar cada encargo como una sucesión guiada de pasos (a qué clase ir para imprimir, cuántas copias hacen falta, a qué profesor entregarlas, etc.), para que el alumno encargado pueda realizarlos de forma autónoma y ordenada.}
 
 \huitem{HU-34 -- Cambiar la contraseña de un alumno}
   {Prioridad media {\normalfont\textperiodcentered} 2 puntos.}
@@ -245,7 +245,7 @@ Las historias con prioridad explícita se ordenan de mayor a menor; las historia
   \item \textbf{HU-33 -- Gestionar la reprografía del colegio (prioridad alta)}
   \begin{enumerate}
     \item \textbf{T-142}: permitir designar un único encargado de reprografía para el centro y restringir esta gestión a los perfiles autorizados.
-    \item \textbf{T-143}: registrar y consultar las solicitudes o tareas de reprografía para que el encargado pueda gestionarlas; verificar permisos y flujo completo.
+    \item \textbf{T-143}: registrar y consultar los encargos de reprografía como una sucesión guiada de pasos (clase a la que ir para imprimir, número de copias, profesor destinatario y entrega) para que el encargado los complete de forma secuencial; verificar permisos y flujo completo.
   \end{enumerate}
 
   \item \textbf{HU-32 -- Consultar el progreso desde casa (prioridad media)}
@@ -312,19 +312,52 @@ Las historias con prioridad explícita se ordenan de mayor a menor; las historia
 
 \subsection{Secuencia de trabajo propuesta}
 
-Para organizar el trabajo hasta el cierre del lunes 21 de diciembre de 2026, se mantendrá una única entrega final en esa fecha. El equipo avanzará de forma coordinada y resolverá las dudas con los acuerdos y la documentación disponibles.
+Para organizar el trabajo durante la iteración (del 11 al 22 de diciembre de 2026), se mantendrá una única entrega final en la fecha de cierre. El equipo avanzará de forma coordinada y resolverá las dudas con los acuerdos y la documentación disponibles.
 
 \begin{itemize}
-  \item \textbf{Semana 1 (10--11 de diciembre)}: confirmar en Jira los criterios de aceptación acordados y el estado de cada tarea; revisar las dependencias técnicas y la solución segura de HU-34. Comenzar por HU-33, de prioridad alta, y HU-32, preparando en paralelo el trabajo de las demás historias.
-  \item \textbf{Semana 2 (14--18 de diciembre)}: completar HU-32 y HU-31; avanzar HU-34 y HU-35, además de las tareas asociadas a HU-03, HU-07, HU-09, HU-10 y HU-14. Dejar HU-30 para el final de la semana, como se previó en el plan inicial. Integrar los cambios y probar cada historia durante el desarrollo. El viernes 18 se congelará el alcance funcional y se registrarán los defectos o bloqueos que queden pendientes.
-  \item \textbf{Cierre (21 de diciembre)}: verificar los flujos completos, ejecutar pruebas de regresión y revisar permisos, seguridad y accesibilidad. Corregir los defectos que impidan la aceptación, completar las evidencias y la documentación, y realizar la revisión y entrega final de la iteración.
+  \item \textbf{Inicio (11 de diciembre)}: confirmar en Jira los criterios de aceptación acordados y el estado de cada tarea; revisar las dependencias técnicas y la solución segura de HU-34. Comenzar por HU-33, de prioridad alta, y HU-32, preparando en paralelo el trabajo de las demás historias.
+  \item \textbf{Desarrollo (14--18 de diciembre)}: completar HU-32 y HU-31; avanzar HU-34 y HU-35, además de las tareas asociadas a HU-03, HU-07, HU-09, HU-10 y HU-14. Dejar HU-30 para el final de la semana, como se previó en el plan inicial. Integrar los cambios y probar cada historia durante el desarrollo. El viernes 18 se congelará el alcance funcional y se registrarán los defectos o bloqueos que queden pendientes.
+  \item \textbf{Cierre (21--22 de diciembre)}: verificar los flujos completos, ejecutar pruebas de regresión y revisar permisos, seguridad y accesibilidad. Corregir los defectos que impidan la aceptación, completar las evidencias y la documentación, y realizar la revisión y entrega final de la iteración.
 \end{itemize}
 
-\textbf{Seguimiento.} Mantener Jira actualizado y revisar diariamente el avance y los impedimentos. Si surge una duda de alcance, resolverla según los acuerdos existentes y registrar la decisión; priorizar el trabajo imprescindible para completar la iteración el día 21.
+\textbf{Seguimiento.} Mantener Jira actualizado y revisar periódicamente el avance y los impedimentos. Si surge una duda de alcance, resolverla según los acuerdos existentes y registrar la decisión; priorizar el trabajo imprescindible para completar la iteración el día 22.
 
 % ==================== 3. ANÁLISIS Y DISEÑO ====================
 \clearpage
 \section{Análisis y diseño}
+
+\subsection{Criterios funcionales y de permisos}
+
+A partir del alcance comprometido en la iteración 3 y los bocetos definidos, se resumen los criterios funcionales y de control de acceso que amplían el diseño de la iteración 2:
+
+\begin{itemize}
+  \item \textbf{Chat accesible (HU-30):} cada conversación queda vinculada al alumno y a su tutor autorizado, conservando el historial de mensajes. La interfaz ofrece respuestas rápidas y lectura en voz.
+  \item \textbf{Rutinas guiadas para casa (HU-31):} el familiar autorizado crea rutinas domésticas con pasos ordenados asociadas únicamente al alumno vinculado; el alumno las ejecuta paso a paso con indicador de progreso y tiempo restante.
+  \item \textbf{Progreso familiar (HU-32):} el familiar consulta únicamente las tareas escolares completadas y el resumen diario del alumno vinculado a su cuenta.
+  \item \textbf{Reprografía (HU-33):} se designa un único encargado de reprografía para el centro. Cada encargo se presenta al alumno encargado como una sucesión ordenada de tareas guiadas que indica explícitamente a qué clase debe ir para imprimir, cuántas copias hacen falta, a qué profesor debe entregarlas y cualquier detalle adicional necesario. El alumno va completando y confirmando cada paso de forma secuencial.
+  \item \textbf{Cambio de contraseña (HU-34):} la operación se ejecuta en un entorno de servidor de confianza con Firebase Admin SDK, verificando que el profesor tiene asignado al alumno. La contraseña no se persiste en Firestore ni en registros.
+  \item \textbf{«Otras tareas» y listas diarias (HU-35, HU-07):} el tutor configura el catálogo de tareas rutinarias del centro (manteniendo reprografía por defecto), designa al alumno encargado y revisa las listas diarias de asistencia junto con las respuestas de lunes a viernes del alumnado.
+  \item \textbf{Ajustes en agenda y accesibilidad (HU-03, HU-09, HU-10, HU-14):} la creación de tareas en «Mi agenda» se habilita solo con permiso del tutor; las tareas de «Hoy» se muestran en horizontal; se retira la vista independiente «Ahora y después» manteniendo las marcas de tarea actual y siguiente; y el tutor elige las vistas disponibles (mínimo una) con flechas laterales centradas y uniformes.
+\end{itemize}
+
+\begin{center}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.25}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{4.3cm} >{\centering\arraybackslash}p{1.2cm} >{\centering\arraybackslash}p{2.0cm} >{\centering\arraybackslash}p{2.0cm} >{\centering\arraybackslash}p{1.6cm} >{\centering\arraybackslash}p{2.0cm}}
+\toprule
+\rowcolor{avaLight} \textbf{Recurso / acción} & \textbf{Adm.} & \textbf{Tutor centro} & \textbf{Tutor fam.} & \textbf{Estud.} & \textbf{Encargado} \\
+\midrule
+Chat alumno--tutor (HU-30) & -- & L/E(P) & -- & L/E(P) & -- \\
+Rutinas guiadas para casa (HU-31) & -- & L(P) & G(P) & L/E(P) & -- \\
+Progreso diario familiar (HU-32) & L* & L(P) & L(P) & L(P) & -- \\
+Encargado y encargos de reprografía (HU-33) & G* & G(P)* & -- & -- & L/E† \\
+Cambio de contraseña de alumno (HU-34) & G* & E(P)* & -- & -- & -- \\
+Configurar «Otras tareas» y listas (HU-35) & G* & G(P)* & -- & E(P) & L/R† \\
+\bottomrule
+\end{tabular}
+\end{center}
+{\small\textbf{Claves:} G = gestionar; L = leer; E = editar o registrar; R = revisar; P = solo datos propios o asignados; -- = sin acceso; * = requiere autorización expresa; † = únicamente para el estudiante designado como encargado.}
 
 \subsection{Bocetos de la iteración 3}
 
@@ -364,17 +397,120 @@ Se presentan los bocetos de las pantallas diseñadas para la iteración 3, organ
 \clearpage
 \section{Implementación}
 
+La siguiente tabla resume la implementación de todas las historias y tareas de la Iteración 3 en el repositorio \href{https://github.com/Leonin04/AVA}{\texttt{Leonin04/AVA}}, indicando los módulos modificados o creados, el estado y la evidencia de pruebas automáticas (\texttt{flutter test}).
+
+\begin{center}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.25}
+\small
+\begin{tabularx}{\textwidth}{>{\leavevmode\bfseries\color{avaNavy}}p{2.7cm} X p{2.3cm} p{3.2cm}}
+\toprule
+\rowcolor{avaNavy} \multicolumn{1}{l}{\textcolor{white}{\textbf{HU / T}}} & \textcolor{white}{\textbf{Cambio o artefacto}} & \textcolor{white}{\textbf{Estado}} & \textcolor{white}{\textbf{Evidencia}} \\
+\midrule
+\rowcolor{avaLight} HU-33 (T-142--T-143) & Reprografía permanente en el centro con encargado único elegido entre todas las clases. El flujo se redefine como una sucesión guiada de pasos por encargo (clase donde imprimir, número de copias, profesor destinatario y entrega); pendiente de adaptar en la app sobre \texttt{features/otras\_tareas/}. & En actualización* & \texttt{iteracion3\_test.dart} («HU-35 y HU-33», 7 pruebas base); \texttt{widget\_test.dart} \\
+HU-32 (T-136--T-138) & Panel del familiar › «Progreso en el colegio»: tareas terminadas por día y resumen semanal («3 de 5»), solo de alumnos vinculados; refresco cada minuto (\texttt{features/familia/}). & Completada & \texttt{iteracion3\_test.dart} («HU-32», 3 pruebas); \texttt{widget\_test.dart} \\
+\rowcolor{avaLight} HU-31 (T-139--T-141) & Panel › «Rutinas para casa»: creación de tareas de tipo «Casa» con pasos y repetición semanal; ejecución guiada en agenda (\texttt{features/familia/}). & Completada & \texttt{iteracion3\_test.dart} («HU-31») \\
+HU-34 (T-144--T-146) & Función de servidor \texttt{cambiarClaveAlumno} (\texttt{functions/}, Firebase Admin SDK) restringida a administración y profesores del alumno. Sin guardar clave en Firestore ni registros. & Completada* & \texttt{iteracion3\_test.dart} («HU-34», 2 pruebas) \\
+\rowcolor{avaLight} HU-35 (T-150--T-153) & Panel › «Otras tareas»: crear, editar (nombre, pictograma, color, peticiones) y quitar tareas del centro; designar encargado; revisar y corregir listas diarias (\texttt{features/otras\_tareas/}). & Completada & \texttt{iteracion3\_test.dart} («HU-35 y HU-33»); \texttt{widget\_test.dart} \\
+HU-30 (T-147--T-149) & «Mensajes» en el menú del alumno (lectura en voz, flechas y frases rápidas con pictograma, sin escribir) y Panel › «Mensajes» del tutor con no leídos primero. La familia no tiene chat (\texttt{features/chat/}). & Completada & \texttt{iteracion3\_test.dart} («HU-30», 3 pruebas); \texttt{widget\_test.dart} \\
+\rowcolor{avaLight} HU-03 (T-154) & «Crear tarea» pasa del menú principal a «Mi agenda», visible solo si el tutor autoriza al alumno a gestionar tareas. & Completada & \texttt{widget\_test.dart} (Diego y reprografía) \\
+HU-07 (T-155) & Menú «Otras tareas» junto al comedor: asistencia de lunes a viernes (los días sin marcar quedan en «no va») y lista diaria para el encargado. & Completada & \texttt{iteracion3\_test.dart}; \texttt{widget\_test.dart} \\
+\rowcolor{avaLight} HU-09 (T-156) & «Hoy» muestra las tareas en fila horizontal (de izquierda a derecha) con flechas laterales si no caben. & Completada & \texttt{widget\_test.dart} (recorrido sin scroll) \\
+HU-10 (T-157) & Se retira la vista independiente «Ahora y después» y se conservan las marcas de tarea actual y siguiente en «Hoy» y «Semana». & Completada & \texttt{iteracion3\_test.dart} («HU-10 y HU-14») \\
+\rowcolor{avaLight} HU-14 (T-158) & Selección independiente de Semana, Fin de semana y Hoy (mín. 1) con migración automática. Flechas laterales centradas y uniformes; «Siguiente» reservado para avanzar de paso o pantalla. & Completada & \texttt{iteracion3\_test.dart} («HU-10 y HU-14», 3 pruebas); \texttt{widget\_test.dart} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\textbf{Nota (*).} En \textbf{HU-34}, el código de la función \texttt{cambiarClaveAlumno} está implementado, pero su despliegue en Firebase (\texttt{firebase deploy --only functions}) requiere activar el plan Blaze (pago por uso; el uso estimado entra en la cuota gratuita). También queda pendiente publicar y probar en emulador las reglas actualizadas (\texttt{firebase deploy --only firestore:rules}) para otras tareas, peticiones y chat. Las limitaciones de \textbf{HU-28} y \textbf{HU-29} (avisos con la web cerrada) continúan fuera del alcance de esta iteración.
+
 % ==================== 5. VERIFICACIÓN Y PRUEBAS ====================
 \clearpage
 \section{Verificación y pruebas}
+
+La suite automática del repositorio (\texttt{flutter test}) ha pasado de 92 pruebas al cierre de la Iteración 1 y 138--143 en la Iteración 2 a \textbf{161 pruebas automáticas superadas} al cierre de la Iteración 3 (ejecutadas con repositorios simulados en memoria, sin conexión a Firebase de producción).
+
+\begin{center}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.25}
+\small
+\begin{tabularx}{\textwidth}{>{\leavevmode\bfseries\color{avaNavy}}p{2.9cm} X p{2.1cm} p{3.4cm}}
+\toprule
+\rowcolor{avaNavy} \multicolumn{1}{l}{\textcolor{white}{\textbf{HU / tarea}}} & \textcolor{white}{\textbf{Comprobación}} & \textcolor{white}{\textbf{Resultado}} & \textcolor{white}{\textbf{Evidencia}} \\
+\midrule
+\rowcolor{avaLight} Chat accesible (HU-30) & Conversación, frases rápidas, lectura en voz, permisos y ausencia de chat familiar. & Superada & \texttt{iteracion3\_test.dart} («HU-30», 3 pruebas); \texttt{widget\_test.dart} \\
+Rutina para casa (HU-31) & Creación por familiar vinculado, aparición en agenda y ejecución paso a paso. & Superada & \texttt{iteracion3\_test.dart} («HU-31») \\
+\rowcolor{avaLight} Progreso familiar (HU-32) & Tareas completadas, resumen semanal, refresco y aislamiento por alumno. & Superada & \texttt{iteracion3\_test.dart} («HU-32», 3 pruebas); \texttt{widget\_test.dart} \\
+Reprografía (HU-33) & Encargado único, permanencia y flujo guiado paso a paso (clase, copias, profesor destinatario y entrega). & Base superada; flujo guiado por actualizar* & \texttt{iteracion3\_test.dart} («HU-35 y HU-33», 7 pruebas); \texttt{widget\_test.dart} \\
+\rowcolor{avaLight} Cambio de clave (HU-34) & Función de servidor, validación de rol y no persistencia de credenciales. & Superada* & \texttt{iteracion3\_test.dart} («HU-34», 2 pruebas) \\
+Otras tareas (HU-35) & Alta, edición, borrado, encargado y listas diarias revisables. & Superada & \texttt{iteracion3\_test.dart} («HU-35 y HU-33»); \texttt{widget\_test.dart} \\
+\rowcolor{avaLight} Mejoras (HU-03, 07, 09, 10, 14) & Permisos de creación, asistencia semanal, «Hoy» horizontal, vistas y flechas. & Superada & \texttt{iteracion3\_test.dart} («HU-10 y HU-14», 3 pruebas); \texttt{widget\_test.dart} \\
+Suite automática & Ejecución completa de la suite del repositorio (\texttt{flutter test}). & 161/161 superadas & \texttt{AVA/README.md}; \texttt{AVA/ITERACION\_3.md} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\textbf{Nota (*).} La verificación de HU-34 se realiza sobre la lógica de la aplicación y repositorios simulados; la ejecución real de \texttt{cambiarClaveAlumno} requiere desplegar Cloud Functions y activar el plan Blaze en Firebase.
 
 % ==================== 6. INFORME DE SEGUIMIENTO ====================
 \clearpage
 \section{Informe de seguimiento}
 
+La Iteración 3 abarca del 11 al 22 de diciembre de 2026. En el tablero de Jira filtrado por \textit{iteracion-3} figuran las 25 tareas en estado «Listo» y ninguna en «Por hacer», «Aplazadas», «En curso» ni «Por revisar». A nivel global del proyecto AUTOVIDA, el panel de resumen refleja 185 elementos de trabajo (entre tareas, historias y épicas), su distribución entre los seis integrantes, la tendencia de creación registrada entre el 26/11/2026 y el 11/12/2026 y la evolución del tiempo medio de ciclo hasta el 18/12/2026.
+
+El código fuente está disponible en \href{https://github.com/Leonin04/AVA}{GitHub (\texttt{Leonin04/AVA})} y la aplicación desplegada puede probarse en \href{https://leonin04.github.io/AVA/}{\texttt{leonin04.github.io/AVA}}.
+
+\subsection{Decisiones y desviaciones respecto al diseño inicial}
+
+\begin{enumerate}
+  \item \textbf{Reprografía.} Se rediseña respecto al planteamiento inicial de peticiones simples y lista diaria: pasa a funcionar como una sucesión guiada de pasos para el alumno encargado, especificando en cada encargo a qué clase debe acudir para imprimir, cuántas copias hacen falta, a qué profesor debe llevárselas y otros detalles de entrega. La versión actual del repositorio (\texttt{features/otras\_tareas/}) incluye la base de encargado único y peticiones, quedando pendiente reflejar este flujo secuencial detallado en la aplicación.
+  \item \textbf{Encargado único por tarea.} Igual que en el comedor, cada tarea del centro admite un único encargado elegido entre el alumnado de todas las clases.
+  \item \textbf{Rutinas para casa.} Se implementan como tareas de tipo «Casa» para reutilizar pasos con imagen, confirmación, repetición semanal, barra de progreso y avisos sin duplicar código.
+  \item \textbf{Chat accesible.} El alumno no escribe: usa frases rápidas con pictograma y puede escuchar cada mensaje. El tutor responde con frases cortas (máx. 500 caracteres). La conversación se actualiza cada 20 segundos.
+  \item \textbf{Perfil familiar.} La familia no dispone de chat con el alumno (la comunicación es entre alumno y profesorado del centro); en su panel, el listado de alumnos se denomina «Mis hijos». Se añade la cuenta de prueba \texttt{familia} / \texttt{familia1234} (Rosa Martín, vinculada a Diego) para pruebas sin conexión.
+  \item \textbf{Despliegue pendiente en Firebase.} Quedan pendientes \texttt{firebase deploy --only firestore:rules} (y su validación en emulador) y \texttt{firebase deploy --only functions} (requiere plan Blaze para activar \texttt{cambiarClaveAlumno}).
+\end{enumerate}
+
+Las siguientes capturas muestran el estado del tablero de Jira correspondiente a la Iteración 3 y el resumen general de actividad del proyecto AUTOVIDA.
+
+\begin{figure}[H]
+  \centering
+  {\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.5pt}%
+  \fcolorbox{avaBorder}{white}{\includegraphics[width=0.95\textwidth]{images/Jira/JiraIt31.png}}}
+  \caption{Tablero de Jira de la Iteración 3 (filtro \textit{iteracion-3}): 25 tareas en estado «Listo» y 0 en «Por hacer», «Aplazadas», «En curso» y «Por revisar».}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  {\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.5pt}%
+  \fcolorbox{avaBorder}{white}{\includegraphics[width=0.95\textwidth]{images/Jira/JiraIt32.png}}}
+  \caption{Resumen e informe de actividad de Jira del proyecto completo (185 elementos de trabajo): distribución por estado, tipo y responsable, tendencia de creación y tiempo medio de ciclo.}
+\end{figure}
+
 % ==================== 7. DEDICACIÓN POR INTEGRANTE ====================
 \clearpage
 \section{Dedicación por integrante}
+
+La tabla recoge las horas trabajadas por cada integrante del equipo de DGP durante la Iteración 3 (del 11 al 22 de diciembre de 2026), desglosadas entre trabajo en clase y trabajo en casa.
+
+\begin{center}
+\setlength{\tabcolsep}{6pt}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{>{\leavevmode\bfseries\color{avaNavy}}m{6.8cm} >{\centering\arraybackslash}m{2.4cm} >{\centering\arraybackslash}m{2.4cm} >{\centering\arraybackslash}m{2.4cm}}
+\toprule
+\rowcolor{avaNavy} \multicolumn{1}{l}{\textcolor{white}{\textbf{Integrante}}} & \textcolor{white}{\textbf{Horas clase}} & \textcolor{white}{\textbf{Horas casa}} & \textcolor{white}{\textbf{Total}} \\
+\midrule
+\rowcolor{avaLight} David Bacas Posadas & 6 h & 8 h & 14 h \\
+Adam Ben Chacha & 6 h & 8 h & 14 h \\
+\rowcolor{avaLight} Paula Cobos González & 6 h & 8 h & 14 h \\
+Manuel José Fernández Poyatos & 6 h & 8 h & 14 h \\
+\rowcolor{avaLight} Alberto David Gómez Gijón & 6 h & 8 h & 14 h \\
+Daniel Viloria Prieto & 2 h & 2 h & 4 h \\
+\midrule
+\textbf{Total del equipo} & \textbf{32 h} & \textbf{42 h} & \textbf{74 h} \\
+\bottomrule
+\end{tabular}
+\end{center}
 
 % ==================== 8. ACTAS DE REUNIONES ====================
 \clearpage
@@ -414,5 +550,71 @@ Avanzar en la redacción y el formato de los documentos entregables y acordar el
 Se avanzó en la redacción y el formato de los documentos entregables. También se debatió el alcance real de la Iteración 3, dada la escasa cantidad de historias de usuario y tareas pendientes. Se acordó dedicar la iteración a mejoras de calidad en tareas anteriores, modificando historias de usuario que ya se habían cerrado en iteraciones previas.
 
 \textbf{Próxima reunión:} Jueves 17/12/2026, de 8:30 a 10:30 (prevista).
+
+\subsection{Acta de seguimiento de la iteración 3}
+
+{\renewcommand{\arraystretch}{1.25}
+\renewcommand{\tabularxcolumn}[1]{m{#1}}
+\begin{tabularx}{\textwidth}{@{}>{\bfseries\color{avaNavy}}m{4.0cm} >{\raggedright\arraybackslash}X@{}}
+\toprule
+\rowcolor{avaLight} Fecha y hora & 17/12/2026, 8:30 -- 10:30 \\
+\midrule
+Lugar o modalidad & En clase (presencial) \\
+\midrule
+\rowcolor{avaLight} Asistentes & David Bacas Posadas, Alberto David Gómez Gijón y Adam Ben Chacha \\
+\midrule
+Modera / redacta & David Bacas Posadas / Alberto David Gómez Gijón \\
+\bottomrule
+\end{tabularx}}
+
+\textbf{Objetivo}
+
+Iniciar el desarrollo de las funcionalidades de la Iteración 3 en la aplicación y continuar la redacción de los documentos entregables.
+
+\textbf{Orden del día}
+
+\begin{enumerate}
+  \item Revisar el estado de las tareas de la Iteración 3.
+  \item Comenzar la implementación en la aplicación de las historias previstas.
+  \item Continuar con la redacción y actualización de todos los documentos.
+\end{enumerate}
+
+\textbf{Desarrollo y conclusiones}
+
+Se comenzó a trabajar en la aplicación implementando las nuevas funcionalidades acordadas para la iteración y, en paralelo, se continuó redactando y ajustando todos los documentos entregables.
+
+\textbf{Próxima reunión:} Domingo 20/12/2026, de 20:00 a 22:00 (por Discord).
+
+\subsection{Acta de revisión y cierre de la iteración 3}
+
+{\renewcommand{\arraystretch}{1.25}
+\renewcommand{\tabularxcolumn}[1]{m{#1}}
+\begin{tabularx}{\textwidth}{@{}>{\bfseries\color{avaNavy}}m{4.0cm} >{\raggedright\arraybackslash}X@{}}
+\toprule
+\rowcolor{avaLight} Fecha y hora & 20/12/2026, 20:00 -- 22:00 \\
+\midrule
+Lugar o modalidad & Telemática (Discord) \\
+\midrule
+\rowcolor{avaLight} Asistentes & David Bacas Posadas, Adam Ben Chacha, Paula Cobos González, Manuel José Fernández Poyatos, Alberto David Gómez Gijón y Daniel Viloria Prieto \\
+\midrule
+Modera / redacta & David Bacas Posadas / Adam Ben Chacha \\
+\bottomrule
+\end{tabularx}}
+
+\textbf{Objetivo}
+
+Revisar el correcto funcionamiento de la aplicación y terminar la redacción de los documentos de la Iteración 3.
+
+\textbf{Orden del día}
+
+\begin{enumerate}
+  \item Revisar el correcto funcionamiento de las funcionalidades implementadas en la aplicación.
+  \item Comprobar las pruebas automáticas y el estado de las tareas en Jira.
+  \item Terminar y revisar todos los documentos entregables antes del cierre.
+\end{enumerate}
+
+\textbf{Desarrollo y conclusiones}
+
+Todo el equipo se reúne para comprobar el funcionamiento correcto de la aplicación, verificar el cierre de las tareas en Jira y finalizar la documentación entregable de la Iteración 3.
 
 \end{document}
