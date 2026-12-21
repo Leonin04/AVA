@@ -2,7 +2,7 @@
 
 Estructura y código fuente del proyecto Flutter desarrollado para el **Colegio de Educación Especial (CEE) Fundación Purísima Concepción** de Granada, dentro del marco de las asignaturas **Dirección y Gestión de Proyectos (DGP)** y **Metodologías de Desarrollo Ágil (MDA)** (Curso 2026–2027, UGR).
 
-> **Estado actual:** **Iteración 3 implementada**. Sobre las iteraciones 1 y 2 se han añadido reprografía y otras tareas del centro, el chat accesible con el tutor, las rutinas para casa y el progreso desde casa para la familia y el cambio de clave de un alumno por su profesor (HU-30 a HU-35), además de las mejoras de «Mi agenda», «Hoy» en horizontal y las flechas laterales. **161 pruebas automáticas superadas.** El detalle está en [`ITERACION_2.md`](ITERACION_2.md) y [`ITERACION_3.md`](ITERACION_3.md).
+> **Estado actual:** **Iteración 3 implementada**. Sobre las iteraciones 1 y 2 se han añadido reprografía y otras tareas del centro, el chat accesible con el tutor, las rutinas para casa y el progreso desde casa para la familia y el cambio de clave de un alumno por su profesor (HU-30 a HU-35), además de las mejoras de «Mi agenda», «Hoy» en horizontal y las flechas laterales. **183 pruebas automáticas superadas.** También hay app de Android con avisos aunque la app esté cerrada (ver [`ANDROID_Y_AVISOS.md`](ANDROID_Y_AVISOS.md)). El detalle está en [`ITERACION_2.md`](ITERACION_2.md) y [`ITERACION_3.md`](ITERACION_3.md).
 
 ---
 
@@ -59,7 +59,7 @@ AVA/
 │           ├── logica/           # Gestión de agrupaciones escolares
 │           └── presentacion/     # Pantalla de inicio de la tableta y administración de aulas
 │
-├── test/                         # 92 pruebas automáticas (unitarias, widgets y accesibilidad)
+├── test/                         # 183 pruebas automáticas (unitarias, widgets y accesibilidad)
 │   ├── core/                     # Pruebas de utilidades, colores, modelos y temas
 │   ├── features/                 # Pruebas de autenticación, agenda, perfil y tareas
 │   └── widget_test.dart          # Pruebas de componentes, contraste y accesibilidad visual
@@ -118,7 +118,7 @@ En la **Iteración 1** se han completado los **37 puntos de historia** distribui
 
 ## 🧪 Pruebas Automáticas y Verificación de Accesibilidad
 
-El código está respaldado por **161 pruebas automáticas** ejecutadas con `flutter test` (92 al cierre de la iteración 1 y 138 al de la 2):
+El código está respaldado por **183 pruebas automáticas** ejecutadas con `flutter test` (92 al cierre de la iteración 1, 143 al de la 2 y 183 al de la 3):
 
 1. **Pruebas de modelos y lógica de dominio:**
    - Inmutabilidad y clonado (`copyWith`) de entidades `Usuario`, `Estudiante`, `Tarea`, `Paso`, `Aula` y `RegistroActividad`.
@@ -165,7 +165,7 @@ flutter pub get
 flutter analyze
 ```
 
-### 3. Ejecución de la suite de pruebas (92 pruebas)
+### 3. Ejecución de la suite de pruebas (183 pruebas)
 ```bash
 flutter test
 ```
