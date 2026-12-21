@@ -275,6 +275,7 @@ service cloud.firestore {
       allow read: if esElEstudiante(estId) || esTutorDelCentroDe(estId) || esAdmin();
       allow create: if request.resource.data.idAutor == uid()
                     && request.resource.data.idEstudiante == estId
+                    && request.resource.data.momento == request.time
                     && ((esElEstudiante(estId) && request.resource.data.deEstudiante == true)
                         || ((esTutorDelCentroDe(estId) || esAdmin())
                             && request.resource.data.deEstudiante == false));

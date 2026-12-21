@@ -26,9 +26,9 @@ String _cuando(DateTime momento) =>
     '${FormatoFecha.nombreDia(momento)} ${FormatoFecha.hora(momento)}';
 
 /// Chat accesible del alumno con su profesor o tutor (HU-30): arriba, los
-/// últimos mensajes (se oyen al tocarlos); abajo, frases rápidas con
-/// pictograma que se envían con un toque, sin escribir. Los mensajes
-/// anteriores se ven con las flechas laterales.
+/// últimos mensajes en orden, el más reciente abajo (se oyen al tocarlos);
+/// abajo, frases rápidas con pictograma que se envían con un toque, sin
+/// escribir. Los mensajes anteriores se ven con las flechas laterales.
 class PantallaChatEstudiante extends StatefulWidget {
   const PantallaChatEstudiante({super.key, required this.estudiante});
 
@@ -81,7 +81,7 @@ class _PantallaChatEstudianteState extends State<PantallaChatEstudiante> {
       ListenableBuilder(listenable: _controlador, builder: _construir);
 
   Widget _construir(BuildContext context, Widget? _) {
-    final ultimo = _controlador.recientesPrimero.firstOrNull;
+    final ultimo = _controlador.ultimo;
     return PantallaEstudiante(
       titulo: 'Mensajes',
       pictograma: Pictogramas.hablar,
@@ -99,7 +99,7 @@ class _PantallaChatEstudianteState extends State<PantallaChatEstudiante> {
             child: VistaCarga<List<Mensaje>>(
               controlador: _controlador,
               constructor: (context, _) {
-                final mensajes = _controlador.recientesPrimero;
+                final mensajes = _controlador.enOrdenDeLlegada;
                 return mensajes.isEmpty
                     ? const MensajeInformativo(
                         icono: Icons.chat_bubble_outline_rounded,
@@ -114,6 +114,9 @@ class _PantallaChatEstudianteState extends State<PantallaChatEstudiante> {
                         altoMaximoCelda: 130,
                         espaciado: Dimensiones.espaciadoPequeno,
                         permitirPaginas: true,
+                        // Como en WhatsApp: los antiguos arriba, el último
+                        // abajo y en la página que se ve al entrar.
+                        empezarPorElFinal: true,
                         constructor: (context, mensaje) => BotonAccesible(
                           texto: mensaje.texto,
                           textoSecundario:
@@ -314,7 +317,9 @@ class _PantallaConversacionTutorState extends State<PantallaConversacionTutor> {
                   : ListView(
                       reverse: true,
                       children: [
-                        for (final mensaje in _controlador.recientesPrimero)
+                        // Con reverse, el primero (el más reciente) va abajo.
+                        for (final mensaje
+                            in _controlador.enOrdenDeLlegada.reversed)
                           Align(
                             alignment: mensaje.deEstudiante
                                 ? Alignment.centerLeft

@@ -42,7 +42,8 @@ class Mensaje {
     'deEstudiante': deEstudiante,
     'texto': texto,
     'pictograma': pictograma?.toMap(),
-    'enviadoEn': enviadoEn.toIso8601String(),
+    // En UTC: el mismo momento se lee igual en cualquier dispositivo.
+    'enviadoEn': enviadoEn.toUtc().toIso8601String(),
     'leido': leido,
   };
 
@@ -55,10 +56,20 @@ class Mensaje {
     texto: d['texto'] as String? ?? '',
     pictograma: RecursoVisual.fromMap(d['pictograma']),
     enviadoEn:
-        DateTime.tryParse(d['enviadoEn'] as String? ?? '') ?? DateTime(0),
+        DateTime.tryParse(d['enviadoEn'] as String? ?? '')?.toLocal() ??
+        DateTime(0),
     leido: d['leido'] as bool? ?? false,
   );
 }
+
+/// Orden de la conversación, como en WhatsApp: del más antiguo al más
+/// reciente. Si dos mensajes tienen el mismo momento, decide el id para que
+/// el orden no cambie entre una carga y otra.
+List<Mensaje> enOrden(Iterable<Mensaje> mensajes) =>
+    mensajes.toList()..sort((a, b) {
+      final porMomento = a.enviadoEn.compareTo(b.enviadoEn);
+      return porMomento != 0 ? porMomento : a.id.compareTo(b.id);
+    });
 
 /// Frase rápida que el alumno envía con un solo toque.
 typedef FraseRapida = ({String texto, PictogramaArasaac pictograma});

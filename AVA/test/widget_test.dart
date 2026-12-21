@@ -646,6 +646,16 @@ void main() {
       expect(find.text('Mensaje enviado: Necesito ayuda'), findsOneWidget);
       // El mensaje aparece arriba, firmado por el alumno.
       expect(find.textContaining('Tú ·'), findsOneWidget);
+
+      // Como en WhatsApp: el siguiente mensaje sale debajo del anterior.
+      await pulsar(tester, 'Tengo una duda');
+      expect(find.textContaining('Tú ·'), findsNWidgets(2));
+      // Los mensajes están encima de las frases: el primero de cada texto es
+      // el mensaje.
+      expect(
+        tester.getCenter(find.text('Necesito ayuda').first).dy,
+        lessThan(tester.getCenter(find.text('Tengo una duda').first).dy),
+      );
     });
 
     testWidgets('cada perfil ve sus opciones en el panel', (tester) async {

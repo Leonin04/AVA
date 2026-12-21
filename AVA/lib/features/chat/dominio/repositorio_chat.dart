@@ -8,6 +8,11 @@ abstract interface class RepositorioChat {
   /// Conversación del alumno, del mensaje más antiguo al más reciente.
   Future<List<Mensaje>> mensajes(String idEstudiante);
 
+  /// La conversación del alumno al momento: emite la lista entera (del más
+  /// antiguo al más reciente) cada vez que llega, se envía o se lee un
+  /// mensaje, sin tener que recargar.
+  Stream<List<Mensaje>> escuchar(String idEstudiante);
+
   Future<void> enviar(Mensaje mensaje);
 
   /// Marca como leídos los mensajes de la otra parte: si quien lee es el

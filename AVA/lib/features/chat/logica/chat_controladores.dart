@@ -11,8 +11,9 @@ import '../dominio/mensaje.dart';
 import '../dominio/repositorio_chat.dart';
 
 /// Conversación de un alumno con sus tutores (HU-30, T-148). La usan el
-/// alumno y el tutor; al abrirla se marcan como leídos los mensajes de la
-/// otra parte. Se actualiza sola para ver las respuestas.
+/// alumno y el tutor. Escucha la conversación: los mensajes llegan al
+/// momento, sin recargar, siempre del más antiguo al más reciente. Mientras
+/// está abierta, los mensajes de la otra parte se marcan como leídos.
 class ConversacionControlador extends ControladorCarga<List<Mensaje>> {
   ConversacionControlador({
     required RepositorioChat repositorio,
@@ -21,13 +22,8 @@ class ConversacionControlador extends ControladorCarga<List<Mensaje>> {
     required this.nombreAutor,
     required this.esEstudiante,
     DateTime Function()? reloj,
-    Duration? intervalo = const Duration(seconds: 20),
   }) : _repositorio = repositorio,
-       _reloj = reloj ?? DateTime.now {
-    if (intervalo != null) {
-      _temporizador = Timer.periodic(intervalo, (_) => unawaited(cargar()));
-    }
-  }
+       _reloj = reloj ?? DateTime.now;
 
   final RepositorioChat _repositorio;
   final String idEstudiante;
@@ -37,11 +33,38 @@ class ConversacionControlador extends ControladorCarga<List<Mensaje>> {
   /// Si quien usa la conversación es el propio alumno.
   final bool esEstudiante;
   final DateTime Function() _reloj;
-  Timer? _temporizador;
+  StreamSubscription<List<Mensaje>>? _suscripcion;
+
+  /// Carga la conversación y, a partir de ahí, la escucha.
+  @override
+  Future<void> cargar() async {
+    await super.cargar();
+    _suscripcion ??= _repositorio
+        .escuchar(idEstudiante)
+        .listen(_alCambiar, onError: (Object _) {});
+  }
+
+  void _alCambiar(List<Mensaje> mensajes) {
+    actualizarDatos(mensajes);
+    if (sinLeer(mensajes, paraEstudiante: esEstudiante) > 0) {
+      unawaited(_marcarLeidos());
+    }
+  }
+
+  Future<void> _marcarLeidos() async {
+    try {
+      await _repositorio.marcarLeidos(
+        idEstudiante,
+        porEstudiante: esEstudiante,
+      );
+    } on Exception {
+      // Sin conexión: se marcan con el siguiente cambio.
+    }
+  }
 
   @override
   Future<List<Mensaje>> obtenerDatos() async {
-    await _repositorio.marcarLeidos(idEstudiante, porEstudiante: esEstudiante);
+    await _marcarLeidos();
     return _repositorio.mensajes(idEstudiante);
   }
 
@@ -69,19 +92,20 @@ class ConversacionControlador extends ControladorCarga<List<Mensaje>> {
           enviadoEn: _reloj(),
         ),
       );
-      await cargar();
+      // No hace falta recargar: llega por la conversación que se escucha.
     }
     return error;
   }
 
-  /// Mensajes del más reciente al más antiguo, para enseñar primero lo
-  /// último que se ha dicho.
-  List<Mensaje> get recientesPrimero =>
-      (datos ?? const <Mensaje>[]).reversed.toList();
+  /// Conversación del más antiguo al más reciente, como en WhatsApp.
+  List<Mensaje> get enOrdenDeLlegada => datos ?? const <Mensaje>[];
+
+  /// Último mensaje de la conversación, o `null`.
+  Mensaje? get ultimo => enOrdenDeLlegada.lastOrNull;
 
   @override
   void dispose() {
-    _temporizador?.cancel();
+    unawaited(_suscripcion?.cancel());
     super.dispose();
   }
 }

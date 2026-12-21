@@ -31,6 +31,7 @@ class CuadriculaAjustada<T> extends StatefulWidget {
     this.maxColumnas = 4,
     this.espaciado = Dimensiones.espaciado,
     this.permitirPaginas = false,
+    this.empezarPorElFinal = false,
     this.textosDe,
   });
 
@@ -57,6 +58,11 @@ class CuadriculaAjustada<T> extends StatefulWidget {
   /// muchas opciones; el resto muestra siempre todo junto.
   final bool permitirPaginas;
 
+  /// Con páginas, empezar por la última y repartir desde el final, como en
+  /// un chat: lo más reciente abajo y en la página que se ve primero. Si
+  /// llegan elementos nuevos, se sigue viendo la última.
+  final bool empezarPorElFinal;
+
   /// Textos de cada celda. Si se indica, todas las celdas usan la misma
   /// letra (la mayor con la que caben todas, leída con [letraDe]), y si no
   /// llega a la mínima legible se ponen menos celdas por página.
@@ -67,6 +73,8 @@ class CuadriculaAjustada<T> extends StatefulWidget {
 }
 
 class _CuadriculaAjustadaState<T> extends State<CuadriculaAjustada<T>> {
+  /// Página que se ve; con [CuadriculaAjustada.empezarPorElFinal], contada
+  /// desde la última.
   int _pagina = 0;
 
   /// Letra común a todas las celdas cuando hay [porPagina] por página en
@@ -157,11 +165,22 @@ class _CuadriculaAjustadaState<T> extends State<CuadriculaAjustada<T>> {
               }
               final letra = letraCon(porPagina, ancho);
               final totalPaginas = math.max(1, (total / porPagina).ceil());
-              final pagina = _pagina.clamp(0, totalPaginas - 1);
-              final visibles = widget.elementos
-                  .skip(pagina * porPagina)
-                  .take(porPagina)
-                  .toList();
+              final alFinal = widget.empezarPorElFinal;
+              final elegida = _pagina.clamp(0, totalPaginas - 1);
+              final pagina = alFinal ? totalPaginas - 1 - elegida : elegida;
+              final List<T> visibles;
+              if (alFinal) {
+                final fin = total - elegida * porPagina;
+                visibles = widget.elementos.sublist(
+                  math.max(0, fin - porPagina),
+                  fin,
+                );
+              } else {
+                visibles = widget.elementos
+                    .skip(pagina * porPagina)
+                    .take(porPagina)
+                    .toList();
+              }
 
               final rejilla = _LetraComun(
                 tamano: letra,
@@ -178,7 +197,11 @@ class _CuadriculaAjustadaState<T> extends State<CuadriculaAjustada<T>> {
                   ? ConFlechasLaterales(
                       pagina: pagina,
                       totalPaginas: totalPaginas,
-                      alCambiar: (nueva) => setState(() => _pagina = nueva),
+                      alCambiar: (nueva) => setState(
+                        () => _pagina = alFinal
+                            ? totalPaginas - 1 - nueva
+                            : nueva,
+                      ),
                       child: rejilla,
                     )
                   : rejilla;

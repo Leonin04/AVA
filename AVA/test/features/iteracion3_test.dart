@@ -427,7 +427,6 @@ void main() {
         nombreAutor: 'Diego',
         esEstudiante: true,
         reloj: reloj,
-        intervalo: null,
       );
       final frase = frasesRapidas.first;
       expect(
@@ -454,7 +453,6 @@ void main() {
         nombreAutor: 'Javier',
         esEstudiante: false,
         reloj: () => DateTime(2026, 12, 14, 9, 5),
-        intervalo: null,
       );
       await delTutor.cargar();
       expect(await delTutor.enviar('Ahora voy, Diego.'), isNull);
@@ -464,9 +462,66 @@ void main() {
       // El alumno ve la respuesta primero y se marca como leída.
       expect(sinLeer(await chat.mensajes('e01'), paraEstudiante: true), 1);
       await delAlumno.cargar();
-      expect(delAlumno.recientesPrimero.first.texto, 'Ahora voy, Diego.');
+      expect(delAlumno.ultimo!.texto, 'Ahora voy, Diego.');
       expect(sinLeer(await chat.mensajes('e01'), paraEstudiante: true), 0);
       expect(delAlumno.datos!.first.pictograma, frase.pictograma);
+    });
+
+    test('los mensajes llegan solos, sin enviar ni recargar', () async {
+      final delAlumno = ConversacionControlador(
+        repositorio: chat,
+        idEstudiante: 'e01',
+        idAutor: 'e01',
+        nombreAutor: 'Diego',
+        esEstudiante: true,
+        reloj: () => DateTime(2026, 12, 14, 9),
+      );
+      final delTutor = ConversacionControlador(
+        repositorio: chat,
+        idEstudiante: 'e01',
+        idAutor: 'javier',
+        nombreAutor: 'Javier',
+        esEstudiante: false,
+        reloj: () => DateTime(2026, 12, 14, 9, 1),
+      );
+      await delAlumno.cargar();
+      await delTutor.cargar();
+
+      await delAlumno.enviar('Necesito ayuda');
+      await pumpEventQueue();
+      expect(delTutor.ultimo?.texto, 'Necesito ayuda');
+
+      await delTutor.enviar('Ahora voy, Diego.');
+      await pumpEventQueue();
+      expect(delAlumno.ultimo?.texto, 'Ahora voy, Diego.');
+      // Con la conversación abierta, el alumno ya lo ha leído.
+      expect(sinLeer(await chat.mensajes('e01'), paraEstudiante: true), 0);
+
+      delAlumno.dispose();
+      delTutor.dispose();
+    });
+
+    test('siempre del más antiguo al más reciente, como en WhatsApp', () {
+      Mensaje mensaje(String id, DateTime enviadoEn) => Mensaje(
+        id: id,
+        idEstudiante: 'e01',
+        idAutor: 'e01',
+        deEstudiante: true,
+        texto: id,
+        enviadoEn: enviadoEn,
+      );
+      // Llegan desordenados y uno con la hora en UTC (otro dispositivo).
+      final ordenados = enOrden([
+        mensaje('tercero', DateTime(2026, 12, 14, 9, 30)),
+        mensaje('primero', DateTime(2026, 12, 14, 9)),
+        mensaje('segundo', DateTime(2026, 12, 14, 9, 10).toUtc()),
+      ]);
+      expect(ordenados.map((m) => m.id), ['primero', 'segundo', 'tercero']);
+
+      // La hora se guarda en UTC y se lee igual en cualquier dispositivo.
+      final ida = mensaje('x', DateTime(2026, 12, 14, 9, 10));
+      final vuelta = Mensaje.fromMap('x', ida.toMap());
+      expect(vuelta.enviadoEn.isAtSameMomentAs(ida.enviadoEn), isTrue);
     });
 
     test('mensajes demasiado largos no se envían', () async {
@@ -476,7 +531,6 @@ void main() {
         idAutor: 'javier',
         nombreAutor: 'Javier',
         esEstudiante: false,
-        intervalo: null,
       );
       expect(
         await delTutor.enviar('a' * (longitudMaximaMensaje + 1)),
