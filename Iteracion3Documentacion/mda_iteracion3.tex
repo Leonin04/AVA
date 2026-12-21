@@ -238,7 +238,7 @@ Las tareas T-136--T-149 conservan la numeración planificada al cierre de la Ite
 \clearpage
 \section{Pruebas realizadas}
 
-La ejecución de la suite automática del repositorio con \texttt{flutter test} supera \textbf{161 pruebas} (frente a 92 al cierre de la Iteración 1 y 138--143 en la Iteración 2). Las pruebas se ejecutaron con repositorios simulados en memoria, sin conexión a Firebase de producción.
+La ejecución de la suite automática del repositorio con \texttt{flutter test} supera \textbf{161 pruebas} (frente a 92 al cierre de la Iteración 1 y 138--143 en la Iteración 2), ejecutadas con repositorios simulados en memoria. La aplicación desplegada se ha probado además en \textbf{tabletas Android}. No se ha diseñado ni probado para teléfonos móviles, quedando esa adaptación como posible trabajo futuro si fuese necesario (aunque el equipo considera que probablemente no lo será).
 
 \begin{center}
 \setlength{\tabcolsep}{4pt}
@@ -259,7 +259,7 @@ Chat accesible (HU-30) & Conversación, frases rápidas, voz, permisos y ausenci
 Rutina para casa (HU-31) & Creación por familiar vinculado, visualización en agenda y ejecución paso a paso. & Superada & \texttt{iteracion3\_test.dart} («HU-31») \\
 \rowcolor{avaLight}
 Progreso familiar (HU-32) & Consulta de tareas completadas, resumen semanal y aislamiento de datos. & Superada & \texttt{iteracion3\_test.dart} («HU-32», 3 pruebas); \texttt{widget\_test.dart} \\
-Reprografía (HU-33) & Encargado único y flujo guiado paso a paso (clase, copias, profesor destinatario y entrega). & Base superada; flujo por actualizar* & \texttt{iteracion3\_test.dart} («HU-35 y HU-33», 7 pruebas); \texttt{widget\_test.dart} \\
+Reprografía (HU-33) & Encargado único y flujo guiado paso a paso (clase, copias, profesor destinatario y entrega). & Superada & \texttt{iteracion3\_test.dart} («HU-35 y HU-33», 7 pruebas); \texttt{widget\_test.dart} \\
 \rowcolor{avaLight}
 Cambio de contraseña (HU-34) & Operación segura en servidor, validación de rol y rechazo a no autorizados. & Superada* & \texttt{iteracion3\_test.dart} («HU-34», 2 pruebas) \\
 Otras tareas (HU-35) & Alta, edición/borrado, reprografía por defecto, encargado y listas diarias. & Superada & \texttt{iteracion3\_test.dart} («HU-35 y HU-33»); \texttt{widget\_test.dart} \\
@@ -269,13 +269,13 @@ Suite automática & Ejecución completa de la suite del repositorio (\texttt{flu
 \end{longtable}
 \end{center}
 
-\textbf{Nota sobre el asterisco (*).} La lógica de HU-34 se ha probado con repositorios simulados; la función de servidor \texttt{cambiarClaveAlumno} requiere desplegarse con el plan Blaze de Firebase (\texttt{firebase deploy --only functions}).
+\textbf{Nota sobre el asterisco (*).} La lógica de HU-34 se ha probado con repositorios simulados; la función de servidor \texttt{cambiarClaveAlumno} requiere activar el plan Blaze de Firebase para Cloud Functions. La aplicación se ha validado en tabletas Android; la adaptación a móviles queda como posible trabajo futuro si fuese necesario.
 
 % ==================== 4. REVISIÓN DEL SPRINT 3 ====================
 \clearpage
 \section{Revisión del SPRINT 3}
 
-La Iteración 3 implementa HU-30--HU-35 y las mejoras asociadas a HU-03, HU-07, HU-09, HU-10 y HU-14, respaldadas por 161 pruebas automáticas superadas. Quedan pendientes únicamente los despliegues de reglas y funciones en Firebase (\texttt{firestore:rules} y \texttt{functions}). Las limitaciones de HU-28 y HU-29 (avisos con la web cerrada) permanecen fuera del alcance.
+La Iteración 3 implementa y cierra HU-30--HU-35 (incluida reprografía como sucesión guiada de pasos, ya terminada y funcionando correctamente) y las mejoras asociadas a HU-03, HU-07, HU-09, HU-10 y HU-14, respaldadas por 161 pruebas automáticas superadas. Tanto el despliegue web como las reglas de Firestore están ya publicados y operativos. La aplicación se ha probado en \textbf{tabletas Android}; no se ha diseñado ni probado para teléfonos móviles, lo cual queda como posible trabajo futuro si fuese necesario (aunque no se estima imprescindible). Las limitaciones de HU-28 y HU-29 (avisos con la web cerrada) permanecen fuera del alcance.
 
 \subsection{Cambios y ajustes finales}
 
@@ -289,7 +289,7 @@ La Iteración 3 implementa HU-30--HU-35 y las mejoras asociadas a HU-03, HU-07, 
 \subsection{Desviaciones respecto al diseño inicial}
 
 \begin{enumerate}
-  \item \textbf{Reprografía.} Se redefine como una sucesión guiada de pasos para el alumno encargado: cada encargo indica a qué clase ir para imprimir, cuántas copias hacen falta, a qué profesor debe entregarlas y cualquier detalle adicional de realización. La implementación actual en \texttt{features/otras\_tareas/} cubre la base de encargado único y peticiones, pendiente de actualizarse con esta secuencia detallada de pasos.
+  \item \textbf{Reprografía.} Se rediseñó como una sucesión guiada de pasos para el alumno encargado: cada encargo indica a qué clase ir para imprimir, cuántas copias hacen falta, a qué profesor debe entregarlas y cualquier detalle adicional de realización. Esta funcionalidad ya está terminada y funcionando correctamente en \texttt{features/otras\_tareas/}.
   \item \textbf{Encargado único por tarea.} Cada tarea del centro tiene un único encargado para todo el colegio, elegido entre todas las clases.
   \item \textbf{Rutinas para casa.} Se implementan como tareas de tipo «Casa» para reutilizar pasos con imagen, confirmación, repetición semanal, barra de progreso y avisos.
   \item \textbf{Chat accesible y perfil familiar.} El alumno se comunica mediante frases rápidas con pictograma y lectura en voz (el tutor responde con frases de hasta 500 caracteres; actualización cada 20 s). La familia no tiene chat; su listado se llama «Mis hijos». Se añade la cuenta familiar de prueba \texttt{familia} / \texttt{familia1234} (Rosa Martín, vinculada a Diego).
@@ -318,7 +318,7 @@ HU-30 & Chat accesible con historial entre alumno y tutor autorizado. & Verifica
 HU-31 & Rutinas domésticas creadas por familiar y completadas paso a paso. & Verificada & \texttt{iteracion3\_test.dart} («HU-31») \\
 \rowcolor{avaLight}
 HU-32 & Consulta de progreso diario limitada al estudiante vinculado. & Verificada & \texttt{iteracion3\_test.dart} (3); \texttt{widget\_test.dart} \\
-HU-33 & Encargado único de reprografía y encargos como sucesión guiada de pasos (clase, copias, profesor destinatario). & En actualización* & \texttt{iteracion3\_test.dart} (7 base); \texttt{widget\_test.dart} \\
+HU-33 & Encargado único de reprografía y encargos como sucesión guiada de pasos (clase, copias, profesor destinatario). & Verificada & \texttt{iteracion3\_test.dart} (7); \texttt{widget\_test.dart} \\
 \rowcolor{avaLight}
 HU-34 & Cambio de contraseña en servidor autorizado solo al profesor asignado. & Verificada* & \texttt{iteracion3\_test.dart} (2) \\
 HU-35 & Configuración de «Otras tareas», encargado y listas diarias revisables. & Verificada & \texttt{iteracion3\_test.dart}; \texttt{widget\_test.dart} \\
@@ -338,7 +338,7 @@ Al cierre del SPRINT 3 (22 de diciembre de 2026):
 \begin{itemize}
   \item \textbf{Cumplimiento de alcance:} implementadas las 6 historias nuevas (HU-30--HU-35) y las 5 mejoras sobre historias anteriores (HU-03, HU-07, HU-09, HU-10 y HU-14), con \textbf{25 tareas en estado «Listo»} en Jira bajo \textit{iteracion-3} (0 pendientes).
   \item \textbf{Verificación y calidad:} \textbf{161 pruebas automáticas superadas} con \texttt{flutter test} (frente a 138--143 al cierre del SPRINT 2).
-  \item \textbf{Estado técnico y próximos pasos:} desplegar y probar en emulador las reglas actualizadas (\texttt{firebase deploy --only firestore:rules}) y activar el plan Blaze para desplegar la función \texttt{cambiarClaveAlumno} (\texttt{firebase deploy --only functions}). Las limitaciones de HU-28 y HU-29 (avisos con la web cerrada) permanecen fuera de alcance.
+  \item \textbf{Estado técnico y próximos pasos:} el despliegue web y las reglas de seguridad de Firestore ya están publicados y funcionando. Únicamente quedaría activar el plan Blaze si se desea desplegar la función \texttt{cambiarClaveAlumno} (\texttt{functions}). La aplicación se ha probado en tabletas Android; la adaptación y prueba para teléfonos móviles queda pendiente solo como posible trabajo futuro si fuese necesario (el equipo no lo considera imprescindible). Las limitaciones de HU-28 y HU-29 (avisos con la web cerrada) permanecen fuera de alcance.
 \end{itemize}
 
 % ==================== 7. ACTAS DE LAS REUNIONES ====================

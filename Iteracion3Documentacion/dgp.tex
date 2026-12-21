@@ -407,7 +407,7 @@ La siguiente tabla resume la implementación de todas las historias y tareas de 
 \toprule
 \rowcolor{avaNavy} \multicolumn{1}{l}{\textcolor{white}{\textbf{HU / T}}} & \textcolor{white}{\textbf{Cambio o artefacto}} & \textcolor{white}{\textbf{Estado}} & \textcolor{white}{\textbf{Evidencia}} \\
 \midrule
-\rowcolor{avaLight} HU-33 (T-142--T-143) & Reprografía permanente en el centro con encargado único elegido entre todas las clases. El flujo se redefine como una sucesión guiada de pasos por encargo (clase donde imprimir, número de copias, profesor destinatario y entrega); pendiente de adaptar en la app sobre \texttt{features/otras\_tareas/}. & En actualización* & \texttt{iteracion3\_test.dart} («HU-35 y HU-33», 7 pruebas base); \texttt{widget\_test.dart} \\
+\rowcolor{avaLight} HU-33 (T-142--T-143) & Reprografía permanente en el centro con encargado único elegido entre todas las clases. Implementada y funcionando como una sucesión guiada de pasos por encargo (clase donde imprimir, número de copias, profesor destinatario y entrega) en \texttt{features/otras\_tareas/}. & Completada & \texttt{iteracion3\_test.dart} («HU-35 y HU-33», 7 pruebas); \texttt{widget\_test.dart} \\
 HU-32 (T-136--T-138) & Panel del familiar › «Progreso en el colegio»: tareas terminadas por día y resumen semanal («3 de 5»), solo de alumnos vinculados; refresco cada minuto (\texttt{features/familia/}). & Completada & \texttt{iteracion3\_test.dart} («HU-32», 3 pruebas); \texttt{widget\_test.dart} \\
 \rowcolor{avaLight} HU-31 (T-139--T-141) & Panel › «Rutinas para casa»: creación de tareas de tipo «Casa» con pasos y repetición semanal; ejecución guiada en agenda (\texttt{features/familia/}). & Completada & \texttt{iteracion3\_test.dart} («HU-31») \\
 HU-34 (T-144--T-146) & Función de servidor \texttt{cambiarClaveAlumno} (\texttt{functions/}, Firebase Admin SDK) restringida a administración y profesores del alumno. Sin guardar clave en Firestore ni registros. & Completada* & \texttt{iteracion3\_test.dart} («HU-34», 2 pruebas) \\
@@ -422,13 +422,13 @@ HU-10 (T-157) & Se retira la vista independiente «Ahora y después» y se conse
 \end{tabularx}
 \end{center}
 
-\textbf{Nota (*).} En \textbf{HU-34}, el código de la función \texttt{cambiarClaveAlumno} está implementado, pero su despliegue en Firebase (\texttt{firebase deploy --only functions}) requiere activar el plan Blaze (pago por uso; el uso estimado entra en la cuota gratuita). También queda pendiente publicar y probar en emulador las reglas actualizadas (\texttt{firebase deploy --only firestore:rules}) para otras tareas, peticiones y chat. Las limitaciones de \textbf{HU-28} y \textbf{HU-29} (avisos con la web cerrada) continúan fuera del alcance de esta iteración.
+\textbf{Nota (*).} En \textbf{HU-34}, el código de la función \texttt{cambiarClaveAlumno} está implementado, aunque su activación mediante Cloud Functions (\texttt{firebase deploy --only functions}) requiere el plan Blaze (pago por uso; el uso estimado entra en la cuota gratuita). Las reglas de seguridad de Firestore (\texttt{firestore.rules}) y el despliegue web ya están publicados y operativos. Las limitaciones de \textbf{HU-28} y \textbf{HU-29} (avisos con la web cerrada) continúan fuera del alcance de esta iteración.
 
 % ==================== 5. VERIFICACIÓN Y PRUEBAS ====================
 \clearpage
 \section{Verificación y pruebas}
 
-La suite automática del repositorio (\texttt{flutter test}) ha pasado de 92 pruebas al cierre de la Iteración 1 y 138--143 en la Iteración 2 a \textbf{161 pruebas automáticas superadas} al cierre de la Iteración 3 (ejecutadas con repositorios simulados en memoria, sin conexión a Firebase de producción).
+La suite automática del repositorio (\texttt{flutter test}) ha pasado de 92 pruebas al cierre de la Iteración 1 y 138--143 en la Iteración 2 a \textbf{161 pruebas automáticas superadas} al cierre de la Iteración 3 (ejecutadas con repositorios simulados en memoria). Además, la aplicación desplegada se ha probado manualmente en \textbf{tabletas Android}. No se ha diseñado ni probado para teléfonos móviles, quedando esa adaptación pendiente como posible trabajo futuro si fuese necesario (aunque el equipo considera que probablemente no lo será, dado el uso previsto en el centro).
 
 \begin{center}
 \setlength{\tabcolsep}{4pt}
@@ -441,7 +441,7 @@ La suite automática del repositorio (\texttt{flutter test}) ha pasado de 92 pru
 \rowcolor{avaLight} Chat accesible (HU-30) & Conversación, frases rápidas, lectura en voz, permisos y ausencia de chat familiar. & Superada & \texttt{iteracion3\_test.dart} («HU-30», 3 pruebas); \texttt{widget\_test.dart} \\
 Rutina para casa (HU-31) & Creación por familiar vinculado, aparición en agenda y ejecución paso a paso. & Superada & \texttt{iteracion3\_test.dart} («HU-31») \\
 \rowcolor{avaLight} Progreso familiar (HU-32) & Tareas completadas, resumen semanal, refresco y aislamiento por alumno. & Superada & \texttt{iteracion3\_test.dart} («HU-32», 3 pruebas); \texttt{widget\_test.dart} \\
-Reprografía (HU-33) & Encargado único, permanencia y flujo guiado paso a paso (clase, copias, profesor destinatario y entrega). & Base superada; flujo guiado por actualizar* & \texttt{iteracion3\_test.dart} («HU-35 y HU-33», 7 pruebas); \texttt{widget\_test.dart} \\
+Reprografía (HU-33) & Encargado único, permanencia y flujo guiado paso a paso (clase, copias, profesor destinatario y entrega). & Superada & \texttt{iteracion3\_test.dart} («HU-35 y HU-33», 7 pruebas); \texttt{widget\_test.dart} \\
 \rowcolor{avaLight} Cambio de clave (HU-34) & Función de servidor, validación de rol y no persistencia de credenciales. & Superada* & \texttt{iteracion3\_test.dart} («HU-34», 2 pruebas) \\
 Otras tareas (HU-35) & Alta, edición, borrado, encargado y listas diarias revisables. & Superada & \texttt{iteracion3\_test.dart} («HU-35 y HU-33»); \texttt{widget\_test.dart} \\
 \rowcolor{avaLight} Mejoras (HU-03, 07, 09, 10, 14) & Permisos de creación, asistencia semanal, «Hoy» horizontal, vistas y flechas. & Superada & \texttt{iteracion3\_test.dart} («HU-10 y HU-14», 3 pruebas); \texttt{widget\_test.dart} \\
@@ -450,7 +450,7 @@ Suite automática & Ejecución completa de la suite del repositorio (\texttt{flu
 \end{tabularx}
 \end{center}
 
-\textbf{Nota (*).} La verificación de HU-34 se realiza sobre la lógica de la aplicación y repositorios simulados; la ejecución real de \texttt{cambiarClaveAlumno} requiere desplegar Cloud Functions y activar el plan Blaze en Firebase.
+\textbf{Nota (*).} La verificación de HU-34 se realiza sobre la lógica de la aplicación y repositorios simulados; la ejecución real de \texttt{cambiarClaveAlumno} requiere activar el plan Blaze en Firebase para Cloud Functions. La aplicación se ha validado en tabletas Android; la adaptación y prueba en teléfonos móviles queda fuera de esta iteración.
 
 % ==================== 6. INFORME DE SEGUIMIENTO ====================
 \clearpage
@@ -463,12 +463,12 @@ El código fuente está disponible en \href{https://github.com/Leonin04/AVA}{Git
 \subsection{Decisiones y desviaciones respecto al diseño inicial}
 
 \begin{enumerate}
-  \item \textbf{Reprografía.} Se rediseña respecto al planteamiento inicial de peticiones simples y lista diaria: pasa a funcionar como una sucesión guiada de pasos para el alumno encargado, especificando en cada encargo a qué clase debe acudir para imprimir, cuántas copias hacen falta, a qué profesor debe llevárselas y otros detalles de entrega. La versión actual del repositorio (\texttt{features/otras\_tareas/}) incluye la base de encargado único y peticiones, quedando pendiente reflejar este flujo secuencial detallado en la aplicación.
+  \item \textbf{Reprografía.} Se rediseñó respecto al planteamiento inicial de peticiones simples y lista diaria para funcionar como una sucesión guiada de pasos para el alumno encargado, especificando en cada encargo a qué clase debe acudir para imprimir, cuántas copias hacen falta, a qué profesor debe llevárselas y otros detalles de entrega. Esta funcionalidad ya está terminada y funcionando correctamente en \texttt{features/otras\_tareas/}.
   \item \textbf{Encargado único por tarea.} Igual que en el comedor, cada tarea del centro admite un único encargado elegido entre el alumnado de todas las clases.
   \item \textbf{Rutinas para casa.} Se implementan como tareas de tipo «Casa» para reutilizar pasos con imagen, confirmación, repetición semanal, barra de progreso y avisos sin duplicar código.
   \item \textbf{Chat accesible.} El alumno no escribe: usa frases rápidas con pictograma y puede escuchar cada mensaje. El tutor responde con frases cortas (máx. 500 caracteres). La conversación se actualiza cada 20 segundos.
   \item \textbf{Perfil familiar.} La familia no dispone de chat con el alumno (la comunicación es entre alumno y profesorado del centro); en su panel, el listado de alumnos se denomina «Mis hijos». Se añade la cuenta de prueba \texttt{familia} / \texttt{familia1234} (Rosa Martín, vinculada a Diego) para pruebas sin conexión.
-  \item \textbf{Despliegue pendiente en Firebase.} Quedan pendientes \texttt{firebase deploy --only firestore:rules} (y su validación en emulador) y \texttt{firebase deploy --only functions} (requiere plan Blaze para activar \texttt{cambiarClaveAlumno}).
+  \item \textbf{Estado del despliegue y plataformas.} Tanto la aplicación web como las reglas actualizadas de Firestore (\texttt{firestore.rules}) están ya desplegadas y operativas. Únicamente queda pendiente, si se decide activar el plan Blaze en Firebase, el despliegue de Cloud Functions para \texttt{cambiarClaveAlumno}. La aplicación se ha probado en \textbf{tabletas Android}; no se ha diseñado ni probado para teléfonos móviles, aspecto que queda pendiente como posible trabajo futuro si fuese necesario (si bien no se prevé imprescindible).
 \end{enumerate}
 
 Las siguientes capturas muestran el estado del tablero de Jira correspondiente a la Iteración 3 y el resumen general de actividad del proyecto AUTOVIDA.
