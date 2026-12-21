@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 
 import 'app/aplicacion_ava.dart';
 import 'core/servicios/autenticacion.dart';
+import 'core/servicios/notificaciones_locales.dart';
+import 'core/servicios/push_firebase.dart';
 import 'firebase_options.dart';
 
 Future<void> main() async {
@@ -21,7 +23,15 @@ Future<void> main() async {
     return;
   }
 
-  runApp(const AplicacionAva(conFirebase: true));
+  final movil = hayNotificacionesDelDispositivo;
+  runApp(
+    AplicacionAva(
+      conFirebase: true,
+      // Android e iOS: avisos con la app cerrada (RNF-07) y push (RF-35, RF-38).
+      notificaciones: movil ? NotificacionesLocales() : null,
+      push: movil ? PushFirebase() : null,
+    ),
+  );
 }
 
 /// Se muestra solo si Firebase no consigue arrancar.

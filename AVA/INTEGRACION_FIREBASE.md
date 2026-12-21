@@ -89,6 +89,19 @@ servicio de claves no está activado.
 | `estudiantes/{id}.preferencias.ava` | `vistasAgendaVersion` | Formato nuevo de las vistas de «Mi agenda» (T-158): con datos antiguos, «Semana» activa también «Fin de semana» |
 | Función `cambiarClaveAlumno` | — | Pone la clave nueva de un alumno con el Admin SDK (HU-34). Comprueba en el servidor que quien la pide es la administración o un profesor del centro del alumno. No guarda la clave |
 
+## Android y avisos (rama `feature/android-notificaciones`)
+
+Ver `ANDROID_Y_AVISOS.md`. Hay que publicar otra vez las reglas y las
+funciones (`firebase deploy --only firestore:rules,functions`).
+
+| Documento | Campo o colección | Para qué |
+|---|---|---|
+| `usuarios/{uid}/dispositivos/{token}` | `token`, `actualizadoEn` | Dispositivos donde un tutor o la administración recibe avisos push. Solo los escribe su dueño. **Colección nueva** |
+| `usuarios/{uid}/notificaciones/{id}` | `tipo`, `destinatario`, `titulo`, `cuerpo`, `formato`, `estado` (`enviada` o `leida`), `enviadaEn`, `leidaEn`, `idEstudiante`, `idTarea` | Registro de cada aviso al profesorado (RI06). Lo crea el servidor; su dueño solo puede marcarlo como leído. **Colección nueva** |
+| `avisos_enviados/{estudiante}_{tarea}_{yyyy-MM-dd}_{tipo}` | `enviadoEn` | Retrasos ya avisados, para no repetir (T-135). Solo la usa el servidor. **Colección nueva** |
+| Función `avisarMensajeChat` | — | Push a los profesores del centro cuando el alumno escribe en el chat (RF-38) |
+| Función `avisarRetrasos` | — | Cada 5 minutos, push a los tutores si una tarea de hoy no se ha empezado o terminado a tiempo (RF-35, HU-29) |
+
 ## Correspondencias
 
 - **Preferencias:** `comunicacion.pictogramas/texto/voz` ↔ ver dibujos,

@@ -5,6 +5,8 @@ import 'package:provider/single_child_widget.dart';
 
 import '../core/servicios/almacen_simulado.dart';
 import '../core/servicios/servicio_arasaac.dart';
+import '../core/servicios/servicio_notificaciones.dart';
+import '../core/servicios/servicio_push.dart';
 import '../core/servicios/servicio_voz.dart';
 import '../core/tema/ajustes_interfaz.dart';
 import '../core/tema/tema_app.dart';
@@ -25,7 +27,9 @@ import '../features/perfil/logica/preferencias_controlador.dart';
 import '../features/tareas/dominio/repositorio_tareas.dart';
 import '../features/tareas/dominio/repositorio_tareas_firebase.dart';
 import '../features/tareas/dominio/repositorio_tareas_simulado.dart';
+import '../features/avisos/dominio/repositorio_dispositivos.dart';
 import '../features/avisos/logica/avisos_estudiante_controlador.dart';
+import '../features/avisos/logica/avisos_personal_controlador.dart';
 import '../features/avisos/presentacion/con_aviso_previo.dart';
 import '../features/chat/dominio/repositorio_chat.dart';
 import '../features/chat/dominio/repositorio_chat_firebase.dart';
@@ -47,6 +51,8 @@ class AplicacionAva extends StatelessWidget {
     this.conFirebase = false,
     this.almacen,
     this.voz,
+    this.notificaciones,
+    this.push,
   });
 
   /// Usar la base de datos de Firebase. Si es `false` se usan datos
@@ -59,6 +65,13 @@ class AplicacionAva extends StatelessWidget {
   /// Síntesis de voz. Por defecto, la del dispositivo.
   final ServicioVoz? voz;
 
+  /// Notificaciones del dispositivo (RF-25, RNF-07). Por defecto solo se
+  /// guardan en memoria: en la web y en las pruebas.
+  final ServicioNotificaciones? notificaciones;
+
+  /// Avisos push al profesorado (RF-35, RF-38). Por defecto, desactivados.
+  final ServicioPush? push;
+
   @override
   Widget build(BuildContext context) {
     return MultiProvider(
@@ -68,6 +81,10 @@ class AplicacionAva extends StatelessWidget {
         ...conFirebase ? _repositoriosFirebase() : _repositoriosSimulados(),
         Provider<ServicioArasaac>(create: (_) => ServicioArasaac()),
         Provider<ServicioVoz>(create: (_) => voz ?? ServicioVozDispositivo()),
+        Provider<ServicioNotificaciones>(
+          create: (_) => notificaciones ?? NotificacionesEnMemoria(),
+        ),
+        Provider<ServicioPush>(create: (_) => push ?? const PushDesactivado()),
         ChangeNotifierProvider(create: (_) => SesionControlador()),
         ChangeNotifierProvider(
           create: (c) =>
@@ -77,6 +94,16 @@ class AplicacionAva extends StatelessWidget {
           create: (c) => AvisosEstudianteControlador(
             tareas: c.read<RepositorioTareas>(),
             sesion: c.read<SesionControlador>(),
+            notificaciones: c.read<ServicioNotificaciones>(),
+          ),
+        ),
+        ChangeNotifierProvider(
+          lazy: false,
+          create: (c) => AvisosPersonalControlador(
+            sesion: c.read<SesionControlador>(),
+            push: c.read<ServicioPush>(),
+            notificaciones: c.read<ServicioNotificaciones>(),
+            dispositivos: c.read<RepositorioDispositivos>(),
           ),
         ),
       ],
@@ -101,6 +128,9 @@ class AplicacionAva extends StatelessWidget {
       create: (_) => RepositorioTareasCentroFirebase(),
     ),
     Provider<RepositorioChat>(create: (_) => RepositorioChatFirebase()),
+    Provider<RepositorioDispositivos>(
+      create: (_) => RepositorioDispositivosFirebase(),
+    ),
   ];
 
   List<SingleChildWidget> _repositoriosSimulados() => [
@@ -131,6 +161,9 @@ class AplicacionAva extends StatelessWidget {
     ),
     Provider<RepositorioChat>(
       create: (c) => RepositorioChatSimulado(c.read<AlmacenSimulado>()),
+    ),
+    Provider<RepositorioDispositivos>(
+      create: (_) => RepositorioDispositivosEnMemoria(),
     ),
   ];
 }

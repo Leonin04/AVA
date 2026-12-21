@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Azul del logo de AVA, para el icono de las notificaciones. -->
+    <color name="ava_azul">#FF3F7CC2</color>
+</resources>

@@ -71,6 +71,21 @@ service cloud.firestore {
       // desactivado, para que la app le explique por qué no entra).
       allow read: if esAdmin() || (sesion() && uid() == u);
       allow write: if esAdmin();
+
+      // Dispositivos donde la cuenta recibe avisos push (RF-35, RF-38). Cada
+      // cuenta del personal solo apunta y quita los suyos; los lee el servidor.
+      match /dispositivos/{token} {
+        allow read, write: if esPersonal() && uid() == u;
+      }
+      // Avisos recibidos (RI06). Los crea el servidor; su dueño los lee y
+      // solo puede marcarlos como leídos.
+      match /notificaciones/{n} {
+        allow read: if esPersonal() && uid() == u;
+        allow update: if esPersonal() && uid() == u
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['estado', 'leidaEn'])
+          && request.resource.data.estado == 'leida';
+      }
     }
 
     // ---------- aulas (HU-16) ----------
@@ -269,6 +284,12 @@ service cloud.firestore {
                         || ((esTutorDelCentroDe(estId) || esAdmin())
                             && resource.data.deEstudiante == true));
       allow delete: if esAdmin();
+    }
+
+    // ---------- avisos enviados (RF-35, T-135) ----------
+    // Solo los usa el servidor para no repetir avisos de retraso.
+    match /avisos_enviados/{avisoId} {
+      allow read, write: if false;
     }
 
     // ---------- dietas (HU-24) ----------
