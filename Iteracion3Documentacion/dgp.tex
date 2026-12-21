@@ -15,6 +15,8 @@
 \usepackage{titlesec}
 \usepackage{tocloft}
 \usepackage{float}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning}
 \usepackage[font=small, labelfont=bf]{caption}
 \usepackage[
   colorlinks=true,
@@ -359,6 +361,70 @@ Configurar «Otras tareas» y listas (HU-35) & G* & G(P)* & -- & E(P) & L/R† \
 \end{center}
 {\small\textbf{Claves:} G = gestionar; L = leer; E = editar o registrar; R = revisar; P = solo datos propios o asignados; -- = sin acceso; * = requiere autorización expresa; † = únicamente para el estudiante designado como encargado.}
 
+\subsection{Flujos principales de la iteración 3}
+
+A continuación se representan los dos flujos nuevos más relevantes de la iteración: la ejecución secuencial de un encargo de reprografía (\textbf{HU-33}) y el proceso seguro de cambio de contraseña de un alumno (\textbf{HU-34}).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  node distance=0.55cm and 1.2cm,
+  font=\small,
+  startstop/.style={rectangle, rounded corners=8pt, minimum width=3.2cm, minimum height=0.75cm, text centered, draw=avaNavy, line width=0.8pt, fill=avaNavy, text=white, font=\small\bfseries},
+  process/.style={rectangle, rounded corners=3pt, minimum width=6.2cm, minimum height=0.8cm, text width=5.9cm, text centered, draw=avaTeal, line width=0.75pt, fill=avaLight, text=avaNavy},
+  decision/.style={diamond, aspect=2.4, inner sep=1pt, minimum width=3.4cm, text width=2.4cm, text centered, draw=avaNavy, line width=0.75pt, fill=white, text=avaNavy, font=\footnotesize\bfseries},
+  arrow/.style={-{Stealth[length=2.5mm]}, line width=0.8pt, draw=avaNavy}
+]
+  \node (start) [startstop] {Inicio};
+  \node (crear) [process, below=of start] {El tutor autorizado crea el encargo (clase, n.º de copias y profesor destinatario)};
+  \node (abrir) [process, below=of crear] {El alumno encargado abre el encargo en su tableta};
+  \node (paso) [process, below=of abrir] {Mostrar el paso actual (ir a la clase, imprimir copias o entregar al profesor)};
+  \node (conf) [decision, below=0.6cm of paso] {¿Confirma el paso?};
+  \node (mantener) [process, right=1.3cm of conf, minimum width=3.1cm, text width=2.8cm] {Mantener el paso actual};
+  \node (mas) [decision, below=0.65cm of conf] {¿Quedan pasos?};
+  \node (sig) [process, right=1.3cm of mas, minimum width=3.1cm, text width=2.8cm] {Avanzar al siguiente paso};
+  \node (finproc) [process, below=0.65cm of mas] {Marcar encargo de reprografía como completado};
+  \node (stop) [startstop, below=of finproc] {Fin};
+
+  \draw [arrow] (start) -- (crear);
+  \draw [arrow] (crear) -- (abrir);
+  \draw [arrow] (abrir) -- (paso);
+  \draw [arrow] (paso) -- (conf);
+  \draw [arrow] (conf) -- node[above, font=\footnotesize, text=avaMuted] {No} (mantener);
+  \draw [arrow] (mantener.north) |- ([yshift=0.18cm]paso.east);
+  \draw [arrow] (conf) -- node[left, font=\footnotesize, text=avaMuted] {Sí} (mas);
+  \draw [arrow] (mas) -- node[above, font=\footnotesize, text=avaMuted] {Sí} (sig);
+  \draw [arrow] (sig.east) -- ++(0.6,0) |- ([yshift=-0.18cm]paso.east);
+  \draw [arrow] (mas) -- node[left, font=\footnotesize, text=avaMuted] {No} (finproc);
+  \draw [arrow] (finproc) -- (stop);
+\end{tikzpicture}
+\caption{Flujo guiado paso a paso de un encargo de reprografía (HU-33).}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  node distance=0.55cm and 1.45cm,
+  font=\small,
+  box/.style={rectangle, rounded corners=4pt, minimum width=3.5cm, minimum height=1.2cm, text width=3.2cm, text centered, draw=avaTeal, line width=0.8pt, fill=avaLight, text=avaNavy},
+  srv/.style={rectangle, rounded corners=4pt, minimum width=3.9cm, minimum height=1.3cm, text width=3.6cm, text centered, draw=avaNavy, line width=0.9pt, fill=white, text=avaNavy},
+  auth/.style={rectangle, rounded corners=4pt, minimum width=3.5cm, minimum height=1.2cm, text width=3.2cm, text centered, draw=avaNavy, line width=0.8pt, fill=avaNavy, text=white},
+  note/.style={rectangle, dashed, rounded corners=3pt, minimum width=8.6cm, text width=8.2cm, text centered, draw=avaMuted, line width=0.6pt, fill=white, text=avaMuted, font=\footnotesize},
+  arrow/.style={-{Stealth[length=2.5mm]}, line width=0.8pt, draw=avaNavy}
+]
+  \node (cli) [box] {\textbf{App cliente (Flutter)}\\Ficha del alumno › Acceso.\\Pide confirmación};
+  \node (fn) [srv, right=of cli] {\textbf{Cloud Function}\\{\footnotesize\texttt{cambiarClaveAlumno}}\\Valida admin o profesor asignado};
+  \node (fb) [auth, right=of fn] {\textbf{Firebase Auth}\\{\footnotesize Admin SDK}\\Actualiza contraseña};
+  \node (rej) [rectangle, rounded corners=3pt, below=0.7cm of fn, minimum width=4.3cm, text width=4.0cm, text centered, draw=red!60!black, line width=0.7pt, fill=red!5, text=red!60!black, font=\footnotesize] {Si no está autorizado o el servicio no está activo: rechaza y avisa};
+  \node (nodb) [note, below=0.65cm of rej] {La contraseña nunca se guarda en Cloud Firestore ni en registros de la aplicación.\\\textit{Nota: la función no está desplegada en producción al no activarse el plan Blaze.}};
+
+  \draw [arrow] (cli) -- node[above, font=\scriptsize, text=avaMuted] {HTTPS} (fn);
+  \draw [arrow] (fn) -- node[above, font=\scriptsize, text=avaMuted] {Autorizado} (fb);
+  \draw [arrow] (fn) -- node[right, font=\scriptsize, text=avaMuted] {Error / denegado} (rej);
+\end{tikzpicture}
+\caption{Flujo de seguridad previsto para el cambio de contraseña de un alumno (HU-34).}
+\end{figure}
+
 \subsection{Bocetos de la iteración 3}
 
 Se presentan los bocetos de las pantallas diseñadas para la iteración 3, organizados por perfil de usuario: las vistas del alumnado (chat accesible con el tutor, ejecución guiada de rutinas domésticas y pasos de reprografía), las del perfil familiar (inicio, consulta del progreso diario y creación de rutinas para casa) y las del panel del profesorado o tutor (inicio con mensajes, gestión de reprografía, configuración de «Otras tareas» y listas diarias, cambio de contraseña, personalización de vistas y permisos, y bandeja de mensajes).
@@ -410,7 +476,7 @@ La siguiente tabla resume la implementación de todas las historias y tareas de 
 \rowcolor{avaLight} HU-33 (T-142--T-143) & Reprografía permanente en el centro con encargado único elegido entre todas las clases. Implementada y funcionando como una sucesión guiada de pasos por encargo (clase donde imprimir, número de copias, profesor destinatario y entrega) en \texttt{features/otras\_tareas/}. & Completada & \texttt{iteracion3\_test.dart} («HU-35 y HU-33», 7 pruebas); \texttt{widget\_test.dart} \\
 HU-32 (T-136--T-138) & Panel del familiar › «Progreso en el colegio»: tareas terminadas por día y resumen semanal («3 de 5»), solo de alumnos vinculados; refresco cada minuto (\texttt{features/familia/}). & Completada & \texttt{iteracion3\_test.dart} («HU-32», 3 pruebas); \texttt{widget\_test.dart} \\
 \rowcolor{avaLight} HU-31 (T-139--T-141) & Panel › «Rutinas para casa»: creación de tareas de tipo «Casa» con pasos y repetición semanal; ejecución guiada en agenda (\texttt{features/familia/}). & Completada & \texttt{iteracion3\_test.dart} («HU-31») \\
-HU-34 (T-144--T-146) & Función de servidor \texttt{cambiarClaveAlumno} (\texttt{functions/}, Firebase Admin SDK) restringida a administración y profesores del alumno. Sin guardar clave en Firestore ni registros. & Completada* & \texttt{iteracion3\_test.dart} («HU-34», 2 pruebas) \\
+HU-34 (T-144--T-146) & Función de servidor \texttt{cambiarClaveAlumno} (\texttt{functions/}, Firebase Admin SDK) restringida a administración y profesores del alumno. Sin guardar clave en Firestore ni registros. No activada en producción (ver nota). & Implementada, no probada en real* & \texttt{iteracion3\_test.dart} («HU-34», 2 pruebas simuladas) \\
 \rowcolor{avaLight} HU-35 (T-150--T-153) & Panel › «Otras tareas»: crear, editar (nombre, pictograma, color, peticiones) y quitar tareas del centro; designar encargado; revisar y corregir listas diarias (\texttt{features/otras\_tareas/}). & Completada & \texttt{iteracion3\_test.dart} («HU-35 y HU-33»); \texttt{widget\_test.dart} \\
 HU-30 (T-147--T-149) & «Mensajes» en el menú del alumno (lectura en voz, flechas y frases rápidas con pictograma, sin escribir) y Panel › «Mensajes» del tutor con no leídos primero. La familia no tiene chat (\texttt{features/chat/}). & Completada & \texttt{iteracion3\_test.dart} («HU-30», 3 pruebas); \texttt{widget\_test.dart} \\
 \rowcolor{avaLight} HU-03 (T-154) & «Crear tarea» pasa del menú principal a «Mi agenda», visible solo si el tutor autoriza al alumno a gestionar tareas. & Completada & \texttt{widget\_test.dart} (Diego y reprografía) \\
@@ -422,7 +488,7 @@ HU-10 (T-157) & Se retira la vista independiente «Ahora y después» y se conse
 \end{tabularx}
 \end{center}
 
-\textbf{Nota (*).} En \textbf{HU-34}, el código de la función \texttt{cambiarClaveAlumno} está implementado, aunque su activación mediante Cloud Functions (\texttt{firebase deploy --only functions}) requiere el plan Blaze (pago por uso; el uso estimado entra en la cuota gratuita). Las reglas de seguridad de Firestore (\texttt{firestore.rules}) y el despliegue web ya están publicados y operativos. Las limitaciones de \textbf{HU-28} y \textbf{HU-29} (avisos con la web cerrada) continúan fuera del alcance de esta iteración.
+\textbf{Nota (*).} En \textbf{HU-34}, el código de la función \texttt{cambiarClaveAlumno} está escrito, pero \textbf{no se ha activado ni desplegado en Firebase} porque Cloud Functions requiere pasar al plan Blaze (pago por uso) y el equipo ha decidido no activarlo. Por este motivo, \textbf{no se ha podido probar realmente si el cambio de contraseña funciona en el entorno desplegado} (al intentarlo, la app avisa de comprobar si el servicio de claves está activo). Las reglas de seguridad de Firestore (\texttt{firestore.rules}) y el despliegue web sí están publicados y operativos. Las limitaciones de \textbf{HU-28} y \textbf{HU-29} (avisos con la web cerrada) continúan fuera del alcance de esta iteración.
 
 % ==================== 5. VERIFICACIÓN Y PRUEBAS ====================
 \clearpage
@@ -442,7 +508,7 @@ La suite automática del repositorio (\texttt{flutter test}) ha pasado de 92 pru
 Rutina para casa (HU-31) & Creación por familiar vinculado, aparición en agenda y ejecución paso a paso. & Superada & \texttt{iteracion3\_test.dart} («HU-31») \\
 \rowcolor{avaLight} Progreso familiar (HU-32) & Tareas completadas, resumen semanal, refresco y aislamiento por alumno. & Superada & \texttt{iteracion3\_test.dart} («HU-32», 3 pruebas); \texttt{widget\_test.dart} \\
 Reprografía (HU-33) & Encargado único, permanencia y flujo guiado paso a paso (clase, copias, profesor destinatario y entrega). & Superada & \texttt{iteracion3\_test.dart} («HU-35 y HU-33», 7 pruebas); \texttt{widget\_test.dart} \\
-\rowcolor{avaLight} Cambio de clave (HU-34) & Función de servidor, validación de rol y no persistencia de credenciales. & Superada* & \texttt{iteracion3\_test.dart} («HU-34», 2 pruebas) \\
+\rowcolor{avaLight} Cambio de clave (HU-34) & Función de servidor, validación de rol y no persistencia de credenciales. & Solo simulada; no probada en real* & \texttt{iteracion3\_test.dart} («HU-34», 2 pruebas) \\
 Otras tareas (HU-35) & Alta, edición, borrado, encargado y listas diarias revisables. & Superada & \texttt{iteracion3\_test.dart} («HU-35 y HU-33»); \texttt{widget\_test.dart} \\
 \rowcolor{avaLight} Mejoras (HU-03, 07, 09, 10, 14) & Permisos de creación, asistencia semanal, «Hoy» horizontal, vistas y flechas. & Superada & \texttt{iteracion3\_test.dart} («HU-10 y HU-14», 3 pruebas); \texttt{widget\_test.dart} \\
 Suite automática & Ejecución completa de la suite del repositorio (\texttt{flutter test}). & 161/161 superadas & \texttt{AVA/README.md}; \texttt{AVA/ITERACION\_3.md} \\
@@ -450,7 +516,7 @@ Suite automática & Ejecución completa de la suite del repositorio (\texttt{flu
 \end{tabularx}
 \end{center}
 
-\textbf{Nota (*).} La verificación de HU-34 se realiza sobre la lógica de la aplicación y repositorios simulados; la ejecución real de \texttt{cambiarClaveAlumno} requiere activar el plan Blaze en Firebase para Cloud Functions. La aplicación se ha validado en tabletas Android; la adaptación y prueba en teléfonos móviles queda fuera de esta iteración.
+\textbf{Nota (*).} En \textbf{HU-34}, las 2 pruebas automáticas verifican únicamente la lógica de la aplicación con repositorios simulados. Como el equipo ha decidido \textbf{no activar el plan Blaze de Firebase} para desplegar Cloud Functions, \textbf{no se ha probado realmente si \texttt{cambiarClaveAlumno} funciona contra Firebase Authentication}. La aplicación se ha validado en tabletas Android; la adaptación y prueba en teléfonos móviles queda fuera de esta iteración.
 
 % ==================== 6. INFORME DE SEGUIMIENTO ====================
 \clearpage
@@ -468,10 +534,10 @@ El código fuente está disponible en \href{https://github.com/Leonin04/AVA}{Git
   \item \textbf{Rutinas para casa.} Se implementan como tareas de tipo «Casa» para reutilizar pasos con imagen, confirmación, repetición semanal, barra de progreso y avisos sin duplicar código.
   \item \textbf{Chat accesible.} El alumno no escribe: usa frases rápidas con pictograma y puede escuchar cada mensaje. El tutor responde con frases cortas (máx. 500 caracteres). La conversación se actualiza cada 20 segundos.
   \item \textbf{Perfil familiar.} La familia no dispone de chat con el alumno (la comunicación es entre alumno y profesorado del centro); en su panel, el listado de alumnos se denomina «Mis hijos». Se añade la cuenta de prueba \texttt{familia} / \texttt{familia1234} (Rosa Martín, vinculada a Diego) para pruebas sin conexión.
-  \item \textbf{Estado del despliegue y plataformas.} Tanto la aplicación web como las reglas actualizadas de Firestore (\texttt{firestore.rules}) están ya desplegadas y operativas. Únicamente queda pendiente, si se decide activar el plan Blaze en Firebase, el despliegue de Cloud Functions para \texttt{cambiarClaveAlumno}. La aplicación se ha probado en \textbf{tabletas Android}; no se ha diseñado ni probado para teléfonos móviles, aspecto que queda pendiente como posible trabajo futuro si fuese necesario (si bien no se prevé imprescindible).
+  \item \textbf{Estado del despliegue y plataformas.} Tanto la aplicación web como las reglas actualizadas de Firestore (\texttt{firestore.rules}) están ya desplegadas y operativas. En cambio, el equipo ha decidido \textbf{no activar el plan Blaze de Firebase} para desplegar la función de servidor \texttt{cambiarClaveAlumno} (HU-34), por lo que dicha funcionalidad no está operativa en el despliegue y \textbf{no se ha podido comprobar realmente si funciona en producción}. La aplicación se ha probado en \textbf{tabletas Android}; no se ha diseñado ni probado para teléfonos móviles, aspecto que queda pendiente como posible trabajo futuro si fuese necesario (si bien no se prevé imprescindible).
 \end{enumerate}
 
-Las siguientes capturas muestran el estado del tablero de Jira correspondiente a la Iteración 3 y el resumen general de actividad del proyecto AUTOVIDA.
+Las siguientes capturas muestran el estado del tablero de Jira correspondiente a la Iteración 3 y el resumen general de actividad del proyecto AUTOVIDA. No se incluyen capturas adicionales del estado inicial o intermedio del tablero porque se perdieron debido al cierre de Prism, la aplicación en la que se estaban redactando las memorias.
 
 \begin{figure}[H]
   \centering
